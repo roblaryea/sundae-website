@@ -811,23 +811,28 @@ export const generatedLocalCopy = {
       "personasDescription": "Vier Rollen. Vier spezifische Ansichten. Eine einzige Quelle der Wahrheit.",
       "personas": [
         {
-          "title": "HR & People Lead",
+          "title": "HR- und Personalverantwortliche",
           "outcome": "Vom Einstellen bis zur Rente auf einer Plattform - Einarbeitung, Leistung, Talent, Gehaltsabrechnungsbereitschaft, Offboarding - Labor Intelligence im gleichen Atemzug speisen.",
           "metric": "60+ HR-Oberflächen"
         },
         {
-          "title": "Operations Manager",
+          "title": "Betriebsleitung",
           "outcome": "Für die Nachfrage planen, nicht für die letzte Woche. AI Builder, berechtigte Zuweisung, Tauschmarktplatz, Warteschlange für Manageraktionen.",
           "metric": "AI-erstellte Zeitpläne"
         },
         {
-          "title": "Payroll Admin",
+          "title": "Lohn- und Gehaltsabrechnung",
           "outcome": "Gehaltsabrechnungsbereitschaft ohne Chaos in Tabellenkalkulationen abschließen. Multi-Region-Pakete - USA, Kanada, UK, EU, GCC - organisieren gesetzliche Exporte, Jahresendoberflächen, Nachweise und Partnerübergabe-Workflows.",
           "metric": "USA · CA · UK · EU · GCC"
         },
         {
-          "title": "Employees",
-          "outcome": "Kostenloses Sundae-Self-Service-Portal. Schicht einsehen, Freizeit anfordern, tauschen, Gehaltsabrechnung einsehen, Richtlinien bestätigen, mobil über PWA mit Biometrie einloggen.",
+          "title": "Finanzleitung / CFO",
+          "outcome": "Prüfen Sie die Abrechnungsbereitschaft für Ihre eingerichteten Länder und Gesellschaften. Kontrollieren Sie Erläuterungen zum Abrechnungslauf, Nachweisunterlagen und unterstützte gesetzlich vorgeschriebene Unterlagen vor der lokalen Übergabe.",
+          "metric": "Abrechnungsbereitschaft"
+        },
+        {
+          "title": "Mitarbeitende",
+          "outcome": "Kostenloses Sundae-Self-Service-Portal. Schichten einsehen, Urlaub beantragen, Schichten tauschen, Lohnabrechnungen ansehen, Richtlinien bestätigen und mobil biometrisch einstempeln.",
           "metric": "Kostenlos · immer"
         }
       ],
@@ -1093,22 +1098,27 @@ export const generatedLocalCopy = {
       "personasDescription": "Vier rollen. Vier afgebakende weergaven. Eén enkele bron van waarheid.",
       "personas": [
         {
-          "title": "HR & People Lead",
+          "title": "HR- en personeelsverantwoordelijke",
           "outcome": "Van werving tot pensioen in één platform - onboarding, prestaties, talent, salarisgereedheid, offboarding - en voed Labor Intelligence in één adem.",
           "metric": "60+ HR-oppervlakken"
         },
         {
-          "title": "Operations Manager",
+          "title": "Operationeel manager",
           "outcome": "Plan op vraag, niet op de afgelopen week. AI Builder, geschiktheid gecontroleerde toewijzing, ruilmarktplaats, acties voor managers in de wachtrij.",
           "metric": "AI-gegenereerde schema's"
         },
         {
-          "title": "Payroll Admin",
+          "title": "Salarisadministrateur",
           "outcome": "Sluit salarisgereedheid af zonder spreadsheetchaos. Multi-regio pakketten - VS, Canada, VK, EU, GCC - organiseren wettelijke exports, jaar-einde oppervlakken, bewijs en workflows voor overdracht aan partners.",
           "metric": "VS · CA · VK · EU · GCC"
         },
         {
-          "title": "Employees",
+          "title": "Financieel verantwoordelijke / CFO",
+          "outcome": "Beoordeel de gereedheid van de loonverwerking voor uw ingestelde landen en entiteiten. Controleer de uitleg bij de loonronde, bewijsdossiers en ondersteunde wettelijke uitvoer vóór de lokale overdracht.",
+          "metric": "Gereed voor loonverwerking"
+        },
+        {
+          "title": "Medewerkers",
           "outcome": "Gratis Sundae self-serviceportaal. Bekijk dienst, vraag verlof aan, ruil, zie loonstrook, bevestig beleid, klok in via mobiele PWA met biometrie.",
           "metric": "Gratis · altijd"
         }
@@ -1672,6 +1682,11 @@ export const generatedLocalCopy = {
           "metric": "امریکہ · کینیڈا · برطانیہ · یورپی یونین · جی سی سی"
         },
         {
+          "title": "مالی اور ایف پی اینڈ اے لیڈز",
+          "outcome": "اپنے ترتیب دیے گئے ممالک اور اداروں میں پے رول کی تیاری کا جائزہ لیں۔ مقامی حوالگی سے پہلے تنخواہ کے دور کی وضاحتیں، ثبوت کی دستاویزات اور معاون قانونی نتائج جانچیں۔",
+          "metric": "پے رول کی تیاری"
+        },
+        {
           "title": "ملازمین",
           "outcome": "مفت Sundae خود سروس پورٹل۔ شفٹ دیکھیں، چھٹی کی درخواست کریں، تبادلہ کریں، تنخواہ کی سلپ دیکھیں، پالیسیوں کی تصدیق کریں، موبائل PWA کے ذریعے بایومیٹرک کے ساتھ لاگ ان کریں۔",
           "metric": "مفت · ہمیشہ"
@@ -1952,6 +1967,11 @@ export const generatedLocalCopy = {
           "title": "Administrador de Folha de Pagamento",
           "outcome": "Finalize a prontidão da folha de pagamento sem a confusão de planilhas. Pacotes multi-região - EUA, Canadá, Reino Unido, UE, GCC - organizam exportações legais, superfícies de fim de ano, evidências e fluxos de trabalho de entrega a parceiros.",
           "metric": "EUA · CA · RU · UE · GCC"
+        },
+        {
+          "title": "Líderes de Finanças e FP&A",
+          "outcome": "Revise a preparação da folha nos países e entidades configurados. Confira as explicações do ciclo, os dossiês comprobatórios e os documentos legais compatíveis antes do encaminhamento local.",
+          "metric": "Prontidão da folha"
         },
         {
           "title": "Funcionários",
@@ -2236,6 +2256,11 @@ export const generatedLocalCopy = {
           "metric": "US · CA · UK · UE · GCC"
         },
         {
+          "title": "Responsabili Finanza & FP&A",
+          "outcome": "Verifica la preparazione delle paghe nei paesi e nelle entità configurati. Esamina le spiegazioni del ciclo, i fascicoli probatori e gli adempimenti supportati prima del passaggio locale.",
+          "metric": "Preparazione delle paghe"
+        },
+        {
           "title": "Dipendenti",
           "outcome": "Portale self-service gratuito di Sundae. Visualizza il turno, richiedi permesso, scambia, visualizza la busta paga, attesta le politiche, timbra tramite PWA mobile con biometria.",
           "metric": "Gratuito · sempre"
@@ -2516,6 +2541,11 @@ export const generatedLocalCopy = {
           "title": "पेरोल एडमिन",
           "outcome": "स्प्रेडशीट अराजकता के बिना पेरोल तैयारी को बंद करें। मल्टी-क्षेत्रीय पैक - यूएस, कनाडा, यूके, ईयू, जीसीसी - वैधानिक निर्यात, वर्ष-समापन सतहें, साक्ष्य, और भागीदार हैंडऑफ वर्कफ़्लो को व्यवस्थित करें।",
           "metric": "यूएस · सीए · यूके · ईयू · जीसीसी"
+        },
+        {
+          "title": "वित्त और एफपी एंड ए लीड्स",
+          "outcome": "अपने कॉन्फ़िगर किए गए देशों और संस्थाओं में पेरोल की तैयारी की समीक्षा करें। स्थानीय हस्तांतरण से पहले वेतन चक्र के स्पष्टीकरण, प्रमाण दस्तावेज़ों और समर्थित वैधानिक आउटपुट की जाँच करें।",
+          "metric": "पेरोल की तैयारी"
         },
         {
           "title": "कर्मचारी",
@@ -2800,6 +2830,11 @@ export const generatedLocalCopy = {
           "metric": "ABD · CA · UK · AB · GCC"
         },
         {
+          "title": "Finans & FP&A Liderleri",
+          "outcome": "Yapılandırılmış ülke ve kuruluşlarınızda bordro hazırlığını gözden geçirin. Yerel devre teslimden önce dönem açıklamalarını, kanıt dosyalarını ve desteklenen yasal çıktıları inceleyin.",
+          "metric": "Bordro hazırlığı"
+        },
+        {
           "title": "Çalışanlar",
           "outcome": "Ücretsiz Sundae self-service portalı. Vardiyayı görüntüle, izin iste, değişim yap, maaş bordrosunu gör, politikaları onayla, mobil PWA üzerinden biyometrik ile giriş yap.",
           "metric": "Ücretsiz · her zaman"
@@ -3080,6 +3115,11 @@ export const generatedLocalCopy = {
           "title": "薪资管理员",
           "outcome": "在没有电子表格混乱的情况下完成薪资准备。多地区包 - 美国、加拿大、英国、欧盟、海湾合作委员会 - 组织法定导出、年终表面、证据和合作伙伴交接工作流。",
           "metric": "美国 · 加拿大 · 英国 · 欧盟 · 海湾合作委员会"
+        },
+        {
+          "title": "财务与财务规划与分析负责人",
+          "outcome": "查看已配置国家和实体的薪资就绪情况。在交接给当地团队前，检查周期说明、证明资料和支持的法定输出。",
+          "metric": "薪资就绪"
         },
         {
           "title": "员工",
@@ -3364,6 +3404,11 @@ export const generatedLocalCopy = {
           "metric": "USA · CA · UK · UE · GCC"
         },
         {
+          "title": "Liderzy Finansów i FP&A",
+          "outcome": "Sprawdź gotowość do naliczenia płac w skonfigurowanych krajach i jednostkach. Przed lokalnym przekazaniem przejrzyj objaśnienia cyklu, dokumentację dowodową i obsługiwane dokumenty ustawowe.",
+          "metric": "Gotowość płacowa"
+        },
+        {
           "title": "Pracownicy",
           "outcome": "Darmowy portal samoobsługowy Sundae. Zobacz zmianę, poproś o wolne, wymień, zobacz pasek płac, potwierdź polityki, zaloguj się przez mobilną PWA z biometrią.",
           "metric": "Darmowy · zawsze"
@@ -3631,22 +3676,27 @@ export const generatedLocalCopy = {
       "personasDescription": "4つの役割。4つのスコープされたビュー。1つの真実の源。",
       "personas": [
         {
-          "title": "HR & People Lead",
+          "title": "人事責任者",
           "outcome": "採用から退職までを1つのプラットフォームで - オンボーディング、パフォーマンス、タレント、給与準備、オフボーディング - Labor Intelligence に同時にフィードします。",
           "metric": "60以上のHRサーフェス"
         },
         {
-          "title": "Operations Manager",
+          "title": "運営責任者",
           "outcome": "先週のためではなく、需要に応じてスケジュールを設定します。AIビルダー、適格性確認済みの割り当て、スワップマーケットプレイス、マネージャーアクションキュー。",
           "metric": "AI構築のスケジュール"
         },
         {
-          "title": "Payroll Admin",
+          "title": "給与管理担当者",
           "outcome": "スプレッドシートの混乱なしに給与準備を完了します。米国、カナダ、英国、EU、GCCのマルチリージョンパック - 法定エクスポート、年末サーフェス、証拠、パートナー引き渡しワークフローを整理します。",
           "metric": "米国 · カナダ · 英国 · EU · GCC"
         },
         {
-          "title": "Employees",
+          "title": "財務責任者 / CFO",
+          "outcome": "設定済みの国と法人について給与処理の準備状況を確認します。現地への引き継ぎ前に、給与サイクルの説明、証跡資料、対応する法定出力を確認してください。",
+          "metric": "給与処理の準備"
+        },
+        {
+          "title": "従業員",
           "outcome": "無料のSundaeセルフサービスポータル。シフトを確認し、休暇をリクエストし、スワップし、給与明細を確認し、ポリシーに同意し、バイオメトリクスでモバイルPWAから打刻します。",
           "metric": "無料 · 常に"
         }
@@ -3928,6 +3978,11 @@ export const generatedLocalCopy = {
           "metric": "Mỹ · CA · UK · EU · GCC"
         },
         {
+          "title": "Lãnh đạo Tài chính & FP&A",
+          "outcome": "Xem mức độ sẵn sàng tính lương tại các quốc gia và đơn vị đã cấu hình. Kiểm tra giải thích kỳ lương, hồ sơ chứng minh và đầu ra theo luật định được hỗ trợ trước khi bàn giao tại địa phương.",
+          "metric": "Sẵn sàng tính lương"
+        },
+        {
           "title": "Nhân viên",
           "outcome": "Cổng tự phục vụ Sundae miễn phí. Xem ca làm việc, yêu cầu nghỉ phép, hoán đổi, xem bảng lương, xác nhận chính sách, chấm công qua PWA di động với sinh trắc học.",
           "metric": "Miễn phí · luôn luôn"
@@ -4195,22 +4250,27 @@ export const generatedLocalCopy = {
       "personasDescription": "Patru roluri. Patru perspective definite. O sursă de adevăr.",
       "personas": [
         {
-          "title": "HR & People Lead",
+          "title": "Responsabil HR și personal",
           "outcome": "De la angajare la pensionare pe o singură platformă - integrare, performanță, talent, pregătire pentru salarii, ieșire - alimentând Labor Intelligence în același timp.",
           "metric": "60+ suprafețe HR"
         },
         {
-          "title": "Operations Manager",
+          "title": "Manager operațional",
           "outcome": "Planificare pentru cerere, nu pentru săptămâna trecută. AI Builder, sarcini verificate pentru eligibilitate, piață de schimb, coada acțiunilor managerului.",
           "metric": "Planificări create de AI"
         },
         {
-          "title": "Payroll Admin",
+          "title": "Administrator salarizare",
           "outcome": "Finalizați pregătirea pentru salarii fără haosul foilor de calcul. Pachete multi-regiune - SUA, Canada, Marea Britanie, UE, GCC - organizează exporturi legale, suprafețe de sfârșit de an, dovezi și fluxuri de predare către parteneri.",
           "metric": "SUA · CA · UK · UE · GCC"
         },
         {
-          "title": "Employees",
+          "title": "Director financiar / CFO",
+          "outcome": "Verificați pregătirea salarizării pentru țările și entitățile configurate. Examinați explicațiile ciclului, dosarele justificative și documentele legale acceptate înainte de predarea locală.",
+          "metric": "Pregătirea salarizării"
+        },
+        {
+          "title": "Angajați",
           "outcome": "Portal de autoservire Sundae gratuit. Vizualizați schimbul, solicitați timp liber, schimbați, vedeți fluturașul de salariu, atestați politicile, înregistrați-vă prin PWA mobil cu biometric.",
           "metric": "Gratuit · întotdeauna"
         }
@@ -4477,22 +4537,27 @@ export const generatedLocalCopy = {
       "personasDescription": "Empat peran. Empat tampilan terfokus. Satu sumber kebenaran.",
       "personas": [
         {
-          "title": "HR & People Lead",
+          "title": "Pimpinan SDM",
           "outcome": "Rekrut hingga pensiun dalam satu platform - orientasi, kinerja, bakat, kesiapan penggajian, offboarding - memberi umpan balik ke Labor Intelligence dalam satu nafas.",
           "metric": "60+ permukaan HR"
         },
         {
-          "title": "Operations Manager",
+          "title": "Manajer operasional",
           "outcome": "Jadwalkan berdasarkan permintaan, bukan untuk minggu lalu. AI Builder, penugasan yang diperiksa kelayakannya, pasar pertukaran, antrean tindakan manajer.",
           "metric": "Jadwal yang dibangun oleh AI"
         },
         {
-          "title": "Payroll Admin",
+          "title": "Administrator penggajian",
           "outcome": "Tutup kesiapan penggajian tanpa kekacauan spreadsheet. Paket multi-region - AS, Kanada, Inggris, UE, GCC - mengatur ekspor wajib, permukaan akhir tahun, bukti, dan alur kerja serah terima mitra.",
           "metric": "AS · CA · UK · UE · GCC"
         },
         {
-          "title": "Employees",
+          "title": "Pimpinan keuangan / CFO",
+          "outcome": "Tinjau kesiapan penggajian di negara dan entitas yang telah dikonfigurasi. Periksa penjelasan siklus, berkas bukti dan keluaran wajib yang didukung sebelum serah terima ke pihak setempat.",
+          "metric": "Kesiapan penggajian"
+        },
+        {
+          "title": "Karyawan",
           "outcome": "Portal layanan mandiri Sundae gratis. Lihat shift, minta cuti, tukar, lihat slip gaji, akui kebijakan, clock in melalui PWA mobile dengan biometrik.",
           "metric": "Gratis · selamanya"
         }
@@ -4774,6 +4839,11 @@ export const generatedLocalCopy = {
           "metric": "미국 · 캐나다 · 영국 · EU · GCC"
         },
         {
+          "title": "재무 및 FP&A 리드",
+          "outcome": "설정된 국가와 법인의 급여 준비 상태를 검토하세요. 현지 인계 전에 급여 주기 설명, 증빙 자료와 지원되는 법정 산출물을 확인하세요.",
+          "metric": "급여 준비"
+        },
+        {
           "title": "직원",
           "outcome": "무료 Sundae 셀프 서비스 포털. 근무 교대 보기, 휴가 요청, 교환, 급여 명세서 확인, 정책 확인, 생체 인식으로 모바일 PWA를 통해 출근.",
           "metric": "무료 · 항상"
@@ -5041,22 +5111,27 @@ export const generatedLocalCopy = {
       "personasDescription": "Fyra roller. Fyra avgränsade vyer. En sanningskälla.",
       "personas": [
         {
-          "title": "HR & People Lead",
+          "title": "HR- och personalansvarig",
           "outcome": "Från anställning till pension på en plattform - onboarding, prestation, talang, löneberedskap, avveckling - som matar Labor Intelligence i samma andetag.",
           "metric": "60+ HR-ytor"
         },
         {
-          "title": "Operations Manager",
+          "title": "Driftchef",
           "outcome": "Schemalägg för efterfrågan, inte för förra veckan. AI Builder, behörighetskontrollerad tilldelning, bytesmarknad, kö för chefshandlingar.",
           "metric": "AI-byggda scheman"
         },
         {
-          "title": "Payroll Admin",
+          "title": "Löneadministratör",
           "outcome": "Stäng löneberedskapen utan kalkylbladskaos. Multi-region paket - USA, Kanada, Storbritannien, EU, GCC - organiserar lagstadgade exporter, årsslutsytor, bevis och partneröverföringsarbetsflöden.",
           "metric": "USA · CA · UK · EU · GCC"
         },
         {
-          "title": "Employees",
+          "title": "Ekonomiansvarig / CFO",
+          "outcome": "Granska löneberedskapen för era konfigurerade länder och enheter. Kontrollera förklaringar till lönekörningen, underlag och stödda lagstadgade utdata före den lokala överlämningen.",
+          "metric": "Löneberedskap"
+        },
+        {
+          "title": "Medarbetare",
           "outcome": "Gratis Sundae självbetjäningsportal. Se skift, begär ledighet, byt, se lönebesked, intyga policyer, stämpla in via mobil PWA med biometrisk.",
           "metric": "Gratis · alltid"
         }
@@ -5336,6 +5411,11 @@ export const generatedLocalCopy = {
           "title": "পে-রোল অ্যাডমিন",
           "outcome": "স্প্রেডশিটের বিশৃঙ্খলা ছাড়াই বেতন প্রস্তুতি সম্পন্ন করুন। মাল্টি-রিজিয়ন প্যাক - মার্কিন, কানাডা, যুক্তরাজ্য, ইউরোপ, জিসিসি - আইনগত রপ্তানি, বছরের শেষ সারফেস, প্রমাণ এবং অংশীদার হ্যান্ডঅফ ওয়ার্কফ্লো সংগঠিত করুন।",
           "metric": "মার্কিন · কানাডা · যুক্তরাজ্য · ইউরোপ · জিসিসি"
+        },
+        {
+          "title": "অর্থ ও এফপি অ্যান্ড এ লিডস",
+          "outcome": "কনফিগার করা দেশ ও প্রতিষ্ঠানের বেতন প্রস্তুতি পর্যালোচনা করুন। স্থানীয় হস্তান্তরের আগে বেতনচক্রের ব্যাখ্যা, প্রমাণপত্র এবং সমর্থিত বিধিবদ্ধ আউটপুট যাচাই করুন।",
+          "metric": "বেতন প্রস্তুতি"
         },
         {
           "title": "কর্মচারীরা",
@@ -5620,6 +5700,11 @@ export const generatedLocalCopy = {
           "metric": "สหรัฐอเมริกา · แคนาดา · สหราชอาณาจักร · สหภาพยุโรป · GCC"
         },
         {
+          "title": "ผู้นำด้านการเงินและการวางแผนทางการเงิน",
+          "outcome": "ตรวจสอบความพร้อมด้านเงินเดือนสำหรับประเทศและนิติบุคคลที่กำหนดค่าไว้ ตรวจสอบคำอธิบายรอบเงินเดือน ชุดหลักฐาน และเอกสารตามกฎหมายที่รองรับก่อนส่งต่อให้ผู้รับผิดชอบในพื้นที่",
+          "metric": "ความพร้อมด้านเงินเดือน"
+        },
+        {
           "title": "พนักงาน",
           "outcome": "พอร์ทัลบริการตนเอง Sundae ฟรี. ดูการเปลี่ยนกะ, ขอเวลาหยุด, แลกเปลี่ยน, ดูสลิปเงินเดือน, รับรองนโยบาย, เข้าสู่ระบบผ่าน PWA บนมือถือด้วยลายนิ้วมือ.",
           "metric": "ฟรี · ตลอดเวลา"
@@ -5900,6 +5985,11 @@ export const generatedLocalCopy = {
           "title": "Pentadbir Gaji",
           "outcome": "Tutup kesiapan gaji tanpa kekacauan spreadsheet. Pakej pelbagai wilayah - AS, Kanada, UK, EU, GCC - mengatur eksport statutori, permukaan akhir tahun, bukti, dan aliran kerja serah rakan kongsi.",
           "metric": "AS · CA · UK · EU · GCC"
+        },
+        {
+          "title": "Ketua Kewangan & FP&A",
+          "outcome": "Semak kesediaan penggajian bagi negara dan entiti yang telah dikonfigurasi. Periksa penerangan kitaran, dokumen bukti dan output berkanun yang disokong sebelum serahan kepada pihak setempat.",
+          "metric": "Kesediaan penggajian"
         },
         {
           "title": "Pekerja",
