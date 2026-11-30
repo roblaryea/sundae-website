@@ -2,7 +2,9 @@
 
 ## Decision and evidence boundary
 
-The website's monitored search infrastructure remains healthy. PostHog access has returned, so this checkpoint contains fresh measurements rather than carrying forward the 23 November access gap. **There is no demonstrated increase in audience or qualified operator demand.** More pageviews in the rolling month came from a smaller audience, with most views concentrated in two anonymous people. The independently observed Crew translation defect is now corrected and live through [PR296](https://github.com/roblaryea/sundae-website/pull/296).
+The website's monitored search infrastructure remains healthy. PostHog access has returned, so this checkpoint contains fresh measurements rather than carrying forward the 23 November access gap. **There is no demonstrated increase in the measured visitor audience or qualified operator demand.** More PostHog pageviews in the rolling month came from a smaller audience, with most views concentrated in two anonymous people. The independently observed Crew translation defect is now corrected and live through [PR296](https://github.com/roblaryea/sundae-website/pull/296).
+
+**Later 30 November account recovery changes the search-visibility conclusion:** the owner's existing in-app Google sign-in is usable after reconnecting the installed browser runtime. Actual Google/Bing performance, AI, sitemap and indexing reports are now captured in the final section below. Google monthly search impressions rose from 2,013 to 2,791 and average position improved from 11.7 to 8.0, while clicks were 40 versus 41. Bing reports five Microsoft Copilot/partner citation events. This establishes positive search-exposure signals, while traffic, qualified demand and attribution to individual releases remain unproven. The earlier browser interruption is retained historically and is no longer the current account-data limitation for these recovered reports.
 
 Use the existing [measurement authority](MEASUREMENT_AUTHORITY_AND_MONITORING_2026-08-30.md), [intent map](SEARCH_INTENT_AND_GEO_MAP_2026-08-30.md), [16 November marketing baseline](POSTHOG_MARKETING_BASELINE_2026-11-16.md) and [completion matrix](COMPLETION_MATRIX_2026-11-16.md). The initial public audit on 30 November used website main `d77f0988e3f49eadf1b070e586c727a1bc8a1e3e`; the later correction is live as `17dc753a3cd0d818e1111aa45d7e1f5d19dd4512`. This is a weekly review; the next monthly authority review is **7 December**, the first Monday of December.
 
@@ -85,3 +87,94 @@ Raw dated receipts are retained in the durable dedicated worktree under `output/
 The existing Monday automation was updated through the app with this checkpoint's actual measurements, browser-service limits, source qualification, public correction and 7/21 December follow-through. Readback confirms unchanged name, weekly schedule, target thread, active status and notification preference. No duplicate timer was created.
 
 No paid activity, new dashboard, customer-story claim, production experiment setting, synthetic lead or email was introduced. Missing customer-story periods/baselines remain unchanged and are not requested again. The guided booking/diagnostic owner retains rollout settings; the observed guided event does not prove universal rollout. **No new owner approval is required.** Outstanding verification depends on restored browser controls, the existing content owner's publication/click readback, the accepted event's actual provenance and sufficient genuine traffic, not another round of website-design authorization.
+
+## Later 30 November: signed-in search access recovered
+
+The owner clarified that Google was signed in inside the app. Reinitializing the existing installed official browser runtime restored control of that same in-app session. Search Console opened under `marketing@sundaetech.ai`; Bing's existing Google sign-in then reopened the existing `www.sundae.io` account. No new account, Google Cloud credential, API key, permission grant, property, import, experiment or dashboard was created or changed. The owner's Google Cloud credentials tab was left untouched. This supersedes the initial account-report limits above for the exact reports now read; it does not close the separate mobile/light/RTL visual acceptance or all-engine AI testing.
+
+### Verified Google performance and AI-feature exposure
+
+The native date dialogs confirm these source-calendar periods, which differ from PostHog's complete UTC windows. The latest available finalized Google date is **28 November**. The report was filtered to **Web (text)**. All four performance metrics were read from the report header, including the exact impression counts behind the rounded display.
+
+| Google source-calendar period | Clicks | Impressions | CTR | Average position |
+| --- | ---: | ---: | ---: | ---: |
+| 22–28 November | 5 | 1,598 | 0.3% | 7.2 |
+| 15–21 November | 9 | 406 | 2.2% | 8.4 |
+| 1–28 November | 40 | 2,791 | 1.4% | 8.0 |
+| 4–31 October | 41 | 2,013 | 2.0% | 11.7 |
+
+Monthly impressions increased about **39%**, and the latest week had almost four times its preceding week's impressions. Lower average position is better, but this blended mean changes with the query/page mix; it does not mean every commercial query is on page one. Clicks did not grow, and CTR declined. These are real exposure improvements, not proof of more operator visits, qualified enquiries or causality from a particular release. Google clicks and consented PostHog visitors also have different dates, measurement and consent boundaries.
+
+The native **Google Search generative AI features** report, labelled Beta, supplies impressions rather than an AI-attributed conversion measure:
+
+| Google AI-feature period | Current impressions | Preceding matched period |
+| --- | ---: | ---: |
+| 22–28 versus 15–21 November | 41 | 66 |
+| 1–28 November versus 4–31 October | 230 | 219 |
+
+The month is modestly higher, while the latest week is lower. Monthly AI-feature impressions include Benchmarking **35 versus 7** and Multi-location Groups **20 versus 5**; Home is **60 versus 71**. This is Google-specific reported exposure, not a verified ChatGPT/Perplexity mention, citation share or all-engine ranking. Do not add these figures to Web impressions or Bing citations as one audience measure.
+
+### Buyer-intent opportunities and page evidence
+
+All displayed rows were captured: **57 query / 111 page rows** for the weekly comparison, **145 / 232** for the monthly comparison, and **25 / 53** AI page rows respectively. These are displayed unions across the compared periods, not counts of active current pages. Query omissions prevent a complete branded/non-branded reconciliation. The monthly displayed page rows separately sum to **41 current clicks**, while the header reports **40**; the earlier captured report header remains the aggregate authority, and this one-click aggregation discrepancy is retained without an invented explanation or forced reconciliation.
+
+Using only a declared `/sundae|sunday/i` name-term grouping of the visible query rows, weekly name-containing queries have **0 versus 1 click / 86 versus 70 impressions**; other visible queries have **0 versus 0 / 82 versus 66**. Monthly name-containing rows have **6 versus 12 / 224 versus 167**; other rows have **0 versus 0 / 319 versus 324**. Name matches can include unrelated dessert or other-company intent, and some product-name searches do not contain Sundae. These are partial textual cohorts, not the complete brand/non-brand share or qualified-operator demand.
+
+Relevant monthly opportunities include:
+
+| Visible query | Impressions, current / previous | Position, current / previous | Current clicks |
+| --- | ---: | ---: | ---: |
+| multi location restaurant analytics | 87 / 25 | 8.9 / 37.8 | 0 |
+| what are the best tools to benchmark profitability across restaurant locations? | 15 / 0 | 4.0 / no previous observation | 0 |
+| restaurant marketing software for multi-location groups | 12 / 0 | 6.9 / no previous observation | 0 |
+| restaurant labor costs calculator | 11 / 12 | 8.0 / 13.7 | 0 |
+| restaurant benchmarking software | 4 / 1 | 8.0 / 7.0 | 0 |
+
+These justify a focused review of existing buyer-intent snippets and evidence, not another collection of overlapping landing pages. The weekly multi-location analytics position was 7.6 versus 5.9, so the stronger monthly trend should not conceal the latest-week variation. The broad “restaurant operations software for multi location chains” query still averaged position 66 in the latest week; the strong blended site average is not universal category leadership.
+
+Relevant page-level observations remain separate from query-to-page attribution:
+
+| Monthly page | Clicks, current / previous | Impressions, current / previous | Position, current / previous |
+| --- | ---: | ---: | ---: |
+| Getting Started | 2 / 0 | 327 / 91 | 5.9 / 7.5 |
+| Multi-location Groups | 0 / 0 | 126 / 59 | 10.5 / 43.7 |
+| Benchmarking | 0 / 1 | 92 / 34 | 7.2 / 6.1 |
+| Crew | 1 / 0 | 64 / 50 | 4.9 / 6.1 |
+| Restaurant Management Platform | 1 / 0 | 53 / 0 | 27.1 / no previous observation |
+| Restaurant365 Alternative | 0 / 0 | 5 / 0 | 24.4 / no previous observation |
+
+Some exposure also belongs to Careers, legal and sign-in utilities. Do not describe every search appearance or click as commercial demand. A zero in a previous-position row with no impressions is not a rank of zero or an improvement from first place.
+
+### Current Google indexing, sitemap and field coverage
+
+The all-known page-indexing report, last updated **27 November**, records **761 indexed / 1,550 not indexed**, compared with the separately dated 20 November observation of 795 / 1,359. The current known cohort is larger, while its indexed count is 34 lower. It includes historical and intentionally excluded paths; it is not the submitted sitemap's coverage percentage.
+
+The current reasons are 105 noindex exclusions, 51 not-found paths, six redirects, one robots block, 902 crawled-not-indexed, 482 discovered-not-indexed and three Google-selected-canonical differences. The three canonical examples are `/ms/terms` (stored June crawl) and `/id/sign-in` / `/tr/sign-in` (stored June crawls). Current public responses have the correct self-canonicals; the two sign-in utilities explicitly carry noindex/nofollow. This is not a newly observed canonical fault on a commercial page. Do not mass-redirect legitimate missing URLs or override deliberate exclusions from these aggregate counts.
+
+Fresh stored inspections confirm **Restaurant Management Platform, Restaurant365 Alternative and Ask Sundae are all indexed**; Google selects the inspected URL, successful smartphone fetching is recorded and crawling/indexing are allowed. Stored crawls are 20 November at 7:57:53 AM for the first two and 8:32:47 AM for Ask Sundae, as displayed by Google. Comparison/Ask Discovery panels contain a temporary sitemap-processing label while the pages are indexed; the sitemap report itself shows **Success, 1,583 discovered pages, last read 25 November**. No repeat indexing or sitemap submission was made.
+
+The Chrome UX Report view says **not enough usage data in the last 90 days** for both mobile and desktop. This is an actual coverage limitation, not a passing speed score. The earlier sparse PostHog performance samples remain useful observations but do not close field p75/CrUX qualification.
+
+### First available Bing search, AI and authority baseline
+
+The earlier processing-only state is now closed by a real report read. Bing Search Performance's **All** scope shows **25 impressions / zero clicks / 0% CTR** for the selected **3 M** period, with daily observations displayed only from **20–28 November**. Its selected **7 D** window is **23–29 November**, with displayed daily values through 28 November: **18 impressions / zero clicks**. This differs from Google's 22–28 November week. Treat this as the first observed Bing baseline; a matched historical or complete 28-day comparison is not established from the sparse post-import coverage. Keyword/page breakdowns are explicitly Web-only, while the aggregate filter is All.
+
+**Bing AI Performance reports five citation events on 26 November**, to the single disclosed page `https://www.sundae.io/fr/blog/benchmarking-methodology`. The report labels its sources **Microsoft Copilots and Partners**; it does not identify a specific partner or unique user. Its grounding-query table has no disclosed rows, while the page table discloses this URL and five citations. The long-period average-cited-pages header displays zero; the daily series shows one on 26 November and the page table confirms the cited page, so the header must not be interpreted as zero citations or pages. The report calls its rows a sample subject to refinement. This is verified reported citation activity, not proof of clicks, operator relevance, ChatGPT/Perplexity coverage or a growth rate against an earlier verified baseline.
+
+Bing's sitemap report shows **Success, zero errors/warnings, a rounded 1.6K discovered URLs and last crawl 28 November**. Site Explorer separately reports **874 indexed / zero errors / 290 warnings / 82 excluded** in its broader folder view; its traffic summary is labelled **Last 6 months** and exposes main/pricing folders. Do not reconcile that older/broader traffic summary to the three-month Search Performance report or divide its index count by the sitemap as one cohort.
+
+The backlink report currently discloses **three referring domains / six referring pages / five anchor texts**: ExploreTECH supplies three backlinks, `sundaetech.ai` two and `sundae.so` one. Two of the three domains are owned aliases. This is Bing's observed inventory, not an exhaustive count of all web links; it supports prioritising credible independent references and the existing profile/evidence owners over more self-published pages.
+
+### Bing warnings checked against the current website
+
+Bing lists two long-title, 31 short-description and two missing-alt page warnings, plus a domain-level inbound-link recommendation. Its detail text says these reflect the last scan. **36 current public receivers** were read: all 31 short-description URLs, French/Portuguese homepage title/image receivers and the three historical Google canonical examples. All returned 200; none had an empty/missing description or an image without an alt attribute.
+
+The current French/Portuguese home titles are **68 / 62 characters**, and each page has **31 images with alt attributes**. Those long-title/missing-alt warnings are not reproduced on the current site. The 31 short-description rows span Chinese, Japanese, Korean, Thai, Arabic, Hindi and Dutch; five are intentionally noindex sign-ins, and one current Dutch description is already 155 characters. Native Japanese/Korean/Chinese home descriptions are 67 / 80 / 50 characters and convey the approved support statement. An English character-count heuristic alone does not justify padding native copy. The warning inventory is retained pending future crawler readback; no Bing validation, blanket closure or unnecessary copy rewrite is claimed.
+
+### Revised next actions and continuing cadence
+
+1. **Convert relevant exposure into visits.** Review the existing multi-location analytics, benchmarking, calculator and Getting Started buyer snippets/evidence against actual intent. Preserve the approved Core/Crew positioning and practical operator narrative; do not create competing pages or infer a winning snippet from zero-click small samples. Pass the exact query/page evidence to the existing content/positioning owners alongside the already approved tagged operator-workflow sequence.
+2. **Strengthen independent authority through the existing owners.** Build on the verified ExploreTECH profile and authentic product/evidence materials with relevant hospitality ecosystem references, useful benchmark methodology and operator questions. Prepare bounded evidence/profile criteria; no outreach, profile publication, paid listing or new claim is authorised by this report. Do not turn five citations or a demo capture into a customer outcome.
+3. **Review complete cohorts on 7 December and keep quality measurement honest.** Use this recovered Google/Bing baseline, the established PostHog scope, accepted-form qualification and performance sample limits. Triage canonical commercial pages within the crawled/discovered cohorts, preserve deliberate utility exclusions and recheck current warnings rather than resubmitting indexed pages. Keep 21 December for the separate 28-day release cohorts. Native social publication/click readback and fresh mobile/light/RTL visual acceptance remain distinct outstanding evidence.
+
+Underlying UI reads, exact dates, all displayed query/page matrices, the three stored inspections and first Bing reports are in `output/seo/checkpoint-20261130/search-console-recovered.json`. Current warning readbacks are in `bing-warning-live-readback.json`; the earlier interrupted-browser and root-only performance receipts remain intact. This continuation changes the measured search conclusion and current access status, with **no additional product-code or account-setting change**. The existing Monday automation is updated to use the recovered evidence and the same schedule/target/status/notification preference.
