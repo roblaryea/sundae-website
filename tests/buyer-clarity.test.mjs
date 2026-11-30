@@ -108,3 +108,33 @@ test('each customer story keeps its product scope and has native capability labe
     });
   }
 });
+
+test('generated Crew role cards preserve Finance and employee alignment without an English fallback', () => {
+  const filename = 'src/app/crew/page.tsx';
+  const source = ts.createSourceFile(filename, fs.readFileSync(filename, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let initializer;
+  function visit(node) {
+    if (ts.isVariableDeclaration(node) && node.name.getText(source) === 'localizedCopy') initializer = node.initializer;
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+  assert.ok(initializer, 'read the actual direct Crew copy');
+  const direct = vm.runInNewContext(`(${initializer.getText(source)})`);
+  const generated = load('src/generated-locales/app_crew_page.ts').generatedLocalCopy.localizedCopy;
+  const { getGeneratedLocalCopy } = load('src/lib/generatedLocalCopy.ts');
+  const finance = JSON.parse(fs.readFileSync(`${directory}/crew.json`, 'utf8'));
+  const page = fs.readFileSync(filename, 'utf8');
+  assert.ok(page.includes('outcome: index === 3 ? deeper.financeOutcome : operatorText(item.outcome)'));
+  for (const locale of locales.filter(locale => !direct[locale])) {
+    const raw = generated[locale].personas;
+    const merged = getGeneratedLocalCopy(direct, generated, locale).personas;
+    assert.equal(raw.length, direct.en.personas.length, `${locale}: one native entry for each rendered role`);
+    assert.equal(new Set(merged.map(persona => persona.title)).size, 5, `${locale}: distinct role titles`);
+    assert.equal(merged[3].outcome, finance[locale].financeOutcome, `${locale}: qualified Finance copy stays with Finance`);
+    assert.notEqual(merged[3].title, merged[4].title, `${locale}: Finance is not labelled Employees`);
+    assert.notEqual(merged[3].metric, merged[4].metric, `${locale}: Finance does not inherit the employee metric`);
+    assert.notEqual(merged[4].outcome, direct.en.personas[4].outcome, `${locale}: native employee outcome`);
+    assert.notEqual(merged[4].title, direct.en.personas[4].title, `${locale}: native employee title`);
+    assert.equal(merged[4].outcome, raw[4].outcome, `${locale}: actual merge preserves the employee record`);
+  }
+});
