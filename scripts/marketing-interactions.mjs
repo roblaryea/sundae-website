@@ -68,7 +68,7 @@ const { outputFiles } = await build({
       ${tools.map((name, i) => "import Tool" + i + " from '@/app/tools/" + name + "/page'").join('\n')}
       const posts = getLocalizedBlogPosts('en')
       const pages = {
-        '/': () => <><Navbar/><SectionCinematicIntro/><Footer/><CookieConsent/></>,
+        '/': () => <><Navbar/><SectionCinematicIntro recoveryFigure={window.recoveryFigure}/><Footer/><CookieConsent/></>,
         '/blog': () => <BlogIndex localizedPosts={posts}/>,
         '/blog/restaurant-demand-forecasting-guide': () => <BlogContent locale="en" content={posts.find(p => p.slug === 'restaurant-demand-forecasting-guide').content}/>,
         '/resources': Resources,
@@ -89,7 +89,7 @@ const { outputFiles } = await build({
   },
 })
 
-async function visit(t, { mobile, theme }, path) {
+async function visit(t, { mobile, theme, reduced = false, recoveryFigure, manualClock = false }, path) {
   const errors = []
   const virtualConsole = new VirtualConsole()
     .on('jsdomError', e => errors.push(e.cause?.stack || e.stack))
@@ -104,12 +104,12 @@ async function visit(t, { mobile, theme }, path) {
   })
   const doc = w.document
   const motion = Object.assign(new w.EventTarget(), {
-    matches: false, addListener(fn) { this.addEventListener('change', fn) },
+    matches: reduced, addListener(fn) { this.addEventListener('change', fn) },
     removeListener(fn) { this.removeEventListener('change', fn) },
   })
   const video = { play: 0, pause: 0 }
   Object.assign(w, {
-    TextEncoder, TextDecoder, Request, Response, Headers, structuredClone,
+    TextEncoder, TextDecoder, Request, Response, Headers, structuredClone, recoveryFigure,
     innerWidth: mobile ? 390 : 1280, innerHeight: mobile ? 844 : 720,
     ResizeObserver: class { observe() {} unobserve() {} disconnect() {} },
     IntersectionObserver: class {
@@ -128,9 +128,45 @@ async function visit(t, { mobile, theme }, path) {
       return Object.assign(new w.EventTarget(), { media: query, matches, addListener() {}, removeListener() {} })
     },
   })
+  // Drive the hero interval one tick at a time without replacing timers
+  // that React, focus handling or the test harness use for asynchronous work.
+  const intervals = new Map()
+  if (manualClock) {
+    let id = 0
+    w.setInterval = (callback, ms, ...args) => {
+      intervals.set(++id, () => callback(...args))
+      return id
+    }
+    w.clearInterval = id => intervals.delete(id)
+  }
+  async function tick() {
+    for (const callback of Array.from(intervals.values())) callback()
+    await delay(0)
+  }
   w.HTMLElement.prototype.scrollIntoView = () => {}
-  w.HTMLMediaElement.prototype.play = async function () { video.play++; this.dispatchEvent(new w.Event('play')) }
-  w.HTMLMediaElement.prototype.pause = () => { video.pause++ }
+  // Model the open/close events missing in jsdom. Focus is deliberately left
+  // to the component, so tests can catch broken trigger and dismiss handling.
+  w.HTMLDialogElement.prototype.showModal ??= function () { this.open = true }
+  w.HTMLDialogElement.prototype.close ??= function () {
+    if (!this.open) return
+    this.open = false
+    this.dispatchEvent(new w.Event('close'))
+  }
+  // Track playback per element so the walkthrough cannot mask a background
+  // video that kept running. jsdom has no media decoder or playback state.
+  const playing = new WeakSet()
+  Object.defineProperty(w.HTMLMediaElement.prototype, 'paused', {
+    configurable: true, get() { return !playing.has(this) },
+  })
+  w.HTMLMediaElement.prototype.play = async function () {
+    video.play++
+    playing.add(this)
+    this.dispatchEvent(new w.Event('play'))
+  }
+  w.HTMLMediaElement.prototype.pause = function () {
+    video.pause++
+    if (playing.delete(this)) this.dispatchEvent(new w.Event('pause'))
+  }
   w.localStorage.setItem('sundae-theme', theme)
   w.eval(outputFiles[0].text)
   w.mount(path)
@@ -174,41 +210,153 @@ async function visit(t, { mobile, theme }, path) {
   const text = selector => get(selector).textContent.trim()
   await wait(() => doc.cookie.includes('sundae_theme=' + theme))
   assert.equal(doc.documentElement.classList.contains('light'), theme === 'light')
-  return { w, doc, video, motion, find, all, get, wait, click, key, enter, text }
+  return { w, doc, video, motion, find, all, get, wait, click, key, enter, text, tick }
 }
 
 for (const mobile of [true, false]) for (const theme of ['light', 'dark']) {
   const name = (mobile ? '390x844' : '1280x720') + ' ' + theme
   const variant = { mobile, theme }
 
-  test(name + ' • hero media, manual stages, motion preferences', async t => {
-    const { w, motion, video, get, find, all, click, wait, text } = await visit(t, variant, '/')
+  test(name + ' • hero video, manual recovery stages and motion changes', async t => {
+    const { w, doc, motion, video, get, find, all, click, wait, text, tick } = await visit(t, { ...variant, manualClock: true }, '/')
+    const hero = get('.service-intro[data-recovery-stage="0"]')
+    const backdrop = get('.service-scene video')
+    const controls = '[data-recovery-stops] button'
+    const toggle = '[data-recovery-play]'
+    const stages = [
+      ['Detect', /losing money/],
+      ['Decide', /strongest evidence/],
+      ['Execute', /ownership/],
+      ['Measure', /original baseline/],
+      ['Learn', /next shift/],
+    ]
+    const caption = get('.service-intro figcaption [id]')
     assert.equal(all('#brand-signature [data-brand-clause]').length, 3)
-    assert.equal(get('.service-links a').pathname, '/resources/product-walkthroughs')
     assert.equal(get('.service-links a[href*="demo"]').pathname, '/demo')
-    await wait(() => video.play > 0)
-    await click('.shift-pause[aria-label="Pause"]')
-    assert.ok(video.pause > 0)
-    assert.ok(find('.shift-pause[aria-label="Play"]'))
-    const colors = new Set()
-    for (const [i, message] of [/18 minutes/, /Maya/, /6 minutes/].entries()) {
-      await click(all('.shift-controls button')[i])
-      assert.equal(get('.shift-story').dataset.shift, String(i))
-      assert.equal(all('.shift-controls [aria-pressed=true]').length, 1)
-      assert.match(text('.shift-notes p[aria-hidden=false]'), message)
-      colors.add(all('.service-tables .setting').at(-1).style.color)
+    assert.equal(backdrop.getAttribute('aria-hidden'), 'true')
+    assert.ok(backdrop.muted && backdrop.loop && backdrop.playsInline && backdrop.poster)
+    assert.equal(all(controls).length, stages.length)
+    assert.match(text('.service-intro figcaption small'), /Illustrative example.*Not a customer result/)
+    assert.match(text('.service-intro figure bdi'), /5,120/)
+    assert.equal(get(controls).getAttribute('aria-pressed'), 'true')
+    await wait(() => !backdrop.paused)
+    assert.ok(video.play > 0)
+    assert.equal(caption.getAttribute('aria-live'), 'off')
+    assert.equal(caption.getAttribute('aria-atomic'), 'true')
+    for (const stage of ['1', '2', '3', '4', '0']) {
+      await tick()
+      await wait(() => hero.dataset.recoveryStage === stage)
+      assert.equal(all(controls)[stage].getAttribute('aria-pressed'), 'true')
     }
-    assert.equal(colors.size, 3)
-    await click('.shift-pause[aria-label="Play"]')
-    assert.equal(get('.shift-notes').getAttribute('aria-live'), 'off')
+    await click(toggle + '[aria-label="Pause"]')
+    await wait(() => backdrop.paused)
+    assert.ok(video.pause > 0)
+    assert.ok(find(toggle + '[aria-label="Play"]'))
+
+    for (const [i, [label, message]] of stages.entries()) {
+      const stop = all(controls)[i]
+      assert.match(text(stop), new RegExp(label))
+      await click(toggle + '[aria-label="Play"]')
+      await wait(() => !backdrop.paused)
+      const pauses = video.pause
+      await click(stop)
+      await wait(() => backdrop.paused)
+      assert.ok(video.pause > pauses, label)
+      await tick()
+      assert.equal(hero.dataset.recoveryStage, String(i))
+      assert.equal(all(controls + '[aria-pressed=true]').length, 1)
+      assert.equal(stop.getAttribute('aria-pressed'), 'true')
+      assert.equal(caption.getAttribute('aria-live'), 'polite')
+      assert.equal(doc.getElementById(stop.getAttribute('aria-describedby')), caption)
+      assert.equal(all(controls + '[aria-describedby]').length, 1)
+      assert.equal(caption.querySelectorAll('[aria-hidden=false]').length, 1)
+      assert.match(text(caption.querySelector('[aria-hidden=false]')), message)
+      assert.ok(find(toggle + '[aria-label="Play"]'))
+    }
+
+    await click(toggle + '[aria-label="Play"]')
+    await wait(() => !backdrop.paused)
     motion.matches = true
     motion.dispatchEvent(new w.Event('change'))
-    await wait(() => !find('.shift-pause'))
+    await wait(() => !find(toggle) && backdrop.paused)
     const plays = video.play
-    await click(all('.shift-controls button')[0])
+    await click(get(controls))
+    assert.equal(hero.dataset.recoveryStage, '0')
     assert.equal(video.play, plays)
-    assert.equal(get('.shift-notes').getAttribute('aria-live'), 'polite')
+    assert.equal(caption.getAttribute('aria-live'), 'polite')
+    assert.ok(backdrop.paused)
   })
+
+  test(name + ' • reduced motion on first paint keeps recovery controls usable', async t => {
+    const recoveryFigure = { amount: 12345, currency: 'GBP', intlLocale: 'en-GB' }
+    const { get, find, all, video, click, tick } = await visit(t, {
+      ...variant, reduced: true, manualClock: true, recoveryFigure,
+    }, '/')
+    assert.equal(find('[data-recovery-play]'), null)
+    assert.equal(get('.service-intro figure bdi').textContent, '£12,345')
+    await click(all('[data-recovery-stops] button')[4])
+    await tick()
+    assert.equal(get('.service-intro').dataset.recoveryStage, '4')
+    assert.equal(get('.service-intro video').paused, true)
+    assert.equal(video.play, 0)
+  })
+
+  test(name + ' • sales walkthrough opens on request, retries and restores focus', async t => {
+    const { w, doc, get, find, click, wait, text, tick } = await visit(t, { ...variant, manualClock: true }, '/')
+    const backdrop = get('.service-scene video')
+    const trigger = get('button[data-sales-film]')
+    const dialog = get('dialog[data-sales-dialog]')
+    const close = get('[data-sales-close][aria-label="Close"]')
+    const player = '[data-sales-dialog] [data-native-video=sales]'
+    assert.equal(trigger.getAttribute('aria-haspopup'), 'dialog')
+    assert.equal(doc.getElementById(trigger.getAttribute('aria-controls')), dialog)
+    assert.match(text(trigger), /Watch.*0:43/)
+    assert.match(text(doc.getElementById(dialog.getAttribute('aria-labelledby'))), /sales gap/)
+    assert.match(text(doc.getElementById(dialog.getAttribute('aria-describedby'))), /captions/)
+    const fallback = get('[data-sales-dialog] a[href*="product-walkthroughs"]')
+    assert.equal(fallback.pathname, '/resources/product-walkthroughs')
+    assert.equal(fallback.hash, '#sales')
+    assert.equal(dialog.open, false)
+    assert.equal(find(player), null)
+
+    await wait(() => !backdrop.paused)
+    trigger.focus()
+    await click(trigger)
+    await wait(() => backdrop.paused)
+    await tick()
+    assert.equal(get('.service-intro').dataset.recoveryStage, '0')
+    assert.equal(dialog.open, true)
+    assert.equal(doc.activeElement, close)
+    const film = get(player)
+    assert.ok(film.controls && film.playsInline && !film.paused)
+    assert.match(film.src, /sales-.*\.mp4$/)
+    assert.ok(film.querySelector('track[kind=captions][srclang=en][src]'))
+    film.dispatchEvent(new w.Event('error'))
+    await wait('[data-sales-dialog] [role=status]')
+    assert.ok(film.paused)
+    await click('[data-sales-dialog] summary')
+    assert.match(text('[data-sales-dialog] details[open] p'), /sales review/i)
+    const retry = get('[data-sales-dialog] button:not([data-sales-close])')
+    assert.match(text(retry), /Try again/)
+    await click(retry)
+    const replay = get(player)
+    assert.notEqual(replay, film)
+    assert.ok(!replay.paused)
+    await click(close)
+    await wait(() => replay.paused && !find(player) && !backdrop.paused)
+    assert.equal(dialog.open, false)
+    assert.equal(doc.activeElement, trigger)
+    // Closing a second time must respect a prior manual pause.
+    await click('[data-recovery-play][aria-label="Pause"]')
+    await wait(() => backdrop.paused)
+    await click(trigger)
+    assert.ok(!get(player).paused)
+    await click(dialog)
+    await wait(() => !find(player))
+    assert.equal(doc.activeElement, trigger)
+    assert.ok(backdrop.paused)
+  })
+
   test(name + ' • consent, navigation, focus, language and theme', async t => {
     const { w, doc, get, find, click, key, wait } = await visit(t, variant, '/')
     await click('[data-cookie-banner] button')

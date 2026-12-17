@@ -1,5 +1,7 @@
 // Node 22. Run from the repository root against a preview or an already-running build.
 // node scripts/visual-matrix.mjs --site website --base http://localhost:3000 --all
+// node scripts/visual-matrix.mjs --site website --base http://localhost:3000 --spot
+// --spot checks the home and Pulse pages at 320/768/1440. --device mobile includes tablet.
 // node scripts/visual-matrix.mjs --site pricing --base http://localhost:5181 --all --fixture __tests__/fixtures/published-policy-20261010.json
 // Omit --all for a template sample. --reduced repeats with reduced motion instead of standard motion.
 // --route /crew can be repeated for targeted runs. --dry-run lists the matrix without launching Chromium.
@@ -11,13 +13,14 @@ import assert from 'node:assert/strict';
 
 const { values: opts } = parseArgs({ options: {
   site: {type: 'string'}, device: {type:'string'}, base: {type: 'string'}, route: {type: 'string', multiple: true},
-  all: {type: 'boolean'}, fixture: {type: 'string'}, out: {type: 'string'},
+  all: {type: 'boolean'}, spot: {type: 'boolean'}, fixture: {type: 'string'}, out: {type: 'string'},
   reduced: {type: 'boolean'}, workers: {type: 'string'}, 'dry-run': {type: 'boolean'},
 } });
 const pricing = opts.site === 'pricing';
 assert(pricing || opts.site === 'website', 'Specify --site pricing or --site website');
 assert(!opts.fixture || pricing, 'Only pricing can use a catalog fixture');
 assert(!(opts.all && opts.route), 'Choose --all or use --route for a subset');
+assert(!opts.spot || !(pricing || opts.all || opts.route), 'Use --spot alone on the website');
 const base = new URL(opts.base);
 assert(['https:', 'http:'].includes(base.protocol) && !base.username && !base.password && base.pathname === '/' && !base.search && !base.hash, '--base must be an HTTP(S) origin');
 const workers = Number(opts.workers || 3);
@@ -26,22 +29,25 @@ const moneyFixture = opts.fixture && JSON.parse(await readFile(opts.fixture, 'ut
 const marketingSample = ['/', '/product', '/core', '/product/pulse', '/product/insights', '/crew', '/crew/scheduling',
   '/solutions/cloud-kitchens', '/resources/product-walkthroughs', '/blog', '/blog/restaurant-demand-forecasting-guide',
   '/tools/labor-cost', '/demo', '/faq', '/privacy'];
-const routes = opts.route || (pricing ? ['/', '/simulator'] : opts.all
+const routes = opts.route || (pricing ? ['/', '/simulator'] : opts.spot ? ['/', '/product/pulse'] : opts.all
   ? JSON.parse(await readFile(new URL('./website-routes.json', import.meta.url), 'utf8')) : marketingSample);
 assert(routes.length && new Set(routes).size === routes.length && routes.every(path => new URL(path, base).pathname === path && path.startsWith('/')), 'Check route list');
 assert(!opts.device || ['mobile','desktop'].includes(opts.device), 'Unknown device');
 const jobs = [];
-for (const [width, height] of [[390,844], [1280,720]]) {
-  if (opts.device && (width === 390 ? 'mobile' : 'desktop') !== opts.device) continue;
+const viewports = opts.spot ? [[320,720], [768,1024], [1440,900]] : [[390,844], [1280,720]];
+for (const [width, height] of viewports) {
+  if (opts.device && (width < 1280 ? 'mobile' : 'desktop') !== opts.device) continue;
   for (const theme of ['light', 'dark']) {
     for (const path of routes) jobs.push({width, height, theme, path});
   }
 }
 const expected = jobs.length;
-const out = resolve(opts.out || 'test-results/visual-matrix', opts.site, opts.reduced ? 'reduced' : 'standard');
+const output = resolve(opts.out || 'test-results/visual-matrix', opts.site, opts.reduced ? 'reduced' : 'standard');
+const out = opts.spot ? join(output, 'spot', opts.device || 'all') : output;
 console.log(opts.site, base.origin, jobs.length, 'cases in', out);
 if (opts['dry-run']) {
   console.log('Routes:', routes.join(' '));
+  console.log('Viewports:', [...new Set(jobs.map(job => job.width + 'x' + job.height))].join(' '));
   process.exit(0);
 }
 
@@ -152,11 +158,190 @@ async function pricingFlow(page, row, shot) {
   await shot('review');
 }
 
+// Let the layout and IntersectionObserver settle before capturing a section.
+// Every playback transition below waits on media or control state, never a fixed sleep.
+async function center(section) {
+  await section.evaluate(async element => {
+    element.scrollIntoView({block:'center', behavior:'instant'});
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+    // Let short entrance transitions finish before photographing the selected state.
+    const transitions = element.getAnimations({subtree:true}).filter(animation =>
+      animation.playState === 'running' && animation.effect?.getComputedTiming().endTime <= 1000);
+    await Promise.allSettled(transitions.map(animation => animation.finished));
+  });
+}
+
+async function walkthrough(page, row, shot, backdrop) {
+  const trigger = page.locator('button[data-sales-film]');
+  const modal = page.locator('dialog[data-sales-dialog]');
+  const movie = modal.locator('video[data-native-video="sales"]');
+  await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+  await expect(movie).toHaveCount(0);
+  await trigger.click();
+  await expect(modal).toBeVisible();
+  await expect(backdrop).toHaveJSProperty('paused',true);
+  await expect(modal).toHaveAccessibleName(/\S/);
+  await expect(modal.locator('[data-sales-close]')).toBeFocused();
+  await expect(modal.getByRole('link').filter({visible:true}).last()).toHaveAttribute('href','/resources/product-walkthroughs#sales');
+  const supportsSales = await page.evaluate(() =>
+    !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"'));
+  if (supportsSales) {
+    await expect(movie).toBeVisible();
+    await expect(movie).toHaveJSProperty('controls',true);
+    await expect(movie.locator('track[kind=captions][src]')).toHaveCount(1);
+    await expect.poll(() => movie.evaluate(el => el.readyState >= 2 && el.videoWidth > 0 && !el.paused && el.currentTime > 0),
+      {timeout:15000, message:'Sales video did not start after the explicit request'}).toBe(true);
+    row.sales = 'playing';
+  } else {
+    // Some Chromium builds do not include H.264/AAC decoders.
+    await expect(modal.getByRole('status')).toBeVisible();
+    await expect(modal.locator('button:not([data-sales-close])')).toBeEnabled();
+    await modal.locator('summary').click();
+    await expect(modal.locator('details p').first()).toBeVisible();
+    row.sales = 'transcript (no H.264/AAC decoder)';
+  }
+  await expect(backdrop).toHaveJSProperty('paused',true);
+  await shot('sales');
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  await expect(movie).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await expect(backdrop).toHaveJSProperty('paused',!!opts.reduced);
+}
+
+async function stageSequence(page, row, shot, kind) {
+  const recovery = kind === 'recovery';
+  const attribute = 'data-' + kind + '-stage';
+  const root = page.locator((recovery ? '.service-intro' : '#pulse-live ') + '[' + attribute + ']');
+  const buttons = root.locator('[data-' + kind + '-stops] button');
+  const playback = root.locator('[data-' + kind + '-play]');
+  const film = root.locator('.service-scene video');
+  const stages = recovery ? [1,2,3,4,0] : [1,2,0];
+  const records = [];
+  row[kind] = records;
+  await expect(root).toBeVisible();
+  await expect(buttons).toHaveCount(stages.length);
+  await center(root);
+  if (opts.reduced) {
+    await expect(playback).toBeHidden();
+    await expect(root).toHaveAttribute(attribute,'0');
+  } else {
+    await expect(playback).toBeVisible();
+  }
+  if (recovery) {
+    await expect(film).toBeVisible();
+    await expect(film).toHaveCSS('object-fit','cover');
+    await expect(film).toHaveJSProperty('muted',true);
+    await expect(film).toHaveAttribute('poster',/\S/);
+    const box = await film.boundingBox();
+    assert(box && box.x <= 1 && box.x + box.width >= row.width - 1, 'Hero video does not cover the viewport width');
+    if (opts.reduced) await expect(film).toHaveJSProperty('paused',true);
+    else {
+      await expect.poll(() => film.evaluate(el => !el.paused && el.readyState >= 2),
+        {timeout:15000, message:'Hero film did not start in view'}).toBe(true);
+    }
+    await walkthrough(page,row,shot,film);
+  }
+  for (const stage of stages) {
+    const choice = buttons.nth(stage);
+    await expect(choice).toHaveAccessibleName(/\S/);
+    await choice.click();
+    await expect(root).toHaveAttribute(attribute,String(stage));
+    await expect(choice).toHaveAttribute('aria-pressed','true');
+    await expect(root.locator('[data-' + kind + '-stops] button[aria-pressed=true]')).toHaveCount(1);
+    if (recovery) {
+      await expect(film).toHaveJSProperty('paused',true);
+      const note = root.locator('figcaption span[aria-hidden=false]');
+      await expect(note).toBeVisible();
+      await expect(choice).toHaveAccessibleDescription(/\S/);
+      const caption = await note.innerText();
+      assert(caption.trim() && !records.some(item => item.caption === caption), 'Recovery caption did not change');
+      records.push({stage,caption});
+    } else {
+      const record = {stage};
+      for (const field of ['actual','expected','goal','delta']) {
+        const attr = 'data-pacing-' + field;
+        const value = await root.locator('[' + attr + ']').getAttribute(attr);
+        assert(/^-?\d+$/.test(value), 'Missing numeric Pulse ' + field);
+        record[field] = Number(value);
+      }
+      assert.equal(record.actual - record.expected, record.delta, 'Pulse pace and sales disagree');
+      assert(record.actual > 0 && record.actual < record.expected && record.expected < record.goal, 'Unexpected Pulse values');
+      await expect(root.locator('[data-pacing-chart]')).toBeVisible();
+      await expect(root.locator('[data-pacing-chart]')).toHaveAccessibleName(/\S/);
+      await expect(root.locator('[data-pacing-coach]')).toHaveAttribute('aria-live','polite');
+      records.push(record);
+    }
+    await center(recovery && row.width <= 768 ? root.locator('figure') : root);
+    const clipped = await buttons.evaluateAll(items => items.some(item => {
+      const box = item.getBoundingClientRect();
+      return !box.width || box.left < -1 || box.right > innerWidth + 1;
+    }));
+    assert(!clipped, kind + ' stage control clipped or hidden');
+    await shot(kind + '-' + stage);
+    await expect(root).toHaveAttribute(attribute,String(stage));
+  }
+  if (!recovery) {
+    const [first, middle, last] = [...records].sort((a,b) => a.stage - b.stage);
+    assert(first.goal === middle.goal && middle.goal === last.goal, 'Pulse goal changed');
+    assert(first.actual < middle.actual && middle.actual < last.actual, 'Pulse cumulative sales did not advance');
+    assert(first.delta < middle.delta && middle.delta < last.delta, 'Pulse shortfall did not narrow');
+  }
+  if (!opts.reduced) {
+    // The last manual selection is the first stop, leaving both stories paused.
+    await expect(playback).toHaveAccessibleName(/play|resume/i);
+    await playback.click();
+    await expect(playback).toHaveAccessibleName(/pause/i);
+    if (recovery) await expect(film).toHaveJSProperty('paused',false);
+    await playback.click();
+    await expect(playback).toHaveAccessibleName(/play|resume/i);
+    if (recovery) await expect(film).toHaveJSProperty('paused',true);
+  }
+}
+
+async function shiftComparison(page, shot) {
+  const details = page.locator('details#shift-comparison');
+  const nested = await details.count() > 0;
+  if (nested && !(await details.evaluate(el => el.open))) {
+    await details.locator(':scope > summary').click();
+    await expect(details).toHaveJSProperty('open',true);
+  }
+  const sandbox = nested ? details : page.locator('main');
+  const stops = sandbox.locator('[data-shift-stops] button');
+  const range = sandbox.getByRole('slider');
+  const modes = sandbox.locator('[role=group]:not([data-shift-stops]) > button[aria-pressed]');
+  await expect(stops).toHaveCount(3);
+  await expect(range).toBeVisible();
+  await expect(modes).toHaveCount(2);
+  for (const mode of [1,0]) {
+    await modes.nth(mode).click();
+    await expect(modes.nth(mode)).toHaveAttribute('aria-pressed','true');
+  }
+  const values = new Set();
+  for (const stage of [1,2,0]) {
+    await stops.nth(stage).click();
+    await expect(stops.nth(stage)).toHaveAttribute('aria-pressed','true');
+    values.add(await range.inputValue());
+    await center(nested ? details : range);
+    await shot('timeline-' + stage);
+  }
+  assert.equal(values.size,3,'Shift presets did not move the slider');
+  const before = Number(await range.inputValue());
+  await range.press('ArrowRight');
+  await expect.poll(async () => Number(await range.inputValue())).toBeGreaterThan(before);
+  if (opts.reduced) await expect(sandbox.getByRole('button',{name:'Play',exact:true})).toBeHidden();
+  else {
+    await sandbox.getByRole('button',{name:'Play',exact:true}).click();
+    await sandbox.getByRole('button',{name:'Pause',exact:true}).click();
+    await expect(sandbox.getByRole('button',{name:'Play',exact:true})).toBeVisible();
+  }
+}
+
 async function check(job) {
   const {width,height,theme,path} = job;
   const row = {...job, errors:[], console:[], images:[]};
   const context = await browser.newContext({
-    viewport:{width,height}, isMobile:width<600, hasTouch:width<600, locale:'en-US',
+    viewport:{width,height}, isMobile:width<=768, hasTouch:width<=768, locale:'en-US',
     colorScheme:theme, reducedMotion:opts.reduced ? 'reduce' : 'no-preference', serviceWorkers:'block',
   });
   try {
@@ -183,11 +368,19 @@ async function check(job) {
     if (moneyFixture) await page.route('**/api/pricing/catalog/active*', route => route.fulfill({json:moneyFixture}));
     // Seed only once in this disposable context, leaving in-app preference changes observable.
     await context.addCookies([{name:'sundae_theme', value:theme, url:base.href}, ...(path === '/' ? [] : [{name:'sundae_cookie_consent',value:'declined',url:base.href}])]);
-    await page.addInitScript(({path,theme}) => {
+    await page.addInitScript(({path,theme,reduced}) => {
       if (window.top !== window) return;
+      // Record every start, including script-driven playback that never sets autoplay.
+      if (reduced) {
+        window.unrequestedVideoStarts = 0;
+        document.addEventListener('play', event => {
+          const video = event.target;
+          if (video instanceof HTMLVideoElement && !video.closest('[data-sales-dialog]')) window.unrequestedVideoStarts++;
+        }, true);
+      }
       if (!localStorage.getItem('sundae-theme')) localStorage.setItem('sundae-theme',theme);
       if (path !== '/') localStorage.setItem('sundae_cookie_consent','declined');
-    }, {path,theme});
+    }, {path,theme,reduced:!!opts.reduced});
     const file = [width,theme,path === '/' ? 'home' : path.slice(1).replaceAll('/','_')].join('-');
     const shot = async label => {
       const name = file + '-' + label + '.jpg';
@@ -198,9 +391,14 @@ async function check(job) {
       const response = await page.goto(new URL(path,base).href,{waitUntil:'domcontentloaded',timeout:45000});
       assert(response?.ok(), 'Navigation status ' + response?.status());
       assert.equal(new URL(page.url()).pathname.replace(/\/$/,''), path.replace(/\/$/,''), 'Unexpected redirect');
+      if (!pricing && path === '/') {
+        // Read the initial render before the first automatic step or any menu interaction.
+        await expect(page.locator('.service-intro[data-recovery-stage]')).toHaveAttribute('data-recovery-stage','0');
+        await expect(page.locator('[data-recovery-stops] button').first()).toHaveAttribute('aria-pressed','true');
+        await expect(page.locator('.service-intro h1#brand-signature')).toBeVisible();
+      }
       await expect(page.locator('h1:visible').first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready.then(() => true));
-      if (!pricing && path === '/') await expect(page.locator('.shift-controls button')).toHaveCount(3);
       await hasTheme(page,theme);
       if (pricing && path === '/') await expect(page.getByTestId('location-count')).toBeEnabled({timeout:20000});
       if (path === '/') {
@@ -230,48 +428,16 @@ async function check(job) {
       assert(row.layout.heading && !/^(404|500)\b/.test(row.layout.heading), 'Empty or error heading');
       assert(row.layout.left >= -1 && row.layout.right <= width + 1, 'Heading outside viewport');
       assert.equal(row.layout.width,width,'Incorrect mobile viewport');
-      if (opts.reduced) {
-        row.moving = await page.evaluate(() => [...document.querySelectorAll('main video[autoplay]')]
-          .filter(video => !video.paused && video.getBoundingClientRect().width > 0).length);
-        if (row.moving) row.errors.push('Video autoplays despite reduced-motion preference');
-      }
       if (row.layout.broken.length) row.errors.push('Visible broken images: ' + row.layout.broken.join(', '));
       if (row.layout.scrollWidth > width+1) row.errors.push('Page overflow');
       if (path === '/') {
         await menu(page,row,shot);
         if (pricing) await pricingFlow(page,row,shot);
-        else {
-          const story = page.locator('.shift-story');
-          const film = story.locator('video');
-          const tabs = story.locator('.shift-controls button');
-          await story.scrollIntoViewIfNeeded();
-          if (opts.reduced) {
-            assert(await film.evaluate(video => video.paused), 'Unexpected motion on the reduced setting');
-            await expect(story.locator('.shift-pause')).toHaveCount(0);
-          } else {
-            await expect.poll(() => film.evaluate(video => video.readyState >= 2 && !video.paused)).toBe(true);
-          }
-          for (const step of [1,2,0]) {
-            await tabs.nth(step).click();
-            await expect(tabs.nth(step)).toHaveAttribute('aria-pressed','true');
-            await expect(story).toHaveAttribute('data-shift',String(step));
-            await expect.poll(() => film.evaluate(video => video.paused)).toBe(true);
-            await shot('service-' + step);
-          }
-          if (!opts.reduced) {
-            await story.getByRole('button',{name:'Play',exact:true}).click();
-            await expect.poll(() => film.evaluate(video => !video.paused)).toBe(true);
-          }
-        }
+        else await stageSequence(page,row,shot,'recovery');
       }
-      if (path === '/product/pulse') {
-        const stops = page.locator('[data-shift-stops] button');
-        await expect(stops).toHaveCount(3);
-        for (const index of [1,2,0]) {
-          await stops.nth(index).click();
-          await expect(stops.nth(index)).toHaveAttribute('aria-pressed','true');
-          await shot('timeline-' + index);
-        }
+      if (!pricing && (path === '/' || path === '/product/pulse')) {
+        await stageSequence(page,row,shot,'pacing');
+        if (path === '/product/pulse') await shiftComparison(page,shot);
       }
       if (path === '/diagnostic') {
         const chat = page.locator('[data-guided-diagnostic]');
@@ -311,13 +477,17 @@ async function check(job) {
         }
         await shot('example-' + row.exampleSteps);
       }
-      if (opts.all || path === '/') {
+      if (opts.all || opts.spot || path === '/') {
         for (const fraction of [0.5,1]) {
           await page.evaluate(n => window.scrollTo({top:n*(document.documentElement.scrollHeight-innerHeight),behavior:'instant'}),fraction);
           const sample = await geometry(page);
           if (sample.scrollWidth > width+1) row.errors.push('Overflow at scroll ' + fraction);
           if (sample.broken.length) row.errors.push('Broken image at scroll ' + fraction + ': ' + sample.broken.join(', '));
         }
+      }
+      if (opts.reduced) {
+        row.moving = await page.evaluate(() => window.unrequestedVideoStarts);
+        if (row.moving) row.errors.push('Video autoplays despite reduced-motion preference');
       }
       await hasTheme(page,theme);
     } catch (error) {

@@ -1,18 +1,23 @@
 'use client';
 
-import { WalkthroughLink } from "@/components/product/OperatingExample";
+import { SalesWalkthrough } from "@/components/home/SalesWalkthrough";
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import buyerFeatureCopy from '@/content/buyer-feature-details/pulse.json';
 
-import depthCopy from '@/content/operator-depth.json'
+import { ArrowDown, Plus } from 'lucide-react'
+import { HeroLiveDashboard } from '@/components/home/HeroLiveDashboard'
+import { heroDashboardCopy } from '@/components/home/heroDashboardCopy'
+import { pulseOpening } from './pulseOpening'
+import { salesSnapshot, snapshot } from './pulsePacing'
+import styles from './pulse.module.css'
 
 import { Button } from "@/components/ui/Button";
 import { SundaeIcon, type SundaeIconName } from "@/components/icons";
 import { useCta } from "@/lib/cta";
 import sharedBuyerCopy from '@/content/buyer-clarity/shared.json';
 import { getLocalizedPathname } from '@/lib/i18n';
-import { PageHero, PageCTA, FadeUp, StaggerContainer, StaggerItem } from "@/components/ui/PageAnimations";
+import { PageCTA, FadeUp } from "@/components/ui/PageAnimations";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
 import { SectionProductGallery } from "@/components/home/sections/SectionProductGallery";
 import { galleryHeading } from "@/components/home/sections/galleryHeadingsCopy";
@@ -20,7 +25,7 @@ import { SectionShiftMoment } from "@/components/home/sections/SectionShiftMomen
 import {
   MockupFrame,
   MockupKPI,
-  MockupPaceBar,
+  PulseSnapshot,
   MockupBarChart,
   MockupTable,
   MockupAlert,
@@ -47,8 +52,8 @@ const localizedPulseCopy = {
       note: "Available on Sundae Core plans.",
     },
     quickGrid: {
-      heading: "10 Capabilities. One Operational Nerve Center.",
-      description: "Pulse monitors your operation in real time and coaches your team when things go off-track - then routes each fix to an accountable owner and measures the recovered margin back against baseline.",
+      heading: "What can your shift lead check?",
+      description: "Start with the sales gap. Then check staffing, server performance or unusual discounts to decide where your team can help.",
       capabilities: [
         "Adaptive Targets",
         "Sales Pacing",
@@ -227,25 +232,6 @@ const localizedPulseCopy = {
       description: "Pulse is on every Sundae Core plan. See what's happening now - not at end-of-day.",
       primary: "Book a Working Session",
       secondary: "See plans",
-    },
-    heroMockup: {
-      label: "Pulse - Sales Pacing",
-      live: "LIVE",
-      updatedAt: "Tuesday, 7:42 PM",
-      kpis: [
-        { label: "Revenue", value: "$14,280", trend: "+12% vs target", trendUp: true },
-        { label: "Covers", value: "287", trend: "+12 vs plan", trendUp: true, color: "#22C55E" },
-        { label: "Avg Check", value: "$49.50", trend: "-2.1%", trendUp: false, color: "#FBBF24" },
-        { label: "Labor %", value: "28.4%", trend: "Under 30% target", trendUp: true, color: "#22C55E" },
-      ],
-      paceLabel: "Revenue Pace",
-      tableHeaders: ["Server", "Sales", "Upsell %", "Avg Check"],
-      tableRows: [
-        ["Sarah M.", "$2,840", "32%", "$52.10"],
-        ["Marcus J.", "$2,410", "28%", "$48.20"],
-        ["James K.", "$1,960", "18%", "$44.50"],
-      ],
-      coachAlert: "James K. upsell rate is 14% below shift average. Consider pairing with Sarah for the next 2 tables.",
     },
   },
   ar: {
@@ -440,25 +426,6 @@ const localizedPulseCopy = {
       primary: "احجز عرضاً",
       secondary: "ابدأ مجاناً",
     },
-    heroMockup: {
-      label: "Pulse - وتيرة المبيعات",
-      live: "مباشر",
-      updatedAt: "الثلاثاء، 7:42 مساءً",
-      kpis: [
-        { label: "الايراد", value: "$14,280", trend: "+12% مقابل الهدف", trendUp: true },
-        { label: "الضيوف", value: "287", trend: "+12 مقابل الخطة", trendUp: true, color: "#22C55E" },
-        { label: "متوسط الفاتورة", value: "$49.50", trend: "-2.1%", trendUp: false, color: "#FBBF24" },
-        { label: "العمالة %", value: "28.4%", trend: "اقل من هدف 30%", trendUp: true, color: "#22C55E" },
-      ],
-      paceLabel: "وتيرة الايراد",
-      tableHeaders: ["موظف", "المبيعات", "البيع الاضافي %", "متوسط الفاتورة"],
-      tableRows: [
-        ["Sarah M.", "$2,840", "32%", "$52.10"],
-        ["Marcus J.", "$2,410", "28%", "$48.20"],
-        ["James K.", "$1,960", "18%", "$44.50"],
-      ],
-      coachAlert: "معدل البيع الاضافي لدى James K. اقل بـ 14% من متوسط الوردية. فكر في إقرانه مع Sarah للطلبتين القادمتين.",
-    },
   },
   fr: {
     hero: {
@@ -651,25 +618,6 @@ const localizedPulseCopy = {
       description: "Pulse est inclus dans chaque plan Sundae Core. Voyez ce qui se passe maintenant - pas à la fin de la journée.",
       primary: "Réserver une démo",
       secondary: "Commencer gratuitement",
-    },
-    heroMockup: {
-      label: "Pulse - Rythme des ventes",
-      live: "EN DIRECT",
-      updatedAt: "Mardi, 7:42 PM",
-      kpis: [
-        { label: "Revenu", value: "$14,280", trend: "+12% vs objectif", trendUp: true },
-        { label: "Couverts", value: "287", trend: "+12 vs plan", trendUp: true, color: "#22C55E" },
-        { label: "Ticket moyen", value: "$49.50", trend: "-2.1%", trendUp: false, color: "#FBBF24" },
-        { label: "Main-d'œuvre %", value: "28.4%", trend: "Sous l'objectif de 30%", trendUp: true, color: "#22C55E" },
-      ],
-      paceLabel: "Rythme du revenu",
-      tableHeaders: ["Serveur", "Ventes", "Ventes additionnelles %", "Ticket moyen"],
-      tableRows: [
-        ["Sarah M.", "$2,840", "32%", "$52.10"],
-        ["Marcus J.", "$2,410", "28%", "$48.20"],
-        ["James K.", "$1,960", "18%", "$44.50"],
-      ],
-      coachAlert: "Le taux de vente additionnelle de James K. est 14% sous la moyenne du service. Envisagez de le faire travailler avec Sarah pour les 2 prochaines tables.",
     },
   },
   es: {
@@ -864,25 +812,6 @@ const localizedPulseCopy = {
       primary: "Reservar demo",
       secondary: "Empezar gratis",
     },
-    heroMockup: {
-      label: "Pulse - Ritmo de ventas",
-      live: "EN VIVO",
-      updatedAt: "Martes, 7:42 PM",
-      kpis: [
-        { label: "Ingresos", value: "$14,280", trend: "+12% vs objetivo", trendUp: true },
-        { label: "Cubiertos", value: "287", trend: "+12 vs plan", trendUp: true, color: "#22C55E" },
-        { label: "Ticket medio", value: "$49.50", trend: "-2.1%", trendUp: false, color: "#FBBF24" },
-        { label: "% Labor", value: "28.4%", trend: "Por debajo del objetivo 30%", trendUp: true, color: "#22C55E" },
-      ],
-      paceLabel: "Ritmo de ingresos",
-      tableHeaders: ["Mesero", "Ventas", "Venta adicional %", "Ticket medio"],
-      tableRows: [
-        ["Sarah M.", "$2,840", "32%", "$52.10"],
-        ["Marcus J.", "$2,410", "28%", "$48.20"],
-        ["James K.", "$1,960", "18%", "$44.50"],
-      ],
-      coachAlert: "La tasa de venta adicional de James K. está 14% por debajo del promedio del turno. Considera emparejarlo con Sarah para las próximas 2 mesas.",
-    },
   },
 } as const;
 
@@ -906,7 +835,7 @@ function AdaptiveTargetsMockup() {
     <MockupFrame label={label} glow={false}>
       <div className="space-y-4">
         <div className="grid grid-cols-3 gap-3">
-          <MockupKPI label={todayTarget} value="$18,200" color="#FF5C4D" />
+          <MockupKPI label={todayTarget} value={salesSnapshot(locale).goalValue} color="#FF5C4D" />
           <MockupKPI label={growthModifier} value="+8%" trend={locale === "ar" ? "مقابل الاساس" : locale === "fr" ? "vs base" : locale === "es" ? "vs base" : "vs base"} trendUp color="#22C55E" />
           <MockupKPI label={confidence} value="94%" color="#22C55E" />
         </div>
@@ -931,38 +860,16 @@ function AdaptiveTargetsMockup() {
 
 function SalesPacingMockup() {
   const { locale } = useWebsiteI18n();
-  const label = locale === "ar" ? "Pulse - وتيرة المبيعات" : locale === "fr" ? "Pulse - Rythme des ventes" : locale === "es" ? "Pulse - Ritmo de ventas" : "Pulse - Sales Pacing";
-  const live = locale === "ar" ? "الثلاثاء، 7:42 مساءً" : locale === "fr" ? "Mardi, 19:42" : locale === "es" ? "Martes, 7:42 PM" : "Tuesday, 7:42 PM";
-  const actual = locale === "ar" ? "الفعلي" : locale === "fr" ? "Réel" : locale === "es" ? "Real" : "Actual";
-  const expected = locale === "ar" ? "المتوقع" : locale === "fr" ? "Attendu" : locale === "es" ? "Esperado" : "Expected";
-  const dayTarget = locale === "ar" ? "هدف اليوم" : locale === "fr" ? "Objectif du jour" : locale === "es" ? "Objetivo del día" : "Day Target";
-  const revenuePace = locale === "ar" ? "وتيرة الايراد" : locale === "fr" ? "Rythme du revenu" : locale === "es" ? "Ritmo de ingresos" : "Revenue Pace";
-  const coversPace = locale === "ar" ? "وتيرة الضيوف" : locale === "fr" ? "Rythme des couverts" : locale === "es" ? "Ritmo de cubiertos" : "Covers Pace";
+  const copy = heroDashboardCopy[locale as keyof typeof heroDashboardCopy];
+  const hours = [11, 12, 13, 14, 17, 18, 19];
   return (
-    <MockupFrame label={label} glow={false}>
+    <MockupFrame label={copy.frameLabel} glow={false}>
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]"><span className="animate-live-dot" />{locale === "ar" ? "مباشر" : locale === "fr" ? "EN DIRECT" : locale === "es" ? "EN VIVO" : "LIVE"}</span>
-          <span className="text-[10px] text-[var(--text-muted)] font-mono">{live}</span>
-        </div>
-        <div className="grid grid-cols-3 gap-3">
-          <MockupKPI label={actual} value="$14,280" trend={locale === "ar" ? "+12% مقابل الهدف" : locale === "fr" ? "+12% vs objectif" : locale === "es" ? "+12% vs objetivo" : "+12% vs target"} trendUp color="#22C55E" />
-          <MockupKPI label={expected} value="$12,740" color="#FF5C4D" />
-          <MockupKPI label={dayTarget} value="$18,200" color="#FF5C4D" />
-        </div>
-        <MockupPaceBar label={revenuePace} current={14280} target={18200} unit="$" />
-        <MockupPaceBar label={coversPace} current={287} target={340} />
-        <MockupBarChart
-          data={[
-            { label: "11a", value: 1200 },
-            { label: "12p", value: 2800 },
-            { label: "1p", value: 3100 },
-            { label: "2p", value: 1400 },
-            { label: "5p", value: 2100 },
-            { label: "6p", value: 2400 },
-            { label: "7p", value: 1280 },
-          ]}
-       />
+        <p className="text-xs text-[var(--text-supporting)]">{copy.updatedAt}</p>
+        <PulseSnapshot detail />
+        <MockupBarChart data={snapshot.byHour.map((value, i) => ({
+          label: hours[i].toLocaleString(locale), value,
+        }))} />
       </div>
     </MockupFrame>
   );
@@ -1069,12 +976,14 @@ function LeakageMockup() {
 
 function CoachMockup() {
   const { locale } = useWebsiteI18n();
+  const sample = salesSnapshot(locale);
+  const copy = heroDashboardCopy[locale as keyof typeof heroDashboardCopy];
   const label = locale === "ar" ? "Sundae Coach - اشارات الوردية" : locale === "fr" ? "Sundae Coach - Signaux de service" : locale === "es" ? "Sundae Coach - Señales de turno" : "Sundae Coach - Shift Signals";
   return (
     <MockupFrame label={label} glow={false}>
       <div className="space-y-3">
         <MockupAlert type="coach">
-          {locale === "ar" ? "وتيرة الايراد متقدمة 12% عن الهدف. حافظ على التوظيف الحالي - لا تخفض مبكراً." : locale === "fr" ? "Le rythme du revenu est 12% au-dessus de l'objectif. Maintenez le staff actuel - ne réduisez pas trop tôt." : locale === "es" ? "El ritmo de ingresos va 12% por delante del objetivo. Mantiene el personal actual - no recortes temprano." : "Revenue pace is 12% ahead of target. Maintain current staffing - do not cut early."}
+          {copy.kpis[0].label} · <bdi>{sample.paceChange}</bdi> {copy.vsPace}. {sample.keepTeam}
         </MockupAlert>
         <MockupAlert type="warning">
           {locale === "ar" ? "انخفض متوسط الفاتورة 4.20 دولار في الساعة الاخيرة. يمثل James K. 60% من التراجع. يحتاج الى تدريب على البيع الاضافي." : locale === "fr" ? "Le ticket moyen a baissé de 4,20$ durant la dernière heure. James K. représente 60% de la baisse. Coaching de vente additionnelle nécessaire." : locale === "es" ? "El ticket medio cayó $4.20 en la última hora. James K. representa el 60% de la caída. Hace falta coaching de venta adicional." : "Avg check dropped $4.20 in the last hour. Server James K. accounts for 60% of the decline. Upsell coaching needed."}
@@ -1143,7 +1052,9 @@ function ScorecardMockup() {
 function LeaderboardMockup() {
   const { locale } = useWebsiteI18n();
   const label = locale === "ar" ? "Pulse - لوحة ترتيب المحفظة" : locale === "fr" ? "Pulse - Classement du portefeuille" : locale === "es" ? "Pulse - Ranking de cartera" : "Pulse - Portfolio Leaderboard";
-  const headers = locale === "ar" ? ["#", "الموقع", "الايراد", "مقابل الهدف", "السلسلة"] : locale === "fr" ? ["#", "Site", "Revenu", "vs objectif", "Serie"] : locale === "es" ? ["#", "Local", "Ingresos", "vs objetivo", "Racha"] : ["#", "Outlet", "Revenue", "vs Target", "Streak"];
+  const copy = heroDashboardCopy[locale as keyof typeof heroDashboardCopy];
+  const sample = salesSnapshot(locale);
+  const headers = locale === "ar" ? ["#", "الموقع", "الايراد", copy.vsPace, "السلسلة"] : locale === "fr" ? ["#", "Site", "Revenu", copy.vsPace, "Série"] : locale === "es" ? ["#", "Local", "Ingresos", copy.vsPace, "Racha"] : ["#", "Outlet", copy.kpis[0].label, copy.vsPace, "Streak"];
   const alert = locale === "ar" ? "المطار متأخر 8% عن الهدف ليومين متتاليين. اكبر مشكلة: انخفاض الضيوف في فترة 2-5 مساءً (38% اقل من الخطة)." : locale === "fr" ? "L'aéroport est 8% sous l'objectif depuis 2 jours. Problème principal: faibles couverts sur le créneau 14h-17h (38% sous le plan)." : locale === "es" ? "El aeropuerto va 8% por debajo del objetivo por 2 días seguidos. Problema principal: cubiertos bajos entre 2-5 PM (38% por debajo del plan)." : "Airport is 8% behind target for 2 consecutive days. Top issue: low covers during 2-5 PM daypart (38% below plan).";
   return (
     <MockupFrame label={label} glow={false}>
@@ -1151,10 +1062,10 @@ function LeaderboardMockup() {
         <MockupTable
           headers={headers}
           rows={[
-            ["1", "Downtown", "$14,280", "+12%", "🔥 5 days"],
-            ["2", "Marina", "$11,940", "+4%", "🔥 3 days"],
+            ["1", "Downtown", sample.revenue, sample.paceChange, "5 days"],
+            ["2", "Marina", "$11,940", "+4%", "3 days"],
             ["3", "Mall Branch", "$9,620", "−2%", "-"],
-            ["4", "Airport", "$8,410", "−8%", "⚠ 2 days"],
+            ["4", "Airport", "$8,410", "−8%", "2 days"],
           ]}
        />
         <MockupAlert type="warning">
@@ -1175,13 +1086,7 @@ function WallboardMockup() {
           <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]"><span className="animate-live-dot" />{locale === "ar" ? "مباشر" : locale === "fr" ? "EN DIRECT" : locale === "es" ? "EN VIVO" : "LIVE"}</span>
           <span className="text-[10px] text-[var(--text-muted)] font-mono">{locale === "ar" ? "وسط المدينة - تدوير تلقائي" : locale === "fr" ? "Downtown - Rotation automatique" : locale === "es" ? "Downtown - Rotación automática" : "Downtown - Auto-rotating"}</span>
         </div>
-        <div className="grid grid-cols-4 gap-3">
-          <MockupKPI label={locale === "ar" ? "الايراد" : locale === "fr" ? "Revenu" : locale === "es" ? "Ingresos" : "Revenue"} value="$14,280" trend="+12%" trendUp />
-          <MockupKPI label={locale === "ar" ? "الضيوف" : locale === "fr" ? "Couverts" : locale === "es" ? "Cubiertos" : "Covers"} value="287" trend="+12" trendUp color="#22C55E" />
-          <MockupKPI label={locale === "ar" ? "متوسط الفاتورة" : locale === "fr" ? "Ticket moyen" : locale === "es" ? "Ticket medio" : "Avg Check"} value="$49.50" color="#FBBF24" />
-          <MockupKPI label={locale === "ar" ? "العمالة %" : locale === "fr" ? "Main-d'œuvre %" : locale === "es" ? "% Labor" : "Labor %"} value="28.4%" trend={locale === "ar" ? "على الهدف" : locale === "fr" ? "Dans l'objectif" : locale === "es" ? "En objetivo" : "On target"} trendUp color="#22C55E" />
-        </div>
-        <MockupPaceBar label={locale === "ar" ? "وتيرة الايراد" : locale === "fr" ? "Rythme du revenu" : locale === "es" ? "Ritmo de ingresos" : "Revenue Pace"} current={14280} target={18200} unit="$" />
+        <PulseSnapshot />
         <div className="text-center text-[10px] text-[var(--text-muted)]">
           {locale === "ar" ? "الموقع التالي: مارينا - التبديل خلال 30 ثانية" : locale === "fr" ? "Site suivant: Marina - rotation dans 30s" : locale === "es" ? "Siguiente local: Marina - rota en 30s" : "Next outlet: Marina - rotating in 30s"}
         </div>
@@ -1225,6 +1130,7 @@ export default function PulsePage() {
   const sourceFeatureCopy = localizedPulseCopy[locale as keyof typeof localizedPulseCopy] ?? getGeneratedLocalCopy(localizedPulseCopy, generatedLocalCopy.localizedPulseCopy, locale) ?? localizedPulseCopy.en;
   const ui = mergeGeneratedCopy(sourceFeatureCopy, buyerFeatureCopy[locale as keyof typeof buyerFeatureCopy]);
   const cream = pulseCreamCopy[locale as keyof typeof pulseCreamCopy] ?? pulseCreamCopy.en;
+  const [title, summary, comparison] = pulseOpening[locale as keyof typeof pulseOpening];
   const featureMockups = [
     AdaptiveTargetsMockup,
     SalesPacingMockup,
@@ -1240,71 +1146,51 @@ export default function PulsePage() {
 
   return (
     <div className="min-h-screen bg-[var(--navy-deep)]">
-      {/* Hero */}
-      <PageHero visibleOnServer
-        badge={ui.hero.badge}
-        title={ui.hero.title}
-        description={depthCopy[locale as keyof typeof depthCopy].pulse}
-      >
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <BookDemoButton
-            variant="cta"
-            size="lg"
-            onClick={() => cta("/demo", "book_demo_pulse_hero", { page: "/product/pulse" })}
-          />
-          <Button
-            variant="outline-light"
-            size="lg"
-            href="#features"
-          >
-            {ui.hero.secondary}
-          </Button>
+      <section className={styles.opening} aria-labelledby="pulse-title">
+        <header className={styles.intro}>
+          <div>
+            <p className={styles.kicker}>Sundae Core <span aria-hidden /> Pulse</p>
+            <h1 id="pulse-title">{title}</h1>
+            <p className={styles.summary}>{summary}</p>
+          </div>
+          <div className={styles.actions}>
+            <BookDemoButton
+              variant="cta"
+              size="md"
+              href={getLocalizedPathname("/demo", locale)}
+              trackingLabel="book_demo_pulse_hero"
+              trackingMetadata={{ page: "/product/pulse" }}
+            />
+            <SalesWalkthrough className={styles.film} />
+          </div>
+        </header>
+        <div id="pulse-live" className={styles.board}>
+          <HeroLiveDashboard />
         </div>
-        <p className="text-sm text-[var(--text-muted)] mt-4">{ui.hero.note}</p>
-      </PageHero>
+        <details id="shift-comparison" className={styles.comparison}>
+          <summary>{comparison}<Plus aria-hidden size={21} /></summary>
+          <div><SectionShiftMoment embedded /></div>
+        </details>
+        <p className="mt-4 text-sm text-[var(--text-supporting)]">{ui.hero.note}</p>
+      </section>
 
-      <SectionShiftMoment />
-      <div className="mb-12 text-center"><WalkthroughLink id="sales" /></div>
-
-      {/* What Pulse Monitors - Quick Grid */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)]">
-        <div className="max-w-4xl mx-auto text-center">
-          <FadeUp>
-            <h2 className="section-h2 text-[var(--text-primary)] mb-4">{balanceSentences(ui.quickGrid.heading)}</h2>
-            <p className="body-lg text-[var(--text-supporting)] mb-12">{ui.quickGrid.description}</p>
-          </FadeUp>
-
-          <StaggerContainer className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-            {ui.quickGrid.capabilities.map((label, index) => (
-              <StaggerItem key={label}>
-                <div className="p-4 bg-[rgba(220,38,38,0.06)] rounded-xl text-center border border-[rgba(220,38,38,0.1)]">
-                  <div className="w-10 h-10 mx-auto mb-2 bg-gradient-to-br from-red-500 to-orange-600 rounded-lg flex items-center justify-center">
-                    <SundaeIcon name={[
-                      "intelligence",
-                      "chart",
-                      "benchmarking",
-                      "multiLocation",
-                      "cost",
-                      "intelligence",
-                      "forecasting",
-                      "report",
-                      "multiLocation",
-                      "canvas",
-                    ][index] as SundaeIconName} size="md" className="text-white" />
-                  </div>
-                  <p className="text-sm font-medium text-[var(--text-secondary)]">{label}</p>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
+      <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:py-16" aria-labelledby="pulse-features">
+        <h2 id="pulse-features" className="section-h2 mb-4 text-[var(--text-primary)]">{balanceSentences(ui.quickGrid.heading)}</h2>
+        <p className="body-lg mb-8 max-w-3xl text-[var(--text-supporting)]">{ui.quickGrid.description}</p>
+        <nav className={styles.jump} aria-labelledby="pulse-features">
+          {ui.quickGrid.capabilities.map((label, index) => (
+            <a key={label} href={`#pulse-feature-${index + 1}`}>
+              {label}<ArrowDown size={17} aria-hidden />
+            </a>
+          ))}
+        </nav>
       </section>
 
       {/* Cream relief - warm break before the long dark feature-block run (the volume system) */}
       <CreamBreak eyebrow={cream.eyebrow} statement={cream.statement} lede={cream.lede} />
 
       {/* Feature Blocks - Detailed */}
-      <section id="features" className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--surface-faint)]">
+      <section id="features" className="scroll-mt-28 py-20 px-4 sm:px-6 lg:px-8 bg-[var(--surface-faint)]">
         <div className="max-w-7xl mx-auto">
           <FadeUp>
             <div className="text-center mb-16">
@@ -1318,7 +1204,7 @@ export default function PulsePage() {
               const Mockup = featureMockups[index];
               return (
                 <FadeUp key={block.title} delay={index * 0.03}>
-                  <div className={`grid md:grid-cols-2 gap-10 items-center ${index % 2 === 1 ? 'md:grid-flow-dense' : ''}`}>
+                  <div id={`pulse-feature-${index + 1}`} className={`grid scroll-mt-28 md:grid-cols-2 gap-10 items-center ${index % 2 === 1 ? 'md:grid-flow-dense' : ''}`}>
                     {/* Mockup */}
                     <div className={index % 2 === 1 ? 'md:col-start-2' : ''}>
                       <Mockup />

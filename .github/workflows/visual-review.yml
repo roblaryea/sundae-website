@@ -55,6 +55,7 @@ jobs:
           status=0
           node scripts/lead-mode-review.mjs --base http://127.0.0.1:4173 --device ${{ matrix.device }} --out review "${flags[@]}" || status=1
           node scripts/visual-matrix.mjs --site website --base http://127.0.0.1:4173 --device ${{ matrix.device }} --all --workers 4 --out review "${flags[@]}" || status=1
+          node scripts/visual-matrix.mjs --site website --base http://127.0.0.1:4173 --device ${{ matrix.device }} --spot --workers 2 --out review "${flags[@]}" || status=1
           exit "$status"
       - name: Exercise guided booking with the test backend
         if: always() && matrix.motion == 'standard'

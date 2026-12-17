@@ -1,5 +1,7 @@
 "use client";
 
+import { heroDashboardCopy } from '@/components/home/heroDashboardCopy';
+import { salesSnapshot, snapshot } from '@/app/product/pulse/pulsePacing';
 import exampleCopy from '@/content/buyer-proof-labels/examples.json';
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
 
@@ -68,18 +70,21 @@ interface MockupPaceBarProps {
   current: number;
   target: number;
   unit?: string;
+  format?: (value: number) => string;
 }
 
-export function MockupPaceBar({ label, current, target, unit = "" }: MockupPaceBarProps) {
-  const pct = Math.min((current / target) * 100, 100);
+export function MockupPaceBar({ label, current, target, unit = "", format }: MockupPaceBarProps) {
+  const { locale } = useWebsiteI18n();
+  const display = format ?? ((value: number) => unit + value.toLocaleString(locale));
+  const pct = target > 0 ? Math.max(0, Math.min((current / target) * 100, 100)) : 0;
   const isAhead = current >= target;
 
   return (
     <div className="space-y-1.5 min-w-0">
-      <div className="flex justify-between items-baseline gap-2 text-[10px] sm:text-[11px]">
-        <span className="text-[var(--text-muted)] truncate flex-shrink-0">{label}</span>
-        <span className="text-[var(--text-secondary)] font-mono truncate text-right">
-          {unit}{current.toLocaleString()} / {unit}{target.toLocaleString()}
+      <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-1 text-xs">
+        <span className="text-[var(--text-muted)]">{label}</span>
+        <span className="text-[var(--text-secondary)] font-mono text-end">
+          <bdi>{display(current)}</bdi> / <bdi>{display(target)}</bdi>
         </span>
       </div>
       <div className="h-2 rounded-full bg-[var(--surface-hover)] overflow-hidden">
@@ -195,17 +200,42 @@ export function MockupLiveDot({ className = "" }: { className?: string }) {
 
 /* ─── Pre-built Dashboard Presets ─── */
 
-// Pulse Dashboard - the hero mockup
+// Static examples compare sales with the plan up to this time. The progress
+// bar independently shows how much of the full-day goal is already in hand.
+export function PulseSnapshot({ detail = false }: { detail?: boolean }) {
+  const { locale } = useWebsiteI18n();
+  const copy = heroDashboardCopy[locale as keyof typeof heroDashboardCopy];
+  const sample = salesSnapshot(locale);
+  const stats = [
+    [copy.kpis[0].label, sample.revenue],
+    [sample.expectedNow, sample.planned],
+    [copy.kpis[1].label, sample.guests],
+    [sample.perCover, sample.spend],
+  ];
+  return (
+    <div data-sales-snapshot className="space-y-4">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+        {stats.map(([label, value]) => (
+          <div key={label} className="min-w-0 border-t border-[var(--border-default)] pt-2">
+            <dt className="text-xs leading-snug text-[var(--text-supporting)]">{label}</dt>
+            <dd className="mt-1 text-lg font-semibold leading-snug tabular-nums text-[var(--text-primary)]"><bdi>{value}</bdi></dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-sm font-semibold text-[var(--text-primary)]">
+        <bdi>{sample.paceChange}</bdi> {copy.vsPace} · <bdi>{sample.gap}</bdi>
+      </p>
+      <MockupPaceBar label={`${sample.goal} · ${sample.goalShare}`}
+        current={snapshot.actual} target={snapshot.dayGoal} format={sample.formatMoney} />
+      {detail && <MockupPaceBar label={`${copy.kpis[1].label} · ${sample.goal}`}
+        current={snapshot.covers} target={snapshot.coversGoal} />}
+    </div>
+  );
+}
+
 export function PulseDashboardMockup() {
   const { locale } = useWebsiteI18n();
-  const label = locale === "ar" ? "Pulse - وتيرة المبيعات" : locale === "fr" ? "Pulse - Rythme des ventes" : locale === "es" ? "Pulse - Ritmo de ventas" : "Pulse - Sales Pacing";
-  const live = locale === "ar" ? "مباشر" : locale === "fr" ? "EN DIRECT" : locale === "es" ? "EN VIVO" : "LIVE";
-  const updatedAt = locale === "ar" ? "الثلاثاء، 7:42 مساءً" : locale === "fr" ? "Mardi, 19:42" : locale === "es" ? "Martes, 7:42 PM" : "Tuesday, 7:42 PM";
-  const revenue = locale === "ar" ? "الايراد" : locale === "fr" ? "Revenu" : locale === "es" ? "Ingresos" : "Revenue";
-  const covers = locale === "ar" ? "الضيوف" : locale === "fr" ? "Couverts" : locale === "es" ? "Cubiertos" : "Covers";
-  const avgCheck = locale === "ar" ? "متوسط الفاتورة" : locale === "fr" ? "Ticket moyen" : locale === "es" ? "Ticket medio" : "Avg Check";
-  const labor = locale === "ar" ? "العمالة %" : locale === "fr" ? "Main-d'œuvre %" : locale === "es" ? "% Labor" : "Labor %";
-  const paceLabel = locale === "ar" ? "وتيرة الايراد" : locale === "fr" ? "Rythme du revenu" : locale === "es" ? "Ritmo de ingresos" : "Revenue Pace";
+  const { frameLabel: label, live, updatedAt } = heroDashboardCopy[locale as keyof typeof heroDashboardCopy];
   const headers = locale === "ar" ? ["الموظف", "المبيعات", "نسبة البيع الاضافي", "متوسط الفاتورة"] : locale === "fr" ? ["Serveur", "Ventes", "Ventes additionnelles %", "Ticket moyen"] : locale === "es" ? ["Mesero", "Ventas", "Venta adicional %", "Ticket medio"] : ["Server", "Sales", "Upsell %", "Avg Check"];
   const coachAlert = locale === "ar"
     ? "معدل البيع الاضافي لدى James K. اقل بـ 14 نقطة عن متوسط الوردية. فكر في إقرانه مع Sarah للطلبتين القادمتين."
@@ -227,16 +257,7 @@ export function PulseDashboardMockup() {
           <span className="text-[10px] text-[var(--text-muted)] font-mono">{updatedAt}</span>
         </div>
 
-        {/* KPI row */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-          <MockupKPI label={revenue} value="$14,280" trend={locale === "ar" ? "+12% مقابل الهدف" : locale === "fr" ? "+12% vs objectif" : locale === "es" ? "+12% vs objetivo" : "+12% vs target"} trendUp />
-          <MockupKPI label={covers} value="287" trend={locale === "ar" ? "+12 مقابل الخطة" : locale === "fr" ? "+12 vs plan" : locale === "es" ? "+12 vs plan" : "+12 vs plan"} trendUp color="#22C55E" />
-          <MockupKPI label={avgCheck} value="$49.50" trend="-2.1%" trendUp={false} color="#FBBF24" />
-          <MockupKPI label={labor} value="28.4%" trend={locale === "ar" ? "اقل من 30% هدف" : locale === "fr" ? "Sous l objectif 30%" : locale === "es" ? "Bajo objetivo 30%" : "Under 30% target"} trendUp color="#22C55E" />
-        </div>
-
-        {/* Pace bar */}
-        <MockupPaceBar label={paceLabel} current={14280} target={18200} unit="$" />
+        <PulseSnapshot />
 
         {/* Server table */}
         <MockupTable

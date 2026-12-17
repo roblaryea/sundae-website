@@ -23,7 +23,7 @@ export default async function Home() {
 
  return (
  <div className="relative min-h-screen overflow-x-hidden">
- <SectionCinematicIntro />
+ <SectionCinematicIntro recoveryFigure={recoveryFigure} />
  <div id="home-main" className="scroll-mt-24">
  <HomeContent recoveryFigure={recoveryFigure} />
  </div>

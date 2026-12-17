@@ -5,13 +5,11 @@ import { BookDemoButton } from '@/components/ui/BookDemoButton';
 import bodyCopy from '@/content/buyer-clarity/home.json';
 
 import { trackCta, useCta } from "@/lib/cta";
-import { MockupFrame } from "@/components/ui/MockupFrame";
 import { FadeUp } from "@/components/ui/PageAnimations";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
 import { HeroLiveDashboard } from "./HeroLiveDashboard";
 import { SectionEcosystemStrip } from "./sections/SectionEcosystemStrip";
 import { homeClosingCopy } from "./closerCopy";
-import { heroDashboardCopy } from "./heroDashboardCopy";
 import { SectionCrewSubstrate } from "./sections/SectionCrewSubstrate";
 import { getHomeAboutAlignment } from '@/lib/homeAboutAlignment';
 import { getCommercialCopy } from '@/lib/pricing/commercialCopy';
@@ -29,7 +27,6 @@ export default function HomeContent({ recoveryFigure }: { recoveryFigure: Recove
   const home = { ...messages.home, titleTop: alignment.liveTitleTop, titleBottom: alignment.liveTitleBottom, subheadline: alignment.liveSupport };
   const deeper = bodyCopy[locale as keyof typeof bodyCopy];
   const platform = { ...home.platform, eyebrow: deeper.platformEyebrow, heading: deeper.platformTitle, description: deeper.platformDescription };
-  const heroDash = heroDashboardCopy[locale as keyof typeof heroDashboardCopy] ?? heroDashboardCopy.en;
   const closing = homeClosingCopy[locale as keyof typeof homeClosingCopy] ?? homeClosingCopy.en;
   const [signoffBefore, signoffAfter] = closing.signoff.split('Sundae');
   const cta = useCta();
@@ -38,15 +35,18 @@ export default function HomeContent({ recoveryFigure }: { recoveryFigure: Recove
     <>
       <section id="chapter-overview" className="service-overview" aria-labelledby="pulse-title">
         <div className="service-overview-title">
+          <a className="service-pulse-link" href={getLocalizedPathname('/product/pulse', locale)}>
+            Sundae Pulse <ArrowUpRight size={16} aria-hidden className="rtl:-scale-x-100" />
+          </a>
           <h2 id="pulse-title" className="section-h2">
             {home.titleTop}{' '}<em data-live-shift-emphasis>{home.titleBottom}</em>
           </h2>
-          <p>{home.subheadline}</p>
+          <p>{locale === 'en'
+            ? 'Follow one dinner service from a delay in Section 3 to the staffing change that gets tables moving again.'
+            : home.subheadline}</p>
         </div>
         <div id="pulse-live" className="scroll-mt-24">
-          <MockupFrame label={heroDash.frameLabel} glow={false} className="mockup-dark">
-            <HeroLiveDashboard figure={recoveryFigure} />
-          </MockupFrame>
+          <HeroLiveDashboard figure={recoveryFigure} />
         </div>
       </section>
       <div id="chapter-crew" className="scroll-mt-24">
