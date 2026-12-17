@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import styles from "./CookieConsent.module.css";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
 import { localizeWebsiteHref, normalizeWebsiteLocale, type RequiredEnglishLocalizedRecord } from '@/lib/i18n';
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
@@ -187,17 +188,15 @@ export function CookieConsent({
     };
   }, []);
 
-  const handleAccept = useCallback(() => {
-    localStorage.setItem(CONSENT_KEY, "accepted");
-    writeConsentCookie("accepted");
-    loadGA4();
-    dispatchConsentEvent("accepted");
-  }, []);
-
-  const handleDecline = useCallback(() => {
-    localStorage.setItem(CONSENT_KEY, "declined");
-    writeConsentCookie("declined");
-    dispatchConsentEvent("declined");
+  const choose = useCallback((status: Exclude<ConsentStatus, null>) => {
+    try {
+      localStorage.setItem(CONSENT_KEY, status);
+    } catch {
+      // Private windows may disable localStorage while still allowing the cookie.
+    }
+    writeConsentCookie(status);
+    if (status === 'accepted') loadGA4();
+    dispatchConsentEvent(status);
   }, []);
 
   // Booking routes use only essential scheduling state and suppress analytics;
@@ -209,34 +208,20 @@ export function CookieConsent({
       role="dialog"
       aria-label={copy.ariaLabel}
       data-cookie-banner
-      className="animate-fade-in-up fixed bottom-2 left-2 right-2 z-[9999] sm:left-5 sm:right-auto sm:bottom-5 sm:max-w-[520px] motion-reduce:animate-none [body.mobile-menu-open_&]:hidden"
+      className={cardLocale ? styles.card : styles.notice}
     >
-      <div className="flex items-center gap-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--navy-surface)]/90 px-3 py-2.5 shadow-[0_18px_50px_-16px_rgba(0,0,0,0.7)] backdrop-blur-xl sm:rounded-2xl sm:px-4 sm:py-3">
-        <p className="min-w-0 flex-1 text-[11px] leading-snug text-[var(--text-secondary)] sm:text-[12.5px] sm:leading-relaxed">
-          {copy.message}{" "}
+      <div className={styles.row}>
+        <p>{copy.message}</p>
+        <div className={styles.choices}>
           <Link
             href={localizeWebsiteHref("/privacy", locale)}
-            // On a card the page language is the card's own; prefetching a localized website page would
-            // set the visitor's website language cookie before they chose to leave the card.
+            // Prefetching a localized page could overwrite the profile visitor's language.
             prefetch={cardLocale ? false : undefined}
-            className="underline underline-offset-2 hover:text-[var(--text-primary)] transition-colors"
           >
             {copy.privacy}
           </Link>
-        </p>
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <button
-            onClick={handleDecline}
-            className="rounded-md px-2 py-1 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-warm)]/40 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-[13px]"
-          >
-            {copy.decline}
-          </button>
-          <button
-            onClick={handleAccept}
-            className="rounded-md bg-[#C8392A] [html.light_&]:bg-[var(--ink)] px-2.5 py-1 text-[11px] font-semibold text-white transition-transform hover:-translate-y-px focus:outline-none focus:ring-2 focus:ring-[#FF8473] sm:rounded-lg sm:px-4 sm:py-1.5 sm:text-[13px]"
-          >
-            {copy.accept}
-          </button>
+          <button type="button" onClick={() => choose('declined')}>{copy.decline}</button>
+          <button type="button" onClick={() => choose('accepted')}>{copy.accept}</button>
         </div>
       </div>
     </div>

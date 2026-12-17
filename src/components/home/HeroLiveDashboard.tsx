@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import { useSettledReducedMotion as useReducedMotion } from "@/lib/useSettledReducedMotion";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
 import { getWebsiteIntlLocale } from "@/lib/i18n";
 import { heroDashboardCopy, currencyByLocale, coachItemsBehind } from "./heroDashboardCopy";
+import type { RecoveryFigure } from '@/lib/recovery-figure';
+import { Play, Pause } from 'lucide-react';
+import { shiftCopy } from './shiftCopy';
 import { recoveryLoopCopy } from "./recoveryLoopCopy";
 
 /**
@@ -24,7 +27,7 @@ const COACH_MS = 4600;
 const TARGET = 18200;
 const NIGHT_TICKS = 14; // ticks per simulated night (~53s) before the scenario rolls over
 
-const TONE = { positive: "#22C55E", warning: "#FBBF24", negative: "#FF5450", neutral: "#9a8f82" } as const;
+const TONE = { positive: "#6ddd9c", warning: "#F7C372", negative: "#ff9289", neutral: "#9a8f82" } as const;
 type Tone = keyof typeof TONE;
 
 // A real service night isn't a monotonic climb. The surface cycles through these
@@ -122,13 +125,17 @@ function CoachIcon({ category }: { category: Category }) {
   );
 }
 
-export function HeroLiveDashboard() {
+export function HeroLiveDashboard({ figure }: { figure?: RecoveryFigure } = {}) {
   const { locale } = useWebsiteI18n();
   const copy = heroDashboardCopy[locale as keyof typeof heroDashboardCopy] ?? heroDashboardCopy.en;
   // Localized recovered-figure strings, shared with the hero-1 recovery loop so
   // both heroes read the same "recovered this week / measured vs baseline".
   const loopCopy = recoveryLoopCopy[locale as keyof typeof recoveryLoopCopy] ?? recoveryLoopCopy.en;
-  const reduceMotion = useReducedMotion();
+  const frame = useRef<HTMLDivElement>(null);
+  const inView = useInView(frame);
+  const [paused, pause] = useState(false);
+  const prefersStill = useReducedMotion();
+  const reduceMotion = prefersStill || paused || !inView;
   const [tick, setTick] = useState(0);
   const [coachIdx, setCoachIdx] = useState(0);
   const [weekday, setWeekday] = useState<string | null>(null);
@@ -186,7 +193,7 @@ export function HeroLiveDashboard() {
   const covers = Math.max(1, Math.round(actual / avgCheckBase));
   const avgCheck = actual / covers;
 
-  const cur = currencyByLocale[locale as keyof typeof currencyByLocale] ?? currencyByLocale.en;
+  const cur = figure ? { code: figure.currency, scale: figure.amount / 5120 } : currencyByLocale[locale as keyof typeof currencyByLocale] ?? currencyByLocale.en;
   const money = new Intl.NumberFormat(getWebsiteIntlLocale(locale), { style: "currency", currency: cur.code, maximumFractionDigits: 0 });
   const fmt = (n: number) => money.format(n * cur.scale);
 
@@ -247,13 +254,17 @@ export function HeroLiveDashboard() {
   const muted = "text-[var(--text-muted)]";
 
   return (
-    <div className="text-[var(--text-primary)]">
+    <div ref={frame} className="pulse-board text-[var(--text-primary)]">
       {/* ── Header ── */}
       <div className="mb-5 flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
-          <div className="flex items-center gap-2.5">
-            <h3 className="m-0 text-[15px] sm:text-[17px] font-semibold tracking-[-0.012em] truncate">{copy.paceLabel}</h3>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[9px] sm:text-[9.5px] font-medium tracking-[0.16em] text-[#FF5C4D]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {!prefersStill && <button type="button" className="pulse-motion" aria-label={shiftCopy[locale as keyof typeof shiftCopy][paused ? 4 : 3]}
+              onClick={() => pause(value => !value)}>
+              {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+            </button>}
+            <h3 className="m-0 text-[15px] sm:text-[17px] font-semibold tracking-[-0.012em]">{copy.paceLabel}</h3>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] sm:text-[11px] font-medium tracking-[0.08em] text-[#ff947f]">
               <span className="relative grid h-[7px] w-[7px] place-items-center">
                 <span className="absolute h-[7px] w-[7px] rounded-full bg-[#FF5C4D]" />
                 {!reduceMotion && <span className="absolute h-[7px] w-[7px] rounded-full bg-[#FF5C4D] animate-ping" />}
@@ -261,12 +272,12 @@ export function HeroLiveDashboard() {
               {copy.live}
             </span>
           </div>
-          <div className={`mt-1 font-mono text-[10px] sm:text-[11px] tracking-[0.04em] ${muted}`}>
+          <div className={`mt-1 font-mono text-[11px] sm:text-[11px] tracking-[0.04em] ${muted}`}>
             {weekday ? `${weekday} · ${simClock}` : copy.updatedAt}
           </div>
         </div>
         <span
-          className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-mono text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.12em]"
+          className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-mono text-[11px] sm:text-[11px] font-semibold uppercase tracking-[0.12em]"
           style={{ color: accent, background: hexToRgba(accent, 0.14), border: `1px solid ${hexToRgba(accent, 0.3)}` }}
         >
           <span className="h-[7px] w-[7px] rounded-full" style={{ background: accent, boxShadow: `0 0 10px ${accent}` }} />
@@ -280,10 +291,10 @@ export function HeroLiveDashboard() {
         <div className="flex flex-col gap-5 min-w-0">
           {/* pacing centerpiece */}
           <div>
-            <div className={`mb-3 font-mono text-[9.5px] font-medium uppercase tracking-[0.18em] ${muted}`}>{copy.actualToday}</div>
+            <div className={`mb-3 font-mono text-[11px] font-medium uppercase tracking-[0.1em] ${muted}`}>{copy.actualToday}</div>
 
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <div className="flex items-baseline gap-2.5">
+              <div className="flex flex-wrap items-baseline gap-2.5">
                 <motion.span
                   key={`rev-${tick}`}
                   initial={reduceMotion ? false : { color: accent }}
@@ -315,7 +326,7 @@ export function HeroLiveDashboard() {
                 className="absolute top-0 z-[4] flex -translate-x-1/2 flex-col items-center pointer-events-none"
                 style={{ left: `${expectedPct}%` }}
               >
-                <span className={`font-mono text-[8px] sm:text-[8.5px] font-semibold tracking-[0.12em] whitespace-nowrap ${muted}`}>
+                <span className={`font-mono text-[11px] sm:text-[11px] font-semibold tracking-[0.12em] whitespace-nowrap ${muted}`}>
                   {copy.expectedPace.toUpperCase()}&nbsp;{Math.round(expectedPct)}%
                 </span>
               </div>
@@ -348,13 +359,13 @@ export function HeroLiveDashboard() {
                 />
                 {/* leading-edge % chip */}
                 <div className="absolute top-6 z-[5] -translate-x-1/2 whitespace-nowrap" style={{ left: `${fillPct}%` }}>
-                  <span className="font-mono text-[10px] font-semibold text-[var(--text-primary)]">{actualPct.toFixed(1)}%</span>
+                  <span className="font-mono text-[11px] font-semibold text-[var(--text-primary)]">{actualPct.toFixed(1)}%</span>
                 </div>
               </div>
             </div>
 
             {/* legend */}
-            <div className={`mt-2 flex flex-wrap items-center gap-4 font-mono text-[10px] ${muted}`}>
+            <div className={`mt-2 flex flex-wrap items-center gap-4 font-mono text-[11px] ${muted}`}>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-[9px] w-[9px] rounded-[2px]" style={{ background: edgeColor }} />
                 {copy.actualToday} {actualPct.toFixed(1)}%
@@ -367,15 +378,15 @@ export function HeroLiveDashboard() {
           </div>
 
           {/* projection card */}
-          <div className="flex items-center justify-between gap-4 rounded-[14px] border border-[var(--border-default)] bg-white/[0.03] px-4 py-[15px]">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-[var(--border-default)] bg-white/[0.03] px-4 py-[15px]">
             <div className="min-w-0">
-              <div className={`flex items-center gap-2 font-mono text-[9.5px] font-medium uppercase tracking-[0.16em] ${muted}`}>
+              <div className={`flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] ${muted}`}>
                 {copy.projectionTitle}
-                <span className="rounded border border-[#FBBF24]/25 bg-[#FBBF24]/10 px-1.5 py-0.5 text-[8px] font-semibold tracking-wider text-[#FBBF24]">
+                <span className="rounded border border-[#FBBF24]/25 bg-[#FBBF24]/10 px-1.5 py-0.5 text-[11px] font-semibold tracking-wider text-[#FBBF24]">
                   {copy.pacingModel}
                 </span>
               </div>
-              <div className="mt-1.5 flex items-baseline gap-2">
+              <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
                 <span className="font-mono tabular-nums text-[22px] sm:text-[23px] font-medium tracking-[-0.015em]">{fmt(projection)}</span>
                 <span className="font-mono text-[12px] font-semibold" style={{ color: aboveTarget >= 0 ? TONE.positive : TONE.negative }}>
                   {aboveTarget >= 0 ? "▲ " : "▼ "}
@@ -383,7 +394,7 @@ export function HeroLiveDashboard() {
                 </span>
               </div>
             </div>
-            <svg viewBox="0 0 120 48" preserveAspectRatio="none" className="h-12 w-[120px] flex-none overflow-visible">
+            <svg viewBox="0 0 120 48" preserveAspectRatio="none" className="h-12 w-[120px] shrink overflow-visible">
               <path d={sp.area} fill={hexToRgba(aboveTarget >= 0 ? TONE.positive : TONE.negative, 0.15)} />
               <path
                 d={sp.line}
@@ -400,7 +411,7 @@ export function HeroLiveDashboard() {
           </div>
 
           {/* KPI strip */}
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-2.5 sm:gap-3">
             {kpiData.map((k, i) => (
               <KpiTile
                 key={i}
@@ -424,9 +435,9 @@ export function HeroLiveDashboard() {
               <span className="text-[14px] sm:text-[15px] tracking-[0.02em]" style={{ fontFamily: "var(--font-display)" }}>
                 Sundae
               </span>
-              <span className={`font-mono text-[9px] sm:text-[9.5px] font-medium uppercase tracking-[0.18em] ${muted}`}>{copy.coachTitle}</span>
+              <span className={`font-mono text-[11px] sm:text-[11px] font-medium uppercase tracking-[0.1em] ${muted}`}>{copy.coachTitle}</span>
             </div>
-            <span className={`font-mono text-[8.5px] sm:text-[9px] uppercase tracking-[0.1em] ${muted}`}>
+            <span className={`font-mono text-[11px] sm:text-[11px] uppercase tracking-[0.1em] ${muted}`}>
               {copy.signalsToday.replace("{n}", String(12 + (coachIdx % 6)))}
             </span>
           </div>
@@ -455,16 +466,16 @@ export function HeroLiveDashboard() {
               was routed and the recovered margin measured back - detect -> act ->
               measure. Made prominent (large amber figure) so it stands out. */}
           <div className="mt-3 border-t border-[var(--border-default)] pt-2">
-            <span className={`font-mono text-[8.5px] sm:text-[9px] font-semibold uppercase tracking-wider ${muted}`}>
+            <span className={`font-mono text-[11px] sm:text-[11px] font-semibold uppercase tracking-wider ${muted}`}>
               {copy.decisionIntelligence}
             </span>
-            <div className="mt-1.5 flex items-baseline justify-between gap-2">
-              <span className="font-mono text-[8.5px] uppercase tracking-wide text-[var(--text-secondary)]">
+            <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-2">
+              <span className="font-mono text-[11px] uppercase tracking-wide text-[var(--text-secondary)]">
                 {loopCopy.recoveredThisWeek}
               </span>
-              <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+              <span className="inline-flex flex-wrap items-baseline gap-1.5 whitespace-nowrap">
                 <span className="text-[15px] leading-none font-semibold tabular-nums text-[#F6C66B]">&#9650; {fmt(5120)}</span>
-                <span className={`font-mono text-[8px] ${muted}`}>{loopCopy.measuredVsBaseline}</span>
+                <span className={`font-mono text-[11px] ${muted}`}>{loopCopy.measuredVsBaseline}</span>
               </span>
             </div>
           </div>
@@ -513,9 +524,9 @@ function KpiTile({
         />
       )}
       <div className="relative z-[1] flex items-start justify-between gap-2">
-        <span className="pt-0.5 font-mono text-[9px] sm:text-[9.5px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]">{label}</span>
+        <span className="pt-0.5 font-mono text-[11px] sm:text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">{label}</span>
         <span
-          className="inline-flex items-center gap-0.5 whitespace-nowrap rounded-full px-[7px] py-0.5 font-mono text-[10px] sm:text-[11px] font-semibold leading-none tabular-nums"
+          className="inline-flex items-center gap-0.5 whitespace-nowrap rounded-full px-[7px] py-0.5 font-mono text-[11px] sm:text-[11px] font-semibold leading-none tabular-nums"
           style={noData ? { color: "var(--text-muted)", border: "1px solid var(--border-default)" } : { color: c, background: hexToRgba(c, 0.15) }}
         >
           {arrow}
@@ -578,7 +589,7 @@ function CoachCard({
       {emphasized && (
         <div className="mb-2.5 flex items-center gap-1.5">
           <span className="h-[5px] w-[5px] rounded-full" style={{ background: accent, boxShadow: `0 0 8px ${accent}` }} />
-          <span className="font-mono text-[8.5px] font-semibold tracking-[0.2em]" style={{ color: accent }}>
+          <span className="font-mono text-[11px] font-semibold tracking-[0.2em]" style={{ color: accent }}>
             {label.toUpperCase()}
           </span>
         </div>
@@ -591,7 +602,7 @@ function CoachCard({
           <CoachIcon category={category} />
         </span>
         {!emphasized && (
-          <span className="rounded-full px-2 py-[3px] font-mono text-[9px] sm:text-[9.5px] font-semibold uppercase tracking-[0.16em]" style={{ color: accent, background: hexToRgba(accent, 0.13) }}>
+          <span className="rounded-full px-2 py-[3px] font-mono text-[11px] sm:text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: accent, background: hexToRgba(accent, 0.13) }}>
             {label}
           </span>
         )}

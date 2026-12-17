@@ -4,6 +4,9 @@ import { operatorNavigationCopy } from '@/content/operator-workflows/navigation'
 import proofCopy from '@/content/workflow-proof.json';
 import { getCoreNavigation } from '@/lib/coreNavigation';
 import { useState } from 'react';
+import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import styles from './Footer.module.css';
+import videoCopy from '@/content/product-walkthroughs.json';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from './ui/Button';
@@ -14,24 +17,8 @@ import { getAccessRequestCopy } from '@/lib/accessRequestCopy';
 import { crewNavLocales } from '@/lib/crewNavLocales';
 import { useWebsiteI18n } from './i18n/LocaleProvider';
 import { LocaleSwitcher } from './i18n/LocaleSwitcher';
+import { localizeWebsiteHref, parseWebsiteLocaleFromPathname } from '@/lib/i18n';
 import { SundaeLogotype } from './ui/SundaeLogotype';
-
-/**
- * Pages that ship their own bespoke closing CTA - Footer pre-CTA is suppressed
- * on these to avoid the double-CTA stack at the bottom of the page.
- *
- * Match logic strips any leading locale segment (/fr, /ar, /es) before testing.
- */
-function shouldHideFooterPreCta(pathname: string): boolean {
-  // Nearly every content page ships its OWN bespoke closing CTA, so the global
-  // Footer pre-CTA is suppressed by DEFAULT to avoid a double-CTA stack at the
-  // bottom of the page. It is shown only on the few utility pages that have no
-  // closer of their own (kept in an explicit allow-list so it can never double).
-  const stripped = pathname.replace(/^\/(en|fr|ar|es)(?=\/|$)/, '') || '/';
-  const SHOW_FOOTER_PRECTA = new Set<string>(['/faq']);
-  return !SHOW_FOOTER_PRECTA.has(stripped);
-}
-import { localizeWebsiteHref } from '@/lib/i18n';
 
 type FooterLink = {
   name: string;
@@ -43,10 +30,37 @@ type FooterResourceLink = FooterLink & {
   tracked?: boolean;
 };
 
-// Keep dense desktop columns while giving mobile navigation clear hierarchy and touch targets.
-const footerNavLinkClass = 'flex! min-h-11! w-full items-center py-2! text-start text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] md:inline-block! md:min-h-[30px]! md:w-auto md:py-1!';
-const footerParentLinkClass = 'mb-1 flex! min-h-11! items-center py-2! text-base font-semibold text-[var(--text-primary)] hover:underline md:mb-3 md:inline-block! md:min-h-[30px]! md:py-1! md:text-sm';
-const footerChildGroupClass = 'space-y-0 border-s border-[var(--border-default)] ps-4 md:space-y-2 md:border-0 md:ps-0';
+// Only mobile headings are disclosures. Desktop headings are static or
+// direct links, so there are no redundant tab stops or false collapsed states.
+function FooterGroup({ id, label, href, children }: {
+  id: string;
+  label: string;
+  href?: string;
+  children: React.ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const controls = `footer-${id}`;
+  const parent = href && <Link href={href}>{label}<ArrowRight size={15} aria-hidden /></Link>;
+  return (
+    <section className={styles.group}>
+      <h3>
+        <span className={styles.heading}>{parent || label}</span>
+        <button
+          type="button"
+          aria-controls={controls}
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {label}<ChevronDown size={18} aria-hidden />
+        </button>
+      </h3>
+      <div id={controls} className={styles.links} data-expanded={expanded}>
+        {parent && <div className={styles.mobileParent}>{parent}</div>}
+        {children}
+      </div>
+    </section>
+  );
+}
 
 const Footer = () => {
   const { locale, messages } = useWebsiteI18n();
@@ -57,20 +71,8 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
   const localizeHref = (href: string) => localizeWebsiteHref(href, locale);
   const pathname = usePathname() ?? '/';
-  const hidePreCta = shouldHideFooterPreCta(pathname);
-
-  // Mobile-collapse: sections start closed on narrow viewports and the toggle
-  // controls visibility there. At md+ the content is always visible (the
-  // `hidden md:block` content + `md:pointer-events-none` header), so this state
-  // is a pure mobile affordance - desktop ignores it entirely.
-  const [openSections, setOpenSections] = useState<Set<string>>(new Set());
-  const toggleSection = (key: string) =>
-    setOpenSections((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+  // All other pages have their own closing action.
+  const showPreCta = parseWebsiteLocaleFromPathname(pathname).pathname === '/faq';
 
   // Show ALL pillars (incl. Foresight) so the footer stays in sync with the
   // header's product menu - both read from navbar.pillars.
@@ -102,20 +104,42 @@ const Footer = () => {
   const solutionsByRole: ReadonlyArray<FooterLink> = nav.solutionsRoles;
 
   const resourceLinks: ReadonlyArray<FooterResourceLink> = [
-    ...nav.resourcesList.slice(0, 4).map((item) => ({ name: item.name, href: item.href })),
-    { name: nav.resourcesList[4].name, href: nav.resourcesList[4].href, tracked: true },
+    { name: videoCopy[locale as keyof typeof videoCopy].label, href: '/resources/product-walkthroughs' },
+    ...nav.resourcesList.map(item => ({ ...item, tracked: item.href === '/tools' })),
     ...footer.extraResources,
     { name: operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].links.comparison, href: '/restaurant365-alternative' },
   ];
 
   const companyLinks: ReadonlyArray<FooterLink> = [{ name: proofCopy[locale as keyof typeof proofCopy].whySundae, href: '/why-sundae' }, ...footer.companyLinks.filter(item => item.href !== '/why-sundae')];
 
+  const list = (items: readonly FooterResourceLink[]) => (
+    <ul>
+      {items.map(link => (
+        <li key={link.href}>
+          {link.tracked ? (
+            <Button
+              href={localizeHref(link.href)}
+              trackingLabel="view_tools_footer"
+              trackingMetadata={{ location: 'footer', destination: localizeHref(link.href) }}
+              variant="ghost"
+              size="sm"
+            >
+              {link.name}
+            </Button>
+          ) : (
+            <Link href={localizeHref(link.href)}>{link.name}</Link>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
-    <footer className="bg-[var(--navy-deep)] text-[var(--text-primary)]" role="contentinfo">
+    <footer className={styles.footer} role="contentinfo">
       {/* Pre-footer CTA - suppressed on pages that ship their own closing CTA
           (home, /solutions hub, /solutions/* persona pages) to avoid stacking
           two competing CTA blocks at the bottom of the page. */}
-      {!hidePreCta && (
+      {showPreCta && (
         <div className="border-b border-[var(--border-default)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
             <h2 className="text-2xl md:text-3xl font-bold text-[var(--text-primary)] mb-3 tracking-tight">
@@ -144,32 +168,13 @@ const Footer = () => {
         </div>
       )}
 
-      {/* Main Footer Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 sm:gap-8 lg:gap-10">
-          {/* Brand Section */}
-          <div className="col-span-1 sm:col-span-2 md:col-span-4 lg:col-span-2">
-            <Link href={localizeHref('/')} className="inline-block mb-4" aria-label="Sundae - Return to homepage">
-              {/* flex on a child span: `footer a { display:inline-block }`
-                  (accessibility.css, unlayered) overrides flex on the anchor. */}
-              <span className="flex items-center gap-2.5">
-                <SundaeLogotype className="text-[24px] text-[var(--text-primary)]" />
-              </span>
-            </Link>
-            <p className="text-[var(--text-muted)] mb-5 max-w-xs text-sm font-medium leading-relaxed">
-              <span className="block">{brand.homeHeadline}</span>{' '}
-              <span className="block">{brand.homeTagline}</span>{' '}
-              <span className="block">{brand.homeOutcome}</span>
-            </p>
-            <div className="flex items-center gap-3 text-[var(--text-muted)] text-xs mb-5">
-              <span>{footer.global}</span>
-              <span className="text-[var(--text-faint)]">·</span>
-              <span>{footer.allCurrencies}</span>
-              <span className="text-[var(--text-faint)]">·</span>
-              <LocaleSwitcher />
-            </div>
-            {/* Social Links */}
-            <div className="flex items-center gap-3">
+      <div className={styles.inner}>
+        <div className={styles.signature}>
+          <Link href={localizeHref('/')} aria-label={brand.title}>
+            <SundaeLogotype />
+          </Link>
+          <p>{brand.homeHeadline} {brand.homeTagline} <em>{brand.homeOutcome}</em></p>
+          <div className={styles.social}>
               <a
                 href="https://x.com/sundae_io"
                 target="_blank"
@@ -203,160 +208,47 @@ const Footer = () => {
                   <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                 </svg>
               </a>
-            </div>
-          </div>
-
-          {/* Products Column - collapsible on mobile, expanded on md+ */}
-          <div className="footer-section border-t border-[var(--border-default)] pt-4 md:border-0 md:pt-0">
-            <button
-              type="button"
-              onClick={() => toggleSection('product')}
-              aria-expanded={openSections.has('product')}
-              className="flex min-h-11 w-full items-center justify-between text-start cursor-pointer md:min-h-0 md:cursor-default md:pointer-events-none"
-            >
-              <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-muted)] mb-3">{footer.sectionProduct}</h3>
-              <svg className={`w-4 h-4 text-[var(--text-muted)] transition-transform md:hidden -mt-3 ${openSections.has('product') ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-            <div className={openSections.has('product') ? 'block' : 'hidden md:block'}>
-            <Link href={localizeHref('/restaurant-management-platform')} className={footerParentLinkClass}>{operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].links.platform} →</Link>
-            <Link href={localizeHref('/core')} className={footerParentLinkClass}>Sundae Core →</Link>
-            <ul className={footerChildGroupClass}>
-              {pillarLinks.map((link) => (
-                <li key={link.name}>
-                  <Link href={localizeHref(link.href)} className={footerNavLinkClass}>
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="border-t border-[var(--border-default)] my-3"></div>
-            <Link href={localizeHref('/crew')} className={footerParentLinkClass}>Sundae Crew →</Link>
-            <ul className={footerChildGroupClass}>
-              {crewLinks.map((link) => (
-                <li key={link.name}>
-                  <Link href={localizeHref(link.href)} className={footerNavLinkClass}>
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="border-t border-[var(--border-default)] my-3"></div>
-            <ul className="space-y-0 md:space-y-2">
-              {planLinks.map((link) => (
-                <li key={link.name}>
-                  <Link href={localizeHref(link.href)} className={footerNavLinkClass}>
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <a href={PRICING_URL} onClick={(event) => { event.currentTarget.href = appendCampaign(PRICING_URL); }} target="_blank" rel="noopener noreferrer" className={footerNavLinkClass}>
-                  {footer.pricing}
-                </a>
-              </li>
-            </ul>
-            </div>
-          </div>
-
-          {/* Solutions Column */}
-          <div className="footer-section border-t border-[var(--border-default)] pt-4 md:border-0 md:pt-0">
-            <button
-              type="button"
-              onClick={() => toggleSection('solutions')}
-              aria-expanded={openSections.has('solutions')}
-              className="flex min-h-11 w-full items-center justify-between text-start cursor-pointer md:min-h-0 md:cursor-default md:pointer-events-none"
-            >
-              <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-muted)] mb-3">{footer.sectionSolutions}</h3>
-              <svg className={`w-4 h-4 text-[var(--text-muted)] transition-transform md:hidden -mt-3 ${openSections.has('solutions') ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-            <div className={`${openSections.has('solutions') ? 'block' : 'hidden md:block'} ps-4 md:ps-0`}>
-            <ul className="space-y-0 md:space-y-2">
-              {solutionsBySegment.map((link) => (
-                <li key={link.name}>
-                  <Link href={localizeHref(link.href)} className={footerNavLinkClass}>
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="border-t border-[var(--border-default)] my-3"></div>
-            <ul className="space-y-0 md:space-y-2">
-              {solutionsByRole.map((link) => (
-                <li key={link.name}>
-                  <Link href={localizeHref(link.href)} className={footerNavLinkClass}>
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            </div>
-          </div>
-
-          {/* Resources & Company */}
-          <div className="footer-section border-t border-[var(--border-default)] pt-4 md:border-0 md:pt-0">
-            <button
-              type="button"
-              onClick={() => toggleSection('resources')}
-              aria-expanded={openSections.has('resources')}
-              className="flex min-h-11 w-full items-center justify-between text-start cursor-pointer md:min-h-0 md:cursor-default md:pointer-events-none"
-            >
-              <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-muted)] mb-3">{footer.sectionResources}</h3>
-              <svg className={`w-4 h-4 text-[var(--text-muted)] transition-transform md:hidden -mt-3 ${openSections.has('resources') ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-            <div className={`${openSections.has('resources') ? 'block' : 'hidden md:block'} ps-4 md:ps-0`}>
-            <ul className="space-y-0 md:space-y-2">
-              {resourceLinks.map((link) => (
-                <li key={link.name}>
-                  {link.tracked ? (
-                    <button
-                      onClick={() => cta(localizeHref(link.href), "view_tools_footer", { location: "footer" })}
-                      className={`${footerNavLinkClass} bg-transparent border-none cursor-pointer px-0`}
-                    >
-                      {link.name}
-                    </button>
-                  ) : (
-                    <Link href={localizeHref(link.href)} className={footerNavLinkClass}>
-                      {link.name}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <div className="border-t border-[var(--border-default)] my-3"></div>
-            <h3 className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-muted)] mb-3">{footer.sectionCompany}</h3>
-            <ul className="space-y-0 md:space-y-2">
-              {companyLinks.map((link) => (
-                <li key={link.name}>
-                  <Link href={localizeHref(link.href)} className={footerNavLinkClass}>
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            </div>
           </div>
         </div>
-
-        {/* Bottom Section */}
-        <div className="border-t border-[var(--border-default)] mt-12 pt-6">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-3">
-            <p className="text-[var(--text-muted)] text-sm text-center md:text-left">
-              &copy; {currentYear} Sundae. {footer.copyrightSuffix}
-            </p>
-            <div className="flex items-center gap-5 text-xs">
-              <Link href={localizeHref('/privacy')} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
-                {footer.privacy}
-              </Link>
-              <Link href={localizeHref('/terms')} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
-                {footer.terms}
-              </Link>
-            </div>
+        <div className={styles.directory}>
+          <FooterGroup id="core" label="Sundae Core" href={localizeHref('/core')}>
+            {list(pillarLinks)}
+          </FooterGroup>
+          <FooterGroup id="crew" label="Sundae Crew" href={localizeHref('/crew')}>
+            {list(crewLinks)}
+          </FooterGroup>
+          <FooterGroup id="solutions" label={footer.sectionSolutions} href={localizeHref('/solutions')}>
+            {list(solutionsBySegment)}
+            {list(solutionsByRole)}
+          </FooterGroup>
+          <FooterGroup id="resources" label={footer.sectionResources}>
+            {list(resourceLinks)}
+          </FooterGroup>
+          <FooterGroup id="company" label={footer.sectionCompany}>
+            {list(companyLinks)}
+          </FooterGroup>
+          <FooterGroup id="product" label={footer.sectionProduct} href={localizeHref('/product')}>
+            <Link href={localizeHref('/restaurant-management-platform')}>
+              {operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].links.platform}
+            </Link>
+            <a
+              href={PRICING_URL}
+              onClick={event => { event.currentTarget.href = appendCampaign(PRICING_URL); }}
+            >
+              {footer.pricing}<ArrowUpRight size={15} aria-hidden />
+            </a>
+            {list(planLinks)}
+          </FooterGroup>
+        </div>
+        <div className={styles.legal}>
+          <div className={styles.locale}>
+            <LocaleSwitcher />
+            <span>{footer.global} · {footer.allCurrencies}</span>
+          </div>
+          <p>&copy; {currentYear} Sundae. {footer.copyrightSuffix}</p>
+          <div className="flex items-center gap-5">
+            <Link href={localizeHref('/privacy')}>{footer.privacy}</Link>
+            <Link href={localizeHref('/terms')}>{footer.terms}</Link>
           </div>
         </div>
       </div>

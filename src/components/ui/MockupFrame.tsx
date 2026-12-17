@@ -1,7 +1,5 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
 import exampleCopy from '@/content/buyer-proof-labels/examples.json';
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
 
@@ -17,16 +15,9 @@ interface MockupFrameProps {
 export function MockupFrame({ label, children, glow = true, className = "" }: MockupFrameProps) {
   const { locale } = useWebsiteI18n();
   const disclosure = exampleCopy[locale as keyof typeof exampleCopy].disclosure;
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-60px" });
-
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30, scale: 0.97 }}
-      animate={isInView ? { opacity: 1, y: 0, scale: 1 } : {}}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className={`mockup-frame ${glow ? "animate-glow-pulse" : ""} ${className}`}
+    <div
+      className={`mockup-frame ${glow ? "mockup-raised" : ""} ${className}`}
     >
       {/* Title bar */}
       <div className="mockup-titlebar">
@@ -34,7 +25,7 @@ export function MockupFrame({ label, children, glow = true, className = "" }: Mo
         <span className="mockup-dot mockup-dot-y" />
         <span className="mockup-dot mockup-dot-g" />
         {label && (
-          <span className="ml-3 text-[11px] text-[var(--text-muted)] font-medium truncate">
+          <span className="ms-3 text-xs text-[var(--text-muted)] font-medium">
             {label}
           </span>
         )}
@@ -42,7 +33,7 @@ export function MockupFrame({ label, children, glow = true, className = "" }: Mo
       {/* Dashboard body */}
       <div className="mockup-body">{children}</div>
       <p data-illustrative-proof className="border-t border-[var(--border-default)] bg-[var(--navy-surface)] px-4 py-3 text-sm leading-relaxed text-[var(--text-supporting)]">{disclosure}</p>
-    </motion.div>
+    </div>
   );
 }
 

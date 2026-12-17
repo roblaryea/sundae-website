@@ -40,6 +40,8 @@ export interface LeadCaptureSurfaceProps {
   suggestedCountryIso?: string | null;
   /** /demo: the classic form's section heading (guided booking has its own). */
   heading?: string;
+  /** The page supplies its own introduction beside the booking panel. */
+  embedded?: boolean;
 }
 
 // One decision per surface per page view. Cached so the snapshot stays stable
@@ -112,10 +114,10 @@ export function LeadCaptureSurface(props: LeadCaptureSurfaceProps) {
       pricingIntent={pricingIntent ?? null}
       workflowKey={workflowKey ?? null}
       suggestedCountryIso={suggestedCountryIso ?? null}
-      layout={surface === 'demo' ? 'demo' : undefined}
+      layout={surface === 'demo' && !props.embedded ? 'demo' : undefined}
       onSwitchToClassic={setClassicValues}
     />
   );
   // /demo lays guided booking out in two columns, wider than the classic form.
-  return surface === 'demo' ? <div className="max-w-6xl mx-auto">{guided}</div> : guided;
+  return surface === 'demo' && !props.embedded ? <div className="max-w-6xl mx-auto">{guided}</div> : guided;
 }

@@ -1,0 +1,415 @@
+// Run at the project root with jsdom 29 and esbuild available locally or via NODE_PATH.
+// npm install --no-save --package-lock=false --legacy-peer-deps jsdom@29 esbuild
+// node --test scripts/marketing-interactions.mjs
+//
+// Exercise the client components in isolation. The adapter below supplies Next's URL
+// state and plain anchors/images. Layout, real navigation, video decoding and SSR
+// require separate browser tests. No requests are made or forms sent externally.
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import test from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
+const require = createRequire(import.meta.url)
+const { JSDOM, VirtualConsole } = require('jsdom')
+const { build } = require('esbuild')
+
+const adapters = {
+  'next/link': 'export default function Link({ prefetch, ...props }) { return <a {...props} /> }',
+  'next/image': 'export default function Image({ fill, preload, priority, ...props }) { return <img {...props} /> }',
+  'next/navigation': `
+    import { useSyncExternalStore } from 'react'
+    const original = history.replaceState.bind(history)
+    history.replaceState = (...args) => {
+      original(...args)
+      window.dispatchEvent(new Event('urlchange'))
+    }
+    function subscribe(fn) {
+      window.addEventListener('urlchange', fn)
+      return () => window.removeEventListener('urlchange', fn)
+    }
+    export const useSearchParams = () => new URLSearchParams(useSyncExternalStore(subscribe, () => location.search))
+    export const usePathname = () => location.pathname
+    export const useRouter = () => ({ push(url) { history.replaceState(null, '', url) }, refresh() {} })
+  `,
+}
+
+const tools = ['labor-cost', 'menu-margin', 'breakeven-covers', 'multi-location-uplift',
+  'labor-analyzer', 'benchmark-readiness', 'daypart-margin-leak', 'upsell-opportunity-index']
+const { outputFiles } = await build({
+  bundle: true, write: false, format: 'iife', target: 'es2022', jsx: 'automatic',
+  define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}' },
+  plugins: [{
+    name: 'client-component-harness',
+    setup(plugin) {
+      plugin.onResolve({ filter: /^next\/(link|image|navigation)$/ }, ({ path }) => ({ path, namespace: 'adapter' }))
+      plugin.onLoad({ filter: /.*/, namespace: 'adapter' }, ({ path }) => ({
+        contents: adapters[path], loader: 'jsx', resolveDir: process.cwd(),
+      }))
+      plugin.onLoad({ filter: /\.css$/ }, () => ({ contents: 'export default new Proxy({}, {get: (_, key) => key})' }))
+    },
+  }],
+  stdin: {
+    resolveDir: process.cwd(), loader: 'jsx', contents: `
+      import { createRoot } from 'react-dom/client'
+      import { LocaleProvider } from '@/components/i18n/LocaleProvider'
+      import { ThemeProvider } from '@/components/ui/ThemeProvider'
+      import Navbar from '@/components/Navbar'
+      import Footer from '@/components/Footer'
+      import { CookieConsent } from '@/components/CookieConsent'
+      import { SectionCinematicIntro } from '@/components/home/SectionCinematicIntro'
+      import { BlogIndex } from '@/app/blog/BlogIndex'
+      import { BlogContent } from '@/app/blog/[slug]/BlogContent'
+      import { getLocalizedBlogPosts } from '@/lib/blogTranslations'
+      import FAQ from '@/app/faq/page'
+      import Resources from '@/app/resources/page'
+      import { WalkthroughPlayer } from '@/components/resources/WalkthroughPlayer'
+      import { productWalkthroughs } from '@/lib/productWalkthroughs'
+      import labels from '@/content/product-walkthroughs.json'
+      ${tools.map((name, i) => "import Tool" + i + " from '@/app/tools/" + name + "/page'").join('\n')}
+      const posts = getLocalizedBlogPosts('en')
+      const pages = {
+        '/': () => <><Navbar/><SectionCinematicIntro/><Footer/><CookieConsent/></>,
+        '/blog': () => <BlogIndex localizedPosts={posts}/>,
+        '/blog/restaurant-demand-forecasting-guide': () => <BlogContent locale="en" content={posts.find(p => p.slug === 'restaurant-demand-forecasting-guide').content}/>,
+        '/resources': Resources,
+        '/resources/product-walkthroughs': () => productWalkthroughs.map(film =>
+          <WalkthroughPlayer key={film.id} film={film} title={labels.en[film.id + 'Title']}
+            watchLabel={labels.en.watch} retryLabel={labels.en.retry} errorLabel={labels.en.error}/>),
+        '/faq': FAQ,
+        ${tools.map((name,i) => "'/tools/" + name + "': Tool" + i).join(',\n')}
+      }
+      const root = createRoot(document.getElementById('root'))
+      window.mount = path => {
+        history.replaceState(null, '', path)
+        const Page = pages[location.pathname]
+        root.render(<LocaleProvider initialLocale="en"><ThemeProvider><Page/></ThemeProvider></LocaleProvider>)
+      }
+      window.unmount = () => root.unmount()
+    `,
+  },
+})
+
+async function visit(t, { mobile, theme }, path) {
+  const errors = []
+  const virtualConsole = new VirtualConsole()
+    .on('jsdomError', e => errors.push(e.cause?.stack || e.stack))
+    .on('error', (...args) => errors.push(args.join(' ')))
+  const { window: w } = new JSDOM('<!doctype html><html><body><main id="root"></main></body></html>', {
+    url: 'https://sundae.io' + path, runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole,
+  })
+  t.after(() => {
+    w.unmount?.()
+    w.close()
+    assert.deepEqual(errors, [])
+  })
+  const doc = w.document
+  const motion = Object.assign(new w.EventTarget(), {
+    matches: false, addListener(fn) { this.addEventListener('change', fn) },
+    removeListener(fn) { this.removeEventListener('change', fn) },
+  })
+  const video = { play: 0, pause: 0 }
+  Object.assign(w, {
+    TextEncoder, TextDecoder, Request, Response, Headers, structuredClone,
+    innerWidth: mobile ? 390 : 1280, innerHeight: mobile ? 844 : 720,
+    ResizeObserver: class { observe() {} unobserve() {} disconnect() {} },
+    IntersectionObserver: class {
+      constructor(callback) { this.callback = callback }
+      observe(target) { this.callback([{ target, isIntersecting: true, intersectionRatio: 1 }], this) }
+      unobserve() {}
+      disconnect() {}
+    },
+    scrollTo() {},
+    async fetch() { errors.push('Unexpected network request'); return new Response(null, { status: 503 }) },
+    matchMedia(query) {
+      if (query.includes('prefers-reduced-motion')) return motion
+      const width = query.match(/(min|max)-width:\s*(\d+)px/)
+      const matches = width ? (width[1] === 'min' ? w.innerWidth >= +width[2] : w.innerWidth <= +width[2])
+        : query.includes('prefers-color-scheme: ' + theme)
+      return Object.assign(new w.EventTarget(), { media: query, matches, addListener() {}, removeListener() {} })
+    },
+  })
+  w.HTMLElement.prototype.scrollIntoView = () => {}
+  w.HTMLMediaElement.prototype.play = async function () { video.play++; this.dispatchEvent(new w.Event('play')) }
+  w.HTMLMediaElement.prototype.pause = () => { video.pause++ }
+  w.localStorage.setItem('sundae-theme', theme)
+  w.eval(outputFiles[0].text)
+  w.mount(path)
+
+  const find = selector => doc.querySelector(selector)
+  const all = selector => Array.from(doc.querySelectorAll(selector))
+  const get = selector => {
+    const el = typeof selector === 'string' ? find(selector) : selector
+    assert.ok(el, 'Missing ' + selector)
+    return el
+  }
+  async function wait(selector) {
+    const end = Date.now() + 4000
+    const check = typeof selector === 'function' ? selector : () => find(selector)
+    while (!check()) {
+      if (errors.length || Date.now() > end) {
+        assert.fail(`Waiting for ${selector}: ${errors.join('\n') || doc.body.textContent.slice(0, 400)}`)
+      }
+      await delay(10)
+    }
+    return check()
+  }
+  async function click(selector) {
+    const el = get(selector)
+    assert.ok(!el.disabled)
+    el.click()
+    await delay(0)
+  }
+  async function key(name) {
+    doc.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }))
+    await delay(0)
+  }
+  async function enter(selector, value) {
+    const input = get(selector)
+    input.focus()
+    const { set } = Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, 'value')
+    set.call(input, String(value))
+    input.dispatchEvent(new w.Event('input', { bubbles: true }))
+    await delay(0)
+  }
+  const text = selector => get(selector).textContent.trim()
+  await wait(() => doc.cookie.includes('sundae_theme=' + theme))
+  assert.equal(doc.documentElement.classList.contains('light'), theme === 'light')
+  return { w, doc, video, motion, find, all, get, wait, click, key, enter, text }
+}
+
+for (const mobile of [true, false]) for (const theme of ['light', 'dark']) {
+  const name = (mobile ? '390x844' : '1280x720') + ' ' + theme
+  const variant = { mobile, theme }
+
+  test(name + ' • hero media, manual stages, motion preferences', async t => {
+    const { w, motion, video, get, find, all, click, wait, text } = await visit(t, variant, '/')
+    assert.equal(all('#brand-signature [data-brand-clause]').length, 3)
+    assert.equal(get('.service-links a').pathname, '/resources/product-walkthroughs')
+    assert.equal(get('.service-links a[href*="demo"]').pathname, '/demo')
+    await wait(() => video.play > 0)
+    await click('.shift-pause[aria-label="Pause"]')
+    assert.ok(video.pause > 0)
+    assert.ok(find('.shift-pause[aria-label="Play"]'))
+    const colors = new Set()
+    for (const [i, message] of [/18 minutes/, /Maya/, /6 minutes/].entries()) {
+      await click(all('.shift-controls button')[i])
+      assert.equal(get('.shift-story').dataset.shift, String(i))
+      assert.equal(all('.shift-controls [aria-pressed=true]').length, 1)
+      assert.match(text('.shift-notes p[aria-hidden=false]'), message)
+      colors.add(all('.service-tables .setting').at(-1).style.color)
+    }
+    assert.equal(colors.size, 3)
+    await click('.shift-pause[aria-label="Play"]')
+    assert.equal(get('.shift-notes').getAttribute('aria-live'), 'off')
+    motion.matches = true
+    motion.dispatchEvent(new w.Event('change'))
+    await wait(() => !find('.shift-pause'))
+    const plays = video.play
+    await click(all('.shift-controls button')[0])
+    assert.equal(video.play, plays)
+    assert.equal(get('.shift-notes').getAttribute('aria-live'), 'polite')
+  })
+  test(name + ' • consent, navigation, focus, language and theme', async t => {
+    const { w, doc, get, find, click, key, wait } = await visit(t, variant, '/')
+    await click('[data-cookie-banner] button')
+    assert.equal(find('[data-cookie-banner]'), null)
+    assert.equal(w.localStorage.getItem('sundae_cookie_consent'), 'declined')
+    const opener = get('button[aria-controls=mobile-menu]')
+    const scope = mobile ? '#mobile-menu' : 'nav'
+    assert.equal(get('[data-pricing-link=' + (mobile ? 'mobile' : 'desktop') + ']').hostname, 'pricing.sundae.io')
+    if (mobile) {
+      opener.focus()
+      await click(opener)
+      await wait(() => doc.activeElement === get('#mobile-menu button'))
+      assert.equal(opener.getAttribute('aria-expanded'), 'true')
+      assert.equal(doc.body.style.overflow, 'hidden')
+      for (const section of ['product', 'core', 'crew', 'solutions', 'resources']) {
+        const button = get('#accordion-header-' + section)
+        assert.equal(button.getAttribute('aria-expanded'), 'false')
+        await click(button)
+        const region = get('#' + button.getAttribute('aria-controls'))
+        assert.equal(button.getAttribute('aria-expanded'), 'true')
+        assert.equal(region.hasAttribute('inert'), false)
+        assert.ok(region.querySelector('a[href]'))
+      }
+    } else {
+      for (const section of ['product', 'solutions', 'resources']) {
+        const button = get('button[aria-controls=nav-' + section + ']')
+        const panel = get('#nav-' + section)
+        button.focus()
+        await key('ArrowDown')
+        await wait(() => doc.activeElement === panel.querySelector('a'))
+        assert.equal(button.getAttribute('aria-expanded'), 'true')
+        assert.equal(doc.activeElement, panel.querySelector('a'))
+        await key('ArrowUp')
+        await wait(() => doc.activeElement === Array.from(panel.querySelectorAll('a')).at(-1))
+        await key('Escape')
+        assert.equal(button.getAttribute('aria-expanded'), 'false')
+        assert.ok(panel.hidden)
+        assert.equal(doc.activeElement, button)
+      }
+    }
+    for (const choice of [theme === 'light' ? 'dark' : 'light', theme]) {
+      await click(scope + ' button[aria-label="Switch to ' + choice + ' mode"]')
+      assert.equal(doc.documentElement.classList.contains('light'), choice === 'light')
+      assert.equal(w.localStorage.getItem('sundae-theme'), choice)
+      assert.ok(doc.cookie.includes('sundae_theme=' + choice))
+    }
+    const picker = get(scope + ' select')
+    for (const locale of ['ar', 'en']) {
+      picker.value = locale
+      picker.dispatchEvent(new w.Event('change', { bubbles: true }))
+      await wait('html[lang=' + locale + ']')
+      assert.equal(doc.documentElement.dir, locale === 'ar' ? 'rtl' : 'ltr')
+      assert.ok(doc.cookie.includes('sundae_locale=' + locale))
+    }
+    if (mobile) {
+      await key('Escape')
+      await wait(() => doc.activeElement === opener)
+      assert.equal(doc.body.style.overflow, '')
+      assert.equal(opener.getAttribute('aria-expanded'), 'false')
+      const footer = 'button[aria-controls=footer-core]'
+      for (const expanded of ['true', 'false']) {
+        await click(footer)
+        assert.equal(get(footer).getAttribute('aria-expanded'), expanded)
+        assert.equal(get('#footer-core').dataset.expanded, expanded)
+        assert.ok(find('#footer-core a[href]'))
+      }
+    }
+  })
+
+  test(name + ' • resource links, user-initiated walkthrough playback, captions and retry', async t => {
+    const { w, video, find, all, get, click, wait } = await visit(t, variant, '/resources')
+    for (const path of ['/resources/product-walkthroughs', '#stories', '/blog', '/tools', '/docs']) {
+      assert.ok(find('[role=navigation] a[href="' + path + '"]'), path)
+    }
+    assert.ok(all('#stories a[href^="/results#"]').length > 1)
+    w.mount(get('[data-walkthrough-teaser] a').pathname)
+    await wait('[data-watch-button]')
+    assert.equal(find('video'), null)
+    assert.equal(video.play, 0)
+    const films = all('[data-watch-button]').map(button => button.dataset.watchButton)
+    assert.ok(films.length >= 3)
+    for (const film of films) {
+      await click('[data-watch-button=' + film + ']')
+      const player = await wait('[data-native-video=' + film + ']')
+      await wait(() => w.document.activeElement === player)
+      assert.ok(player.controls)
+      assert.ok(player.querySelector('track[kind=captions][src]'))
+    }
+    assert.equal(video.play, films.length)
+    assert.ok(video.pause >= films.length - 1)
+    const last = '[data-walkthrough-player=' + films.at(-1) + ']'
+    get(last + ' video').dispatchEvent(new w.Event('error'))
+    await wait(last + ' [role=status]')
+    await click(last + ' button')
+    await wait(() => w.document.activeElement === find(last + ' video'))
+    assert.equal(video.play, films.length + 1)
+  })
+
+  test(name + ' • article search, category, reset and table of contents', async t => {
+    const { w, doc, find, all, get, text, click, enter, wait } = await visit(t, variant, '/blog')
+    const count = all('ol li').length
+    const input = '[role=search] input'
+    const category = all('button[aria-pressed]').find(el => text(el).startsWith('Playbooks'))
+    await click(category)
+    await wait(() => category.getAttribute('aria-pressed') === 'true')
+    assert.ok(all('ol li').length < count)
+    await enter(input, ' FORECASTING    demand')
+    const guide = '/blog/restaurant-demand-forecasting-guide'
+    assert.ok(find('a[href="' + guide + '"]'))
+    assert.equal(new URL(w.location.href).searchParams.get('category'), 'Playbooks')
+    assert.match(new URL(w.location.href).searchParams.get('q'), /FORECASTING/)
+    await enter(input, 'zzzzz-unmatched')
+    assert.equal(find('ol li'), null)
+    assert.match(text('section h2'), /No matches/)
+    await click('[role=search] button')
+    assert.equal(doc.activeElement, get(input))
+    await click(all('button[aria-pressed]')[0])
+    assert.equal(w.location.search, '')
+    assert.equal(all('ol li').length, count)
+    w.mount(guide)
+    await wait('details summary')
+    await click('details summary')
+    const entries = all('details a[href^="#section-"]')
+    assert.equal(entries.length, all('h2[id^=section-]').length)
+    assert.ok(entries.length > 1)
+    for (const entry of entries) assert.equal(text(entry.hash), text(entry))
+  })
+
+  test(name + ' • FAQ filtering, expandable answers and direct links', async t => {
+    const { w, doc, find, all, get, text, click, enter, wait } = await visit(t, variant, '/faq')
+    const input = '[role=search] input'
+    const selector = '#faq-topics button[aria-controls]'
+    const count = all(selector).length
+    await enter(input, 'watchtower')
+    assert.ok(all(selector).length > 0 && all(selector).length < count)
+    const first = get(selector)
+    await click(first)
+    assert.equal(first.getAttribute('aria-expanded'), 'true')
+    assert.equal(doc.getElementById(first.getAttribute('aria-controls')).getAttribute('aria-hidden'), 'false')
+    await click(first)
+    assert.equal(first.getAttribute('aria-expanded'), 'false')
+    const hash = get('#faq-topics a[aria-label^="Link"]').hash
+    await enter(input, 'zzzzz-unmatched')
+    assert.equal(find(selector), null)
+    assert.match(text('[role=status]'), /No matches/)
+    await click('[role=search] button')
+    assert.equal(doc.activeElement, get(input))
+    assert.equal(all(selector).length, count)
+    w.location.hash = hash
+    await wait(hash + ' button[aria-expanded=true]')
+  })
+
+  test(name + ' • all eight tools, invalid entries, focus and recalculation', async t => {
+    const { w, all, find, get, text, click, enter, wait } = await visit(t, variant, '/tools/labor-cost')
+    const cases = [
+      ['labor-cost', { laborCost: 30000, totalSales: 100000 }, /30\.0%/],
+      ['menu-margin', { sellingPrice: 20, ingredientCost: 7 }, /65\.0%/],
+      ['breakeven-covers', { fixedCosts: 40001, variableCost: 10, avgPrice: 30 }, /2,001/],
+      ['multi-location-uplift', { locations: 4, avgRevenue: 50000, targetImprovement: 5 }, /120,000/],
+      ['labor-analyzer', { actualLabor: 32000, revenue: 100000, targetLabor: 30 }, /32\.0%/],
+      ['benchmark-readiness', {}, /100%/],
+    ]
+    for (const [tool, fields, expected] of cases) {
+      w.mount('/tools/' + tool)
+      await wait(Object.keys(fields).length ? '#' + Object.keys(fields)[0] : 'progress')
+      await click('form button[type=submit]')
+      await wait(() => w.document.activeElement === get('#calculator-output'))
+      assert.ok(find('#calculator-output [role=alert]'), tool)
+      for (const [field, value] of Object.entries(fields)) await enter('#' + field, value)
+      if (tool === 'benchmark-readiness') {
+        for (const answer of all('input[type=radio][value="4"]')) await click(answer)
+        assert.equal(get('progress').value, get('progress').max)
+      }
+      await click('form button[type=submit]')
+      await wait(() => w.document.activeElement === get('#calculator-output'))
+      assert.match(text('#calculator-output'), expected, tool)
+      assert.equal(find('#calculator-output [role=alert]'), null)
+      if (tool === 'labor-cost') {
+        await enter('#totalSales', 0)
+        assert.ok(find('#calculator-output [role=alert]'))
+        await enter('#totalSales', 120000)
+        assert.match(text('#calculator-output'), /25\.0%/)
+      }
+    }
+    w.mount('/tools/daypart-margin-leak')
+    const revenue = await wait('input[id^=daypart-][id$=-revenue]:not(#daypart-daily-revenue)')
+    const prior = Number(revenue.value)
+    assert.match(text('[role=status]'), /100% \/ 100%/)
+    await enter(revenue, prior + 1)
+    assert.match(text('[role=status]'), /101% \/ 100%/)
+    await enter(revenue, prior)
+    assert.match(text('[role=status]'), /100% \/ 100%/)
+    w.mount('/tools/upsell-opportunity-index')
+    await wait('#dailyCovers')
+    const live = '[aria-live=polite]'
+    const initial = text(live)
+    await enter('#outletCount', 2)
+    assert.notEqual(text(live), initial)
+    await enter('#outletCount', 0)
+    assert.ok(find(live + ' [role=status]'))
+    await enter('#outletCount', 1)
+    assert.equal(text(live), initial)
+  })
+}

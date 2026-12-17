@@ -3,6 +3,9 @@
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import './faq.css';
+import { useState, useSyncExternalStore } from 'react';
+import { Link2 } from 'lucide-react';
+import { GuideSearch, guideLabels, matchTerms } from '../resources/GuideSearch';
 
 import { Button } from '@/components/ui/Button';
 import { Accordion } from '@/components/ui/Accordion';
@@ -19,6 +22,11 @@ import faqCopyByLocale from '@/content/support-faq.json';
 import guidanceCopyByLocale from '@/content/support-guidance.json';
 import systemCopyByLocale from '@/content/support-system.json';
 
+function subscribeHash(update: () => void) {
+  window.addEventListener('hashchange', update);
+  return () => window.removeEventListener('hashchange', update);
+}
+
 export default function FAQPage() {
   const cta = useCta();
   const { locale, messages } = useWebsiteI18n();
@@ -28,6 +36,15 @@ export default function FAQPage() {
   const system = systemCopyByLocale[locale as keyof typeof systemCopyByLocale];
   const commercial = getCommercialCopy(locale);
   const faqCategories = getLocalizedFaqSections(locale, copy.categories);
+  const [query, setQuery] = useState('');
+  const labels = guideLabels(locale);
+  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => '');
+  const matches = matchTerms(query, locale);
+  const visible = faqCategories.map((category, index) => ({
+    ...category, index,
+    questions: category.faqs.map((question, n) => ({ ...question, anchor: category.id + '-q' + (n + 1) }))
+      .filter(question => matches(category.title, question.title, question.content)),
+  })).filter(category => category.questions.length > 0);
   const local = (path: string) => getLocalizedPathname(path, locale);
   const continuations: Record<string, { href: string; label: string }> = {
     'getting-started': { href: '/getting-started', label: guidance.planCta },
@@ -48,17 +65,18 @@ export default function FAQPage() {
   return (
     <div data-faq-page className="search-brand-page min-h-screen bg-[var(--navy-deep)]">
       <GuidanceHero label={copy.badge} lead={faqCopy.heroLead} emphasis={faqCopy.heroEm} description={faqCopy.heroBody} compactDescription>
+        <GuideSearch locale={locale} value={query} onChange={setQuery} scope={copy.badge} />
         <a href="#faq-topics" className="inline-flex min-h-11 items-center gap-4 font-semibold text-[var(--text-primary)] underline decoration-[var(--accent-warm)] underline-offset-4 transition-colors hover:text-[var(--text-warm)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-warm)]">
-          {faqCopy.browse}<span aria-hidden="true">↓</span>
+          {faqCopy.browse}<span role="status" className="text-sm text-[var(--text-supporting)]">{visible.length ? new Intl.NumberFormat(locale).format(visible.reduce((sum, category) => sum + category.questions.length, 0)) : labels.noResults}</span><span aria-hidden="true">↓</span>
         </a>
       </GuidanceHero>
 
-      <section id="faq-topics" className="scroll-mt-28 px-6 py-12 sm:px-8 lg:px-12 lg:py-20" aria-label={faqCopy.allTopics}>
-        <div className="mx-auto grid max-w-7xl items-start gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)] lg:gap-20">
-          <nav aria-label={copy.jumpToCategory} className="min-w-0 lg:sticky lg:top-28">
+      <section id="faq-topics" className="scroll-mt-28 px-6 py-8 sm:px-8 lg:px-12 lg:py-12" aria-label={faqCopy.allTopics}>
+        <div className="mx-auto grid max-w-7xl items-start gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)] lg:gap-20">
+          <nav aria-label={copy.jumpToCategory} className="min-w-0 max-lg:hidden lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:overflow-auto" hidden={!visible.length}>
             <p className="mb-4 text-sm font-medium text-[var(--text-warm)]">{copy.jumpToCategory}</p>
             <ul className="grid grid-cols-1 gap-x-5 min-[370px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-1">
-              {faqCategories.map(category => (
+              {visible.map(category => (
                 <li key={category.id} className="min-w-0">
                   <a href={`#${category.id}`} className="inline-flex min-h-11 w-full items-center py-2 text-sm leading-relaxed text-[var(--text-supporting)] transition-colors hover:text-[var(--text-warm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-warm)] lg:text-base">
                     {category.title}
@@ -69,7 +87,13 @@ export default function FAQPage() {
           </nav>
 
           <div className="min-w-0 space-y-16 lg:space-y-20">
-            {faqCategories.map((category, index) => {
+            {visible.length === 0 && <button type="button" className="font-semibold underline underline-offset-4" onClick={() => setQuery('')}>{labels.clear}</button>}
+            {visible.length > 1 && <details className="border-y border-[var(--border-default)] py-4 lg:hidden">
+              <summary className="cursor-pointer py-2 font-semibold">{copy.jumpToCategory}</summary>
+              {visible.map(category => <a key={category.id} href={'#' + category.id} className="flex items-center py-2 text-[var(--text-supporting)]">{category.title}</a>)}
+            </details>}
+            {visible.map(category => {
+              const index = category.index;
               const continuation = continuations[category.id];
               const destination = continuation.href.startsWith('https:') ? continuation.href : local(continuation.href);
               return (
@@ -79,7 +103,18 @@ export default function FAQPage() {
                       <span aria-hidden="true" className="font-display text-xl text-[var(--text-warm)]">{String(index + 1).padStart(2, '0')}</span>
                       <h2 id={`${category.id}-title`} className="min-w-0 font-display text-3xl leading-tight text-[var(--text-primary)] sm:text-4xl">{category.title}</h2>
                     </div>
-                    <Accordion items={category.faqs} variant="editorial" />
+                    {category.questions.map(({ anchor, ...question }) => {
+                      const linked = hash === '#' + anchor;
+                      return (
+                        <div id={anchor} key={anchor} className="relative scroll-mt-28 pe-12 target:bg-[var(--surface-faint)]">
+                          <Accordion key={linked ? 'linked' : 'browse'} items={[question]} defaultOpenIndex={linked ? 0 : -1} variant="editorial" />
+                          <a href={'#' + anchor} aria-label={labels.link + ' · ' + question.title}
+                            className="absolute end-0 top-4 inline-flex size-11 items-center justify-center text-[var(--text-supporting)] hover:text-[var(--text-warm)]">
+                            <Link2 size={17} aria-hidden />
+                          </a>
+                        </div>
+                      );
+                    })}
                     <a
                       href={destination}
                       onClick={event => {

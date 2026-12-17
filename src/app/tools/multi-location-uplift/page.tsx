@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { SundaeIcon } from "@/components/icons";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
-import { type RequiredEnglishLocalizedRecord } from '@/lib/i18n';
+import { getLocalizedPathname, type RequiredEnglishLocalizedRecord } from '@/lib/i18n';
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_tools_multi_location_uplift_page'
 
@@ -74,7 +74,7 @@ const localizedCopy: RequiredEnglishLocalizedRecord<UpliftCopy> = {
       title: "Estimated Revenue Impact",
       currentRevenue: "Current Annual Revenue",
       potentialUplift: "Potential Annual Uplift",
-      upliftPerLocation: "Uplift Per Location",
+      upliftPerLocation: "Annual uplift per location",
       timeframe: "Expected Timeframe",
       areasTitle: "Key Improvement Areas",
       labor: "Labor Optimization",
@@ -89,7 +89,7 @@ const localizedCopy: RequiredEnglishLocalizedRecord<UpliftCopy> = {
     },
     timeframe: { small: "3-6 months with focused operational improvements", medium: "6-12 months with consistent optimization", large: "12-18 months with strategic initiatives", xlarge: "18-24 months with major transformation" },
     cta: { intro: "Want to identify specific improvement opportunities across your locations?", button: "See How Sundae Can Help" },
-    errors: { invalidNumbers: "Please enter valid numbers" },
+    errors: { invalidNumbers: "Enter a whole number of locations, positive monthly revenue and a target of zero or above." },
   },
   ar: {
     back: "العودة إلى الأدوات",
@@ -207,16 +207,15 @@ export default function MultiLocationUpliftPage() {
   const [locations, setLocations] = useState("");
   const [avgRevenue, setAvgRevenue] = useState("");
   const [targetImprovement, setTargetImprovement] = useState("");
-  const [result, setResult] = useState<{ totalRevenue: number; upliftRevenue: number; annualImpact: number; perLocation: number; timeframe: string } | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   const calculate = () => {
     const numLocations = parseFloat(locations);
     const revenue = parseFloat(avgRevenue);
     const improvement = parseFloat(targetImprovement);
 
-    if (isNaN(numLocations) || isNaN(revenue) || isNaN(improvement) || numLocations === 0) {
-      alert(copy.errors.invalidNumbers);
-      return;
+    if (isNaN(numLocations) || isNaN(revenue) || isNaN(improvement) || !Number.isSafeInteger(numLocations) || numLocations < 1 || revenue <= 0 || improvement < 0) {
+      return { error: copy.errors.invalidNumbers, result: null };
     }
 
     const totalRevenue = numLocations * revenue * 12;
@@ -229,105 +228,115 @@ export default function MultiLocationUpliftPage() {
     else if (improvement <= 5) timeframe = copy.timeframe.medium;
     else if (improvement <= 10) timeframe = copy.timeframe.large;
 
-    setResult({ totalRevenue, upliftRevenue, annualImpact: upliftRevenue, perLocation, timeframe });
+    return { result: { totalRevenue, upliftRevenue, annualImpact: upliftRevenue, perLocation, timeframe }, error: null };
   };
+  const { result, error } = submitted ? calculate() : { result: null, error: null };
 
   return (
-    <div className="min-h-screen bg-[var(--navy-deep)] py-32 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[var(--navy-deep)] pt-10 lg:pt-16 pb-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-        <Link href="/tools" className="inline-flex items-center text-[#FF8473] hover:text-[#FF8473] mb-6">
+        <Link href={getLocalizedPathname("/tools", locale)} className="inline-flex items-center text-[var(--text-warm)] hover:underline mb-6">
           ← {copy.back}
         </Link>
 
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center space-x-2 bg-purple-500/20 text-purple-400 px-4 py-2 rounded-full text-sm font-medium mb-6">
+        <div className="mb-9">
+          <div className="inline-flex items-center gap-2 text-[var(--text-warm)] text-sm font-semibold mb-5">
             <SundaeIcon name="performance" size="md" />
             <span>{copy.hero.badge}</span>
           </div>
-          <h1 className="hero-h1 text-[var(--text-primary)] mb-4">{copy.hero.title}</h1>
+          <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-tight text-[var(--text-primary)] mb-4">{copy.hero.title}</h1>
           <p className="body-xl text-[var(--text-supporting)]">{copy.hero.description}</p>
         </div>
 
-        <Card variant="elevated" className="mb-8">
-          <CardHeader>
-            <CardTitle>{copy.form.title}</CardTitle>
-            <CardDescription>{copy.form.description}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.locationsLabel}</label>
-                <input type="number" value={locations} onChange={(e) => setLocations(e.target.value)} placeholder={copy.form.locationsPlaceholder} className="w-full px-4 py-3 border border-white/[0.1] rounded-lg focus:ring-2 focus:ring-[#FF5C4D]" />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.revenueLabel}</label>
-                <input type="number" value={avgRevenue} onChange={(e) => setAvgRevenue(e.target.value)} placeholder={copy.form.revenuePlaceholder} className="w-full px-4 py-3 border border-white/[0.1] rounded-lg focus:ring-2 focus:ring-[#FF5C4D]" />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.improvementLabel}</label>
-                <input type="number" value={targetImprovement} onChange={(e) => setTargetImprovement(e.target.value)} placeholder={copy.form.improvementPlaceholder} step="0.1" className="w-full px-4 py-3 border border-white/[0.1] rounded-lg focus:ring-2 focus:ring-[#FF5C4D]" />
-                <p className="text-xs text-[var(--text-muted)] mt-1">{copy.form.tip}</p>
-              </div>
-
-              <Button onClick={calculate} variant="primary" size="lg" className="w-full">{copy.form.button}</Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {result && (
-          <Card variant="elevated" className="border-l-4 border-purple-500">
+        <form noValidate onSubmit={event => {
+          event.preventDefault();
+          setSubmitted(true);
+          requestAnimationFrame(() => document.getElementById('calculator-output')?.focus());
+        }}>
+          <Card variant="elevated" className="mb-8">
             <CardHeader>
-              <CardTitle>{copy.results.title}</CardTitle>
+              <CardTitle>{copy.form.title}</CardTitle>
+              <CardDescription>{copy.form.description}</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-[rgba(255,92,77,0.1)] rounded-lg p-6">
-                  <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.currentRevenue}</div>
-                  <div className="section-h3 text-[var(--text-primary)]">${(result.totalRevenue / 1000000).toFixed(2)}M</div>
+            <CardContent>
+              <div className="space-y-6">
+                <div>
+                  <label htmlFor="locations" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.locationsLabel}</label>
+                  <input id="locations" type="number" min="1" step="1" inputMode="numeric" value={locations} onChange={(e) => setLocations(e.target.value)} placeholder={copy.form.locationsPlaceholder} className="w-full px-4 py-3 border border-[var(--border-emphasis)] rounded-lg focus:ring-2 focus:ring-[#FF5C4D]" />
                 </div>
 
-                <div className="bg-purple-500/10 rounded-lg p-6">
-                  <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.potentialUplift}</div>
-                  <div className="text-3xl font-bold text-purple-400">${(result.upliftRevenue / 1000000).toFixed(2)}M</div>
+                <div>
+                  <label htmlFor="avgRevenue" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.revenueLabel}</label>
+                  <input id="avgRevenue" type="number" step="any" min="0" inputMode="decimal" value={avgRevenue} onChange={(e) => setAvgRevenue(e.target.value)} placeholder={copy.form.revenuePlaceholder} className="w-full px-4 py-3 border border-[var(--border-emphasis)] rounded-lg focus:ring-2 focus:ring-[#FF5C4D]" />
                 </div>
 
-                <div className="bg-green-500/10 rounded-lg p-6">
-                  <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.upliftPerLocation}</div>
-                  <div className="text-3xl font-bold text-green-400">${(result.perLocation / 1000).toFixed(1)}K</div>
-                  <div className="text-xs text-[var(--text-muted)] mt-1">{copy.results.timeframe}</div>
+                <div>
+                  <label htmlFor="targetImprovement" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.improvementLabel}</label>
+                  <input id="targetImprovement" type="number" inputMode="decimal" value={targetImprovement} onChange={(e) => setTargetImprovement(e.target.value)} placeholder={copy.form.improvementPlaceholder} step="0.1" className="w-full px-4 py-3 border border-[var(--border-emphasis)] rounded-lg focus:ring-2 focus:ring-[#FF5C4D]" />
+                  <p className="text-xs text-[var(--text-supporting)] mt-1">{copy.form.tip}</p>
                 </div>
 
-                <div className="bg-orange-500/10 rounded-lg p-6">
-                  <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.timeframe}</div>
-                  <div className="text-lg font-semibold text-orange-400">{result.timeframe}</div>
-                </div>
-              </div>
-
-              <div className="bg-[var(--surface-faint)] rounded-lg p-6">
-                <div className="text-sm font-semibold text-[var(--text-secondary)] mb-3">{copy.results.areasTitle}</div>
-                <ul className="space-y-2">
-                  <li className="flex items-start space-x-2"><span className="text-purple-400 mt-1">•</span><span className="text-[var(--text-supporting)]"><strong>{copy.results.labor}:</strong> {copy.results.laborDetail}</span></li>
-                  <li className="flex items-start space-x-2"><span className="text-purple-400 mt-1">•</span><span className="text-[var(--text-supporting)]"><strong>{copy.results.menu}:</strong> {copy.results.menuDetail}</span></li>
-                  <li className="flex items-start space-x-2"><span className="text-purple-400 mt-1">•</span><span className="text-[var(--text-supporting)]"><strong>{copy.results.operations}:</strong> {copy.results.operationsDetail}</span></li>
-                  <li className="flex items-start space-x-2"><span className="text-purple-400 mt-1">•</span><span className="text-[var(--text-supporting)]"><strong>{copy.results.benchmarking}:</strong> {copy.results.benchmarkingDetail}</span></li>
-                </ul>
-              </div>
-
-              <div className="bg-[rgba(255,92,77,0.1)] rounded-lg p-4">
-                <p className="text-sm text-[var(--text-secondary)]">
-                  <strong>{copy.results.note}</strong>
-                </p>
+                <Button type="submit" variant="primary" size="lg" className="w-full">{copy.form.button}</Button>
               </div>
             </CardContent>
           </Card>
-        )}
+        </form>
+
+        <div id="calculator-output" data-output tabIndex={-1} aria-live="polite">
+          {error && <p role="alert" className="mb-4 border-s-2 border-[var(--accent-warm)] bg-[var(--surface-subtle)] p-4 font-medium text-[var(--text-primary)]">{error}</p>}
+          {result && (
+              <Card variant="elevated" className="border-s-4 border-purple-500">
+                <CardHeader>
+                  <CardTitle>{copy.results.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-[rgba(255,92,77,0.1)] rounded-lg p-6">
+                      <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.currentRevenue}</div>
+                      <div className="section-h3 text-[var(--text-primary)]">{result.totalRevenue.toLocaleString(locale, { style: "currency", currency: "USD", maximumFractionDigits: 2 })}</div>
+                    </div>
+
+                    <div className="bg-purple-500/10 rounded-lg p-6">
+                      <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.potentialUplift}</div>
+                      <div className="text-3xl font-bold text-purple-400 [html.light_&]:text-purple-900">{result.upliftRevenue.toLocaleString(locale, { style: "currency", currency: "USD", maximumFractionDigits: 2 })}</div>
+                    </div>
+
+                    <div className="bg-green-500/10 rounded-lg p-6">
+                      <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.upliftPerLocation}</div>
+                      <div className="text-3xl font-bold text-green-400 [html.light_&]:text-green-900">{result.perLocation.toLocaleString(locale, { style: "currency", currency: "USD", maximumFractionDigits: 2 })}</div>
+                      <bdi dir="ltr" className="text-xs text-[var(--text-supporting)]">{avgRevenue} × 12 × {targetImprovement}%</bdi>
+                    </div>
+
+                    <div className="bg-orange-500/10 rounded-lg p-6">
+                      <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.timeframe}</div>
+                      <div className="text-lg font-semibold text-orange-400 [html.light_&]:text-orange-900">{result.timeframe}</div>
+                    </div>
+                  </div>
+
+                  <div className="bg-[var(--surface-faint)] rounded-lg p-6">
+                    <div className="text-sm font-semibold text-[var(--text-secondary)] mb-3">{copy.results.areasTitle}</div>
+                    <ul className="space-y-2">
+                      <li className="flex items-start space-x-2"><span className="text-purple-400 [html.light_&]:text-purple-900 mt-1">•</span><span className="text-[var(--text-supporting)]"><strong>{copy.results.labor}:</strong> {copy.results.laborDetail}</span></li>
+                      <li className="flex items-start space-x-2"><span className="text-purple-400 [html.light_&]:text-purple-900 mt-1">•</span><span className="text-[var(--text-supporting)]"><strong>{copy.results.menu}:</strong> {copy.results.menuDetail}</span></li>
+                      <li className="flex items-start space-x-2"><span className="text-purple-400 [html.light_&]:text-purple-900 mt-1">•</span><span className="text-[var(--text-supporting)]"><strong>{copy.results.operations}:</strong> {copy.results.operationsDetail}</span></li>
+                      <li className="flex items-start space-x-2"><span className="text-purple-400 [html.light_&]:text-purple-900 mt-1">•</span><span className="text-[var(--text-supporting)]"><strong>{copy.results.benchmarking}:</strong> {copy.results.benchmarkingDetail}</span></li>
+                    </ul>
+                  </div>
+
+                  <div className="bg-[rgba(255,92,77,0.1)] rounded-lg p-4">
+                    <p className="text-sm text-[var(--text-secondary)]">
+                      <strong>{copy.results.note}</strong>
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+          )}
+        </div>
 
         <div className="mt-12 text-center">
           <p className="text-[var(--text-supporting)] mb-6">{copy.cta.intro}</p>
           <BookDemoButton
-            href="/demo"
+            href={getLocalizedPathname("/demo", locale)}
             variant="primary"
             size="lg"
             trackingLabel="book_demo_multi_location_uplift_tool"

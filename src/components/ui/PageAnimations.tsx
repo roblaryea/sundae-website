@@ -15,10 +15,10 @@ export function FadeUp({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0.86, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px 200px 0px" }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.42, delay: Math.min(delay, 0.16), ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -63,7 +63,7 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 24 },
+        hidden: { opacity: 0.86, y: 10 },
         visible: {
           opacity: 1,
           y: 0,
@@ -84,7 +84,7 @@ export function PageHero({
   description,
   children,
   compactMobileTop = false,
-  visibleOnServer = false,
+  visibleOnServer = true,
 }: {
   badge?: string;
   title: React.ReactNode;
@@ -95,10 +95,7 @@ export function PageHero({
   visibleOnServer?: boolean;
 }) {
   return (
-    <section className="relative overflow-hidden bg-mesh">
-      {/* Subtle radial glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,92,77,0.08),transparent_70%)]" />
-
+    <section className="restaurant-opening relative overflow-hidden">
       <div className={`relative z-10 max-w-5xl mx-auto px-6 pb-20 text-center ${compactMobileTop ? 'pt-[5.5rem] sm:pt-32' : 'pt-32'}`}>
         {badge && (
           <motion.div
@@ -113,7 +110,7 @@ export function PageHero({
         )}
 
         <motion.h1
-          initial={visibleOnServer ? false : { opacity: 0, y: 30 }}
+          initial={visibleOnServer ? false : { opacity: 0.86, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
             duration: 0.8,
@@ -126,7 +123,7 @@ export function PageHero({
         </motion.h1>
 
         <motion.p
-          initial={visibleOnServer ? false : { opacity: 0, y: 30 }}
+          initial={visibleOnServer ? false : { opacity: 0.86, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
             duration: 0.8,

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { SundaeIcon } from "@/components/icons";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
-import { type RequiredEnglishLocalizedRecord } from '@/lib/i18n';
+import { getLocalizedPathname, type RequiredEnglishLocalizedRecord } from '@/lib/i18n';
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_tools_menu_margin_page'
 
@@ -76,7 +76,7 @@ const localizedCopy: RequiredEnglishLocalizedRecord<MenuMarginCopy> = {
       bulletStrong: "> 70%: Strong margin (premium positioning)",
     },
     cta: { intro: "Want more advanced menu analytics across all locations?", button: "See Sundae Platform" },
-    errors: { invalidNumbers: "Please enter valid numbers (ingredient cost must be less than selling price)" },
+    errors: { invalidNumbers: "Enter a positive selling price and an ingredient cost between zero and that price." },
   },
   ar: {
     back: "العودة إلى الأدوات",
@@ -181,18 +181,14 @@ export default function MenuMarginCalculator() {
   const copy = localizedCopy[locale as keyof typeof localizedCopy] ?? getGeneratedLocalCopy(localizedCopy, generatedLocalCopy.localizedCopy, locale) ?? localizedCopy.en;
   const [sellingPrice, setSellingPrice] = useState("");
   const [ingredientCost, setIngredientCost] = useState("");
-  const [result, setResult] = useState<{ grossProfit: number; marginPercent: number; interpretation: string; color: string; bgColor: string } | null>(null);
-  const [isCalculating, setIsCalculating] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const calculate = () => {
-    setIsCalculating(true);
     const price = parseFloat(sellingPrice);
     const cost = parseFloat(ingredientCost);
 
     if (isNaN(price) || isNaN(cost) || price <= 0 || cost < 0 || cost > price) {
-      alert(copy.errors.invalidNumbers);
-      setIsCalculating(false);
-      return;
+      return { error: copy.errors.invalidNumbers, result: null };
     }
 
     const grossProfit = price - cost;
@@ -203,102 +199,114 @@ export default function MenuMarginCalculator() {
 
     if (marginPercent < 55) {
       interpretation = copy.results.low;
-      color = "text-red-400";
+      color = "text-red-400 [html.light_&]:text-red-900";
       bgColor = "bg-red-500/10";
     } else if (marginPercent <= 70) {
       interpretation = copy.results.healthy;
-      color = "text-[#FF8473]";
+      color = "text-[var(--text-warm)]";
       bgColor = "bg-[rgba(255,92,77,0.1)]";
     } else {
       interpretation = copy.results.strong;
-      color = "text-green-400";
+      color = "text-green-400 [html.light_&]:text-green-900";
       bgColor = "bg-green-500/10";
     }
 
-    setTimeout(() => {
-      setResult({ grossProfit, marginPercent, interpretation, color, bgColor });
-      setIsCalculating(false);
-    }, 300);
+    return { result: { grossProfit, marginPercent, interpretation, color, bgColor }, error: null };
   };
+  const { result, error } = submitted ? calculate() : { result: null, error: null };
 
   return (
     <div className="min-h-screen bg-[var(--navy-deep)]">
-      <div className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+      <div className="pt-10 lg:pt-16 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">
-          <Link href="/tools" className="inline-block mb-8">
-            <Button variant="ghost" size="sm">← {copy.back}</Button>
-          </Link>
+          <Link href={getLocalizedPathname("/tools", locale)} className="mb-6 inline-flex items-center text-[var(--text-warm)] hover:underline">← {copy.back}</Link>
 
-          <div className="text-center mb-12">
-            <div className="w-20 h-20 bg-gradient-to-br from-[#FF5C4D] to-[#C2410C] rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-              <SundaeIcon name="chart" size="xl" className="text-white" />
+          <div className="mb-9">
+            <div className="mb-5 inline-flex items-center text-[var(--text-warm)]">
+              <SundaeIcon name="chart" size="xl" />
             </div>
-            <h1 className="hero-h1 text-[var(--text-primary)] mb-4">{copy.hero.title}</h1>
+            <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-tight text-[var(--text-primary)] mb-4">{copy.hero.title}</h1>
             <p className="body-lg text-[var(--text-supporting)]">{copy.hero.description}</p>
           </div>
 
-          <Card variant="elevated" className="mb-8">
-            <CardHeader>
-              <CardTitle className="text-2xl text-[var(--text-primary)]">{copy.form.title}</CardTitle>
-              <CardDescription className="text-[var(--text-supporting)]">{copy.form.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.sellingLabel}</label>
-                <input type="number" value={sellingPrice} onChange={(e) => setSellingPrice(e.target.value)} placeholder="e.g., 18.50" className="w-full px-4 py-3 rounded-lg border border-white/[0.1] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-400 focus:border-transparent" min="0" step="0.01" />
-                <p className="text-xs text-[var(--text-muted)] mt-1">{copy.form.sellingHint}</p>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.ingredientLabel}</label>
-                <input type="number" value={ingredientCost} onChange={(e) => setIngredientCost(e.target.value)} placeholder="e.g., 6.20" className="w-full px-4 py-3 rounded-lg border border-white/[0.1] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-400 focus:border-transparent" min="0" step="0.01" />
-                <p className="text-xs text-[var(--text-muted)] mt-1">{copy.form.ingredientHint}</p>
-              </div>
-
-              <Button onClick={calculate} variant="primary" size="lg" className="w-full" disabled={isCalculating}>
-                {isCalculating ? copy.form.buttonBusy : copy.form.buttonIdle}
-              </Button>
-            </CardContent>
-          </Card>
-
-          {result && (
-            <Card variant="elevated" className={result.bgColor}>
-              <CardContent className="p-8">
-                <div className="grid md:grid-cols-2 gap-6 mb-6">
-                  <div className="text-center p-6 bg-[var(--navy-deep)] rounded-xl shadow-md">
-                    <h3 className="text-sm font-semibold text-[var(--text-supporting)] mb-2">{copy.results.grossTitle}</h3>
-                    <div className="text-4xl font-bold text-[var(--text-primary)]">${result.grossProfit.toFixed(2)}</div>
-                  </div>
-
-                  <div className="text-center p-6 bg-[var(--navy-deep)] rounded-xl shadow-md">
-                    <h3 className="text-sm font-semibold text-[var(--text-supporting)] mb-2">{copy.results.marginTitle}</h3>
-                    <div className="text-4xl font-bold text-[var(--text-primary)]">{result.marginPercent.toFixed(1)}%</div>
-                  </div>
+          <form noValidate onSubmit={event => {
+            event.preventDefault();
+            setSubmitted(true);
+            requestAnimationFrame(() => document.getElementById('calculator-output')?.focus());
+          }}>
+            <Card variant="elevated" className="mb-8">
+              <CardHeader>
+                <CardTitle className="text-2xl text-[var(--text-primary)]">{copy.form.title}</CardTitle>
+                <CardDescription className="text-[var(--text-supporting)]">{copy.form.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div>
+                  <label htmlFor="sellingPrice" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.sellingLabel}</label>
+                  <input id="sellingPrice" type="number" inputMode="decimal" value={sellingPrice} onChange={(e) => setSellingPrice(e.target.value)} placeholder="18.50" className="w-full px-4 py-3 rounded-lg border border-[var(--border-emphasis)] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-400 focus:border-transparent" min="0" step="0.01" />
+                  <p className="text-xs text-[var(--text-supporting)] mt-1">{copy.form.sellingHint}</p>
                 </div>
 
-                <div className={`p-6 rounded-xl bg-[var(--navy-deep)] shadow-md ${result.color}`}>
-                  <h4 className="font-bold text-lg mb-2">{copy.results.analysis}</h4>
-                  <p className="leading-relaxed">{result.interpretation}</p>
+                <div>
+                  <label htmlFor="ingredientCost" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.ingredientLabel}</label>
+                  <input id="ingredientCost" type="number" inputMode="decimal" value={ingredientCost} onChange={(e) => setIngredientCost(e.target.value)} placeholder="6.20" className="w-full px-4 py-3 rounded-lg border border-[var(--border-emphasis)] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-400 focus:border-transparent" min="0" step="0.01" />
+                  <p className="text-xs text-[var(--text-supporting)] mt-1">{copy.form.ingredientHint}</p>
                 </div>
 
-                <div className="mt-6 p-4 bg-[var(--navy-deep)] rounded-lg">
-                  <h5 className="font-semibold text-[var(--text-primary)] mb-2 text-sm">{copy.results.benchTitle}</h5>
-                  <ul className="text-sm text-[var(--text-secondary)] space-y-1">
-                    <li>• {copy.results.bulletLow}</li>
-                    <li>• {copy.results.bulletHealthy}</li>
-                    <li>• {copy.results.bulletStrong}</li>
-                  </ul>
-                </div>
+                <Button type="submit" variant="primary" size="lg" className="w-full">
+                  {copy.form.buttonIdle}
+                </Button>
               </CardContent>
             </Card>
-          )}
+          </form>
+
+          <div id="calculator-output" data-output tabIndex={-1} aria-live="polite">
+            {error && <p role="alert" className="mb-4 border-s-2 border-[var(--accent-warm)] bg-[var(--surface-subtle)] p-4 font-medium text-[var(--text-primary)]">{error}</p>}
+            {result && (
+                <Card variant="elevated" className={result.bgColor}>
+                  <CardContent className="p-8">
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--text-secondary)]">
+                      <span>{copy.form.sellingLabel} · <bdi>{sellingPrice}</bdi></span>
+                      <span>{copy.form.ingredientLabel} · <bdi>{ingredientCost}</bdi></span>
+                    </div>
+                    <div className="mb-6 h-2 overflow-hidden rounded-full bg-[var(--surface-emphasis)]" aria-hidden>
+                      <div className="h-full bg-[var(--text-warm)]" style={{ width: result.marginPercent + '%' }} />
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-6 mb-6">
+                      <div className="text-center p-6 bg-[var(--navy-deep)] rounded-xl shadow-md">
+                        <h3 className="text-sm font-semibold text-[var(--text-supporting)] mb-2">{copy.results.grossTitle}</h3>
+                        <div className="text-4xl font-bold text-[var(--text-primary)]">${result.grossProfit.toFixed(2)}</div>
+                      </div>
+
+                      <div className="text-center p-6 bg-[var(--navy-deep)] rounded-xl shadow-md">
+                        <h3 className="text-sm font-semibold text-[var(--text-supporting)] mb-2">{copy.results.marginTitle}</h3>
+                        <div className="text-4xl font-bold text-[var(--text-primary)]">{result.marginPercent.toFixed(1)}%</div>
+                      </div>
+                    </div>
+
+                    <div className={`p-6 rounded-xl bg-[var(--navy-deep)] shadow-md ${result.color}`}>
+                      <h4 className="font-bold text-lg mb-2">{copy.results.analysis}</h4>
+                      <p className="leading-relaxed">{result.interpretation}</p>
+                    </div>
+
+                    <div className="mt-6 p-4 bg-[var(--navy-deep)] rounded-lg">
+                      <h5 className="font-semibold text-[var(--text-primary)] mb-2 text-sm">{copy.results.benchTitle}</h5>
+                      <ul className="text-sm text-[var(--text-secondary)] space-y-1">
+                        <li>• {copy.results.bulletLow}</li>
+                        <li>• {copy.results.bulletHealthy}</li>
+                        <li>• {copy.results.bulletStrong}</li>
+                      </ul>
+                    </div>
+                  </CardContent>
+                </Card>
+            )}
+          </div>
         </div>
       </div>
 
       <div className="pt-4 pb-16 px-4 sm:px-6 lg:px-8 text-center">
         <p className="text-[var(--text-supporting)] mb-6">{copy.cta.intro}</p>
         <BookDemoButton
-          href="/demo"
+          href={getLocalizedPathname("/demo", locale)}
           variant="primary"
           size="lg"
           trackingLabel="book_demo_menu_margin_tool"

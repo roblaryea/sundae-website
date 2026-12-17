@@ -1,8 +1,22 @@
 import Link from "next/link";
-import { SundaeIcon } from "@/components/icons";
+import { getLocalizedPathname, type WebsiteLocale } from "@/lib/i18n";
+import { PrintPolicy } from "./PrintPolicy";
+import styles from "./policy.module.css";
+
+const labels: Record<WebsiteLocale, [contents: string, print: string]> = {
+  en: ["Contents", "Print"], ar: ["المحتويات", "طباعة"], es: ["Contenido", "Imprimir"],
+  fr: ["Sommaire", "Imprimer"], de: ["Inhalt", "Drucken"], it: ["Indice", "Stampa"],
+  nl: ["Inhoud", "Afdrukken"], pt: ["Índice", "Imprimir"], pl: ["Spis treści", "Drukuj"],
+  ro: ["Cuprins", "Tipăriți"], sv: ["Innehåll", "Skriv ut"], tr: ["İçindekiler", "Yazdır"],
+  "zh-Hans": ["目录", "打印"], ko: ["목차", "인쇄"], ja: ["目次", "印刷"],
+  hi: ["विषय सूची", "प्रिंट करें"], ur: ["فہرست", "پرنٹ کریں"], bn: ["সূচিপত্র", "প্রিন্ট করুন"],
+  id: ["Daftar isi", "Cetak"], ms: ["Kandungan", "Cetak"], th: ["สารบัญ", "พิมพ์"],
+  vi: ["Mục lục", "In"],
+};
 import type { ApprovedPolicySection } from "@/lib/legal/approved-policies";
 
 type ApprovedPolicyPageProps = {
+  locale: WebsiteLocale;
   badge: string;
   title: string;
   description: string;
@@ -19,6 +33,7 @@ type ApprovedPolicyPageProps = {
 };
 
 export function ApprovedPolicyPage({
+  locale,
   badge,
   title,
   description,
@@ -33,82 +48,65 @@ export function ApprovedPolicyPage({
   versionLabel,
   questionsLabel,
 }: ApprovedPolicyPageProps) {
+  const [contentsLabel, printLabel] = labels[locale as keyof typeof labels];
+  // Index-based anchors preserve existing numbered links across translations.
+  const contents = (
+    <nav aria-label={contentsLabel} className={styles.index}>
+      {sections.map((section, index) => (
+        <a key={section.title} href={`#section-${index + 1}`}>{section.title}</a>
+      ))}
+    </nav>
+  );
+
   return (
-    <main className="min-h-screen bg-[var(--navy-deep)]">
-      <header className="px-4 pb-8 pt-28 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl text-center">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-[#FF5C4D]/20 px-4 py-2 text-sm font-medium text-[#FF8473]">
-            <SundaeIcon name="document" size="md" />
-            <span>{badge}</span>
-          </div>
-          <h1 className="mb-5 text-4xl font-bold text-[var(--text-display)] sm:text-5xl md:text-6xl">
-            {title}
-          </h1>
-          <p className="mx-auto max-w-3xl text-lg text-[var(--text-supporting)]">
-            {description}
-          </p>
-          <p className="mt-4 text-sm text-[var(--text-supporting)]">
-            {effectiveDateLabel} {effectiveDate} · {versionLabel} {version}
-          </p>
+    <div className={styles.policy}>
+      <header className="border-b border-[var(--border-default)] pb-8">
+        <p className="eyebrow">{badge}</p>
+        <h1 className="hero-h1 mt-4">{title}</h1>
+        <p className="mt-6 max-w-3xl text-lg leading-relaxed text-[var(--text-supporting)]">{description}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+          <span>{effectiveDateLabel} <time dateTime={version}>{effectiveDate}</time></span>
+          <span>{versionLabel} <bdi>{version}</bdi></span>
+          <PrintPolicy label={printLabel} />
         </div>
+        {notice && <p className="mt-5 border-s-2 border-[var(--accent-warm)] ps-4 text-sm leading-relaxed">{notice}</p>}
       </header>
 
-      <section className="px-4 pb-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl">
-          {notice ? (
-            <div className="mb-10 border-l-4 border-[#FF8473] bg-[rgba(255,92,77,0.1)] p-6">
-              <p className="text-sm leading-6 text-[#FF8473] [html.light_&]:text-[#C8392A]">
-                {notice}
-              </p>
-            </div>
-          ) : null}
+      <div className="grid items-start gap-8 pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16 lg:pt-12 print:block">
+        <aside className="lg:sticky lg:top-28 print:hidden">
+          <details className="border-b border-[var(--border-default)] pb-3 lg:hidden">
+            <summary className="cursor-pointer py-3 font-semibold">{contentsLabel}</summary>
+            {contents}
+          </details>
+          <div className="hidden lg:block">
+            <p className="eyebrow mb-3">{contentsLabel}</p>
+            {contents}
+          </div>
+          <a href={`mailto:${contactEmail}`} dir="ltr" className="mt-3 inline-flex min-h-11 max-w-full items-center text-sm underline underline-offset-4">{contactEmail}</a>
+        </aside>
 
-          <article className="space-y-10" aria-label={title}>
-            {sections.map((section) => (
-              <section
-                key={section.title}
-                aria-labelledby={`section-${section.title.split(".")[0]}`}
-              >
-                <h2
-                  id={`section-${section.title.split(".")[0]}`}
-                  className="mb-4 text-2xl font-bold text-[var(--text-primary)]"
-                >
-                  {section.title}
-                </h2>
-                <div className="space-y-4">
-                  {section.paragraphs.map((paragraph) => (
-                    <p
-                      key={paragraph}
-                      className="leading-7 text-[var(--text-secondary)]"
-                    >
-                      {paragraph}
-                    </p>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </article>
-
-          <footer className="mt-16 border-t border-white/10 pt-8 text-center">
-            <p className="text-[var(--text-supporting)]">
-              {questionsLabel}{" "}
-              <a
-                className="font-medium text-[#FF8473] underline underline-offset-2 hover:text-[#FFB0A6]"
-                href={`mailto:${contactEmail}`}
-              >
-                {contactEmail}
-              </a>
-              .
-            </p>
-            <Link
-              href={alternateHref}
-              className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg border border-white/20 px-5 py-2 font-medium text-[var(--text-primary)] transition-colors hover:border-[#FF8473] hover:text-[#FF8473]"
-            >
+        <article aria-label={title}>
+          {sections.map((section, index) => (
+            <section className={styles.clause} key={section.title} aria-labelledby={`section-${index + 1}`}>
+              <h2 id={`section-${index + 1}`} className="mb-4 scroll-mt-28 font-display text-2xl leading-tight sm:text-3xl">
+                <a href={`#section-${index + 1}`}>{section.title}</a>
+              </h2>
+              <div className="space-y-4">
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph} className="text-[1.0625rem] leading-8 text-[var(--text-supporting)]">{paragraph}</p>
+                ))}
+              </div>
+            </section>
+          ))}
+          <footer className="mt-12 border-t border-[var(--border-default)] pt-8">
+            <p>{questionsLabel} <a className="font-medium underline underline-offset-4" href={`mailto:${contactEmail}`}><bdi>{contactEmail}</bdi></a>.</p>
+            <Link href={getLocalizedPathname(alternateHref, locale)}
+              className="mt-5 inline-flex min-h-11 items-center rounded-lg border border-[var(--border-emphasis)] px-5 py-2 font-medium hover:bg-[var(--surface-faint)] print:hidden">
               {alternateLabel}
             </Link>
           </footer>
-        </div>
-      </section>
-    </main>
+        </article>
+      </div>
+    </div>
   );
 }

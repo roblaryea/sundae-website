@@ -24,7 +24,7 @@ import Link from "next/link";
 import { SundaeIcon } from "@/components/icons";
 import { CURRENCIES, CURRENCY_REGIONS, getCurrencySymbol } from "@/lib/currencies";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
-import { type RequiredEnglishLocalizedRecord } from "@/lib/i18n";
+import { getLocalizedPathname, type RequiredEnglishLocalizedRecord } from "@/lib/i18n";
 import { getGeneratedLocalCopy } from "@/lib/generatedLocalCopy";
 import { generatedLocalCopy } from "@/generated-locales/app_tools_upsell_opportunity_index_page";
 
@@ -56,16 +56,16 @@ const localizedCopy: RequiredEnglishLocalizedRecord<UpsellCopy> = {
   en: {
     back: "Back to Tools",
     hero: {
-      badge: "INSIGHT-GRADE · GUEST + REVENUE INTELLIGENCE",
+      badge: "GUEST + REVENUE INTELLIGENCE",
       title: "Upsell Opportunity Index",
       description:
-        "Most operators feel they're under-attaching desserts, drinks, or add-ons - but can't put a number on it. This estimator scores your menu attach health 0-100 and quantifies the revenue gap to industry-healthy attach rates.",
+        "Enter the share of orders that include each item type. Compare your mix with the reference ranges and review the estimated opportunity for each category.",
     },
     baseline: { title: "Operation baseline", subtitle: "Per outlet, current operating average." },
     fields: { dailyCovers: "Daily covers / outlet", outletCount: "Outlet count", currency: "Currency" },
     attach: {
       title: "Current attach rates",
-      subtitle: "% of orders that include the category. Healthy bands shown in grey.",
+      subtitle: "% of orders that include the category. The shaded band shows the reference range.",
       healthy: "Healthy: {min}-{max}%",
     },
     categories: {
@@ -155,8 +155,10 @@ export default function UpsellOpportunityIndexPage() {
 
   const analysis = useMemo(() => {
     const covers = parseFloat(dailyCovers) || 0;
-    const outlets = parseInt(outletCount) || 1;
-    if (covers <= 0) return null;
+    const outlets = Number(outletCount);
+    if (!Number.isSafeInteger(outlets) || outlets < 1) return null;
+    if (covers <= 0 || categories.some(cat => !cat.currentAttach ||
+      Number(cat.currentAttach) < 0 || Number(cat.currentAttach) > 100)) return null;
 
     const rows = categories.map((cat) => {
       const current = parseFloat(cat.currentAttach) || 0;
@@ -189,17 +191,17 @@ export default function UpsellOpportunityIndexPage() {
     return { rows, ranked, topThree, totalAnnualLow, totalAnnualHigh, indexScore, outlets };
   }, [categories, dailyCovers, outletCount]);
 
-  const fmt = (n: number) => `${symbol}${Math.round(n).toLocaleString()}`;
+  const fmt = (n: number) => `${symbol}${Math.round(n).toLocaleString(locale)}`;
 
   return (
     <div className="min-h-screen bg-[var(--navy-deep)]">
-      <section className="pt-32 pb-12 px-4 sm:px-6 lg:px-8 border-b border-[var(--border-default)]">
+      <section className="pt-10 lg:pt-16 pb-12 px-4 sm:px-6 lg:px-8 border-b border-[var(--border-default)]">
         <div className="max-w-4xl mx-auto">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] mb-6 transition-colors">
+          <Link href={getLocalizedPathname("/tools", locale)} className="inline-flex items-center gap-2 text-sm text-[var(--text-supporting)] hover:text-[var(--text-primary)] mb-6 transition-colors">
             <SundaeIcon name="balance" size="sm" />
             {copy.back}
           </Link>
-          <span className="inline-block text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--warm-coral)] mb-3">
+          <span className="block text-xs font-semibold tracking-[0.14em] uppercase text-[var(--text-warm)] mb-3">
             {copy.hero.badge}
           </span>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] mb-3 text-balance">
@@ -213,22 +215,22 @@ export default function UpsellOpportunityIndexPage() {
 
       <section className="py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-3 space-y-6">
-            <div className="rounded-2xl border border-[var(--border-default)] bg-white/[0.02] p-6">
+          <div className="min-w-0 lg:col-span-3 space-y-6">
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-4 sm:p-6">
               <h2 className="text-lg font-bold text-[var(--text-primary)] mb-1">{copy.baseline.title}</h2>
-              <p className="text-xs text-[var(--text-muted)] mb-4">{copy.baseline.subtitle}</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <p className="text-sm text-[var(--text-supporting)] mb-4">{copy.baseline.subtitle}</p>
+              <div className="grid sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">{copy.fields.dailyCovers}</label>
-                  <input type="number" value={dailyCovers} onChange={(e) => setDailyCovers(e.target.value)} className="w-full bg-white/[0.04] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]" />
+                  <label htmlFor="dailyCovers" className="block text-xs font-semibold text-[var(--text-supporting)] uppercase tracking-wider mb-1.5">{copy.fields.dailyCovers}</label>
+                  <input id="dailyCovers" type="number" inputMode="decimal" value={dailyCovers} onChange={(e) => setDailyCovers(e.target.value)} className="w-full bg-[var(--surface-emphasis)] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">{copy.fields.outletCount}</label>
-                  <input type="number" min="1" value={outletCount} onChange={(e) => setOutletCount(e.target.value)} className="w-full bg-white/[0.04] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]" />
+                  <label htmlFor="outletCount" className="block text-xs font-semibold text-[var(--text-supporting)] uppercase tracking-wider mb-1.5">{copy.fields.outletCount}</label>
+                  <input id="outletCount" type="number" inputMode="decimal" min="1" value={outletCount} onChange={(e) => setOutletCount(e.target.value)} className="w-full bg-[var(--surface-emphasis)] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">{copy.fields.currency}</label>
-                  <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="w-full bg-white/[0.04] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]">
+                  <label htmlFor="currency" className="block text-xs font-semibold text-[var(--text-supporting)] uppercase tracking-wider mb-1.5">{copy.fields.currency}</label>
+                  <select id="currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className="w-full bg-[var(--surface-emphasis)] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]">
                     {CURRENCY_REGIONS.map((region) => (
                       <optgroup key={region} label={region}>
                         {CURRENCIES.filter((c) => c.region === region).map((c) => <option key={c.code} value={c.code}>{c.code} - {c.symbol}</option>)}
@@ -239,38 +241,38 @@ export default function UpsellOpportunityIndexPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-default)] bg-white/[0.02] p-6">
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-4 sm:p-6">
               <h2 className="text-lg font-bold text-[var(--text-primary)] mb-1">{copy.attach.title}</h2>
-              <p className="text-xs text-[var(--text-muted)] mb-4">{copy.attach.subtitle}</p>
+              <p className="text-sm text-[var(--text-supporting)] mb-4">{copy.attach.subtitle}</p>
               <div className="space-y-3">
                 {categories.map((cat, i) => (
-                  <div key={cat.id} className="grid grid-cols-3 gap-3 items-center">
+                  <div key={cat.id} className="grid gap-3 border-b border-[var(--border-default)] py-2 sm:grid-cols-3 sm:items-center">
                     <div>
                       <div className="text-sm font-semibold text-[var(--text-primary)]">{copy.categories[cat.id]}</div>
-                      <div className="text-[10px] text-[var(--text-muted)]">{tpl(copy.attach.healthy, { min: cat.healthyMin, max: cat.healthyMax })}</div>
+                      <div className="text-xs text-[var(--text-supporting)]">{tpl(copy.attach.healthy, { min: cat.healthyMin, max: cat.healthyMax })}</div>
                     </div>
-                    <div className="col-span-2">
+                    <div className="sm:col-span-2">
                       <div className="flex items-center gap-2">
                         <input
-                          type="number" min="0" max="100"
+                          type="number" inputMode="decimal" aria-label={copy.categories[cat.id]} min="0" max="100" step="any"
                           value={cat.currentAttach}
                           onChange={(e) => {
                             const next = [...categories];
                             next[i] = { ...cat, currentAttach: e.target.value };
                             setCategories(next);
                           }}
-                          className="w-20 bg-white/[0.04] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
+                          className="w-20 bg-[var(--surface-emphasis)] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
                        />
-                        <span className="text-xs text-[var(--text-muted)]">%</span>
+                        <span className="text-xs text-[var(--text-supporting)]">%</span>
                         {/* Mini gauge */}
-                        <div className="relative flex-1 h-2 bg-white/[0.04] rounded-full overflow-hidden">
+                        <div className="relative flex-1 h-2 bg-[var(--surface-emphasis)] rounded-full overflow-hidden">
                           <div
                             className="absolute h-full bg-emerald-500/30 rounded-full"
                             style={{ left: `${cat.healthyMin}%`, width: `${cat.healthyMax - cat.healthyMin}%` }}
                          />
                           <div
                             className="absolute top-0 w-1 h-full bg-[var(--warm-coral)]"
-                            style={{ left: `${Math.min(100, parseFloat(cat.currentAttach) || 0)}%` }}
+                            style={{ left: `${Math.max(0, Math.min(98, parseFloat(cat.currentAttach) || 0))}%` }}
                          />
                         </div>
                       </div>
@@ -281,19 +283,20 @@ export default function UpsellOpportunityIndexPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2" aria-live="polite">
+            {!analysis && <p role="status" className="text-[var(--text-supporting)]">{copy.baseline.subtitle} {copy.attach.subtitle} (0–100%)</p>}
             {analysis && (
               <div className="lg:sticky lg:top-32 space-y-4">
                 {/* Index score */}
                 <div className="rounded-2xl border-2 border-[var(--warm-coral)]/40 bg-gradient-to-br from-[var(--warm-coral)]/8 to-transparent p-6 text-center">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--warm-coral)] mb-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-warm)] mb-2">
                     {copy.index.title}
                   </p>
                   <div className="text-5xl font-bold text-[var(--text-primary)] tabular-nums mb-1">
                     {analysis.indexScore}
-                    <span className="text-2xl text-[var(--text-muted)]">/100</span>
+                    <span className="text-2xl text-[var(--text-supporting)]">/100</span>
                   </div>
-                  <div className="text-xs text-[var(--text-muted)]">
+                  <div className="text-xs text-[var(--text-supporting)]">
                     {analysis.indexScore >= 85 ? copy.index.strong :
                      analysis.indexScore >= 65 ? copy.index.several :
                      copy.index.significant}
@@ -302,42 +305,42 @@ export default function UpsellOpportunityIndexPage() {
 
                 {/* Annual recoverable revenue · range */}
                 <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.04] p-5">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300 mb-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300 [html.light_&]:text-emerald-900 mb-2">
                     {copy.recoverable.title}
                   </p>
                   <div className="text-xl font-bold text-[var(--text-primary)] tabular-nums mb-1">
-                    {fmt(analysis.totalAnnualLow)} <span className="text-base text-[var(--text-muted)] font-medium">{copy.recoverable.to}</span> {fmt(analysis.totalAnnualHigh)}
+                    {fmt(analysis.totalAnnualLow)} <span className="text-base text-[var(--text-supporting)] font-medium">{copy.recoverable.to}</span> {fmt(analysis.totalAnnualHigh)}
                   </div>
-                  <div className="text-xs text-[var(--text-muted)]">
+                  <div className="text-xs text-[var(--text-supporting)]">
                     {analysis.outlets > 1 ? tpl(copy.recoverable.multiOutlet, { outlets: analysis.outlets }) : copy.recoverable.singleOutlet} · {tpl(copy.recoverable.daysSuffix, { days: OPERATING_DAYS })}
                   </div>
-                  <p className="text-[10px] text-[var(--text-muted)] italic mt-2 leading-snug">
+                  <p className="text-xs text-[var(--text-supporting)] italic mt-2 leading-snug">
                     {tpl(copy.recoverable.assumes, { low: Math.round(CLOSE_RATE_LOW * 100), high: Math.round(CLOSE_RATE_HIGH * 100) })}
                   </p>
                 </div>
 
                 {/* Top 3 priorities */}
                 {analysis.topThree.length > 0 && (
-                  <div className="rounded-2xl border border-[var(--border-default)] bg-white/[0.02] p-5">
+                  <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-5">
                     <div className="flex items-center gap-2 mb-3">
-                      <SundaeIcon name="performance" size="sm" className="text-[var(--warm-coral)]" />
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                      <SundaeIcon name="performance" size="sm" className="text-[var(--text-warm)]" />
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-supporting)]">
                         {copy.priorities.label}
                       </p>
                     </div>
                     <ol className="space-y-3">
                       {analysis.topThree.map((r, i) => (
                         <li key={r.id} className="flex gap-3">
-                          <span className="flex-shrink-0 w-6 h-6 rounded-full bg-[var(--warm-coral)]/15 border border-[var(--warm-coral)]/30 text-[var(--warm-coral)] text-xs font-bold flex items-center justify-center">
+                          <span className="flex-shrink-0 w-6 h-6 rounded-full bg-[var(--warm-coral)]/15 border border-[var(--warm-coral)]/30 text-[var(--text-warm)] text-xs font-bold flex items-center justify-center">
                             {i + 1}
                           </span>
                           <div className="flex-1 min-w-0">
                             <div className="text-sm font-semibold text-[var(--text-primary)]">{copy.categories[r.id]}</div>
-                            <div className="text-[11px] text-[var(--text-muted)] leading-snug">
+                            <div className="text-xs text-[var(--text-supporting)] leading-snug">
                               {interpolateNodes(copy.priorities.item, {
                                 current: <span className="text-[var(--text-secondary)] font-semibold">{r.current.toFixed(0)}%</span>,
-                                healthy: <span className="text-emerald-300 font-semibold">{r.healthyMin}%</span>,
-                                range: <span className="text-emerald-300 font-semibold">{fmt(r.annualLow)}-{fmt(r.annualHigh)}/yr</span>,
+                                healthy: <span className="text-emerald-300 [html.light_&]:text-emerald-900 font-semibold">{r.healthyMin}%</span>,
+                                range: <span className="text-emerald-300 [html.light_&]:text-emerald-900 font-semibold">{fmt(r.annualLow)}-{fmt(r.annualHigh)}/yr</span>,
                               })}
                             </div>
                           </div>
@@ -348,7 +351,7 @@ export default function UpsellOpportunityIndexPage() {
                 )}
 
                 <BookDemoButton
-                  href="/demo"
+                  href={getLocalizedPathname("/demo", locale)}
                   variant="primary"
                   className="w-full"
                   trackingLabel="book_demo_upsell_opportunity_tool"
@@ -362,7 +365,7 @@ export default function UpsellOpportunityIndexPage() {
 
       <section className="px-4 sm:px-6 lg:px-8 pb-16">
         <div className="max-w-4xl mx-auto rounded-xl border border-[var(--border-default)] bg-white/[0.015] p-4">
-          <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+          <p className="text-xs text-[var(--text-supporting)] leading-relaxed">
             <strong className="text-[var(--text-secondary)]">{copy.footnoteLabel}</strong>{" "}
             {tpl(copy.footnote, {
               low: Math.round(CLOSE_RATE_LOW * 100),
