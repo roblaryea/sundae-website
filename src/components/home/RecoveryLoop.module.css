@@ -135,13 +135,30 @@
   line-height: 1.4;
 }
 @container (width < 410px) {
-  .reading span { max-width: 13ch; letter-spacing: .07em; }
-  .reading small { max-width: 15ch; }
+  .reading span { max-width: 100%; letter-spacing: .046em; hyphens: auto; }
+  .reading span:lang(en) { max-width: 13ch; }
+  .reading span:lang(ar), .reading span:lang(ur) { letter-spacing: normal; }
+  .reading small { max-width: 100%; hyphens: auto; }
+  .reading small:lang(en) { max-width: 15ch; }
   .stops button:nth-child(3) span { left: 75%; top: 64%; }
   .stops button:nth-child(4) span { right: 75%; top: 64%; }
   .stops button:nth-child(1) span { bottom: 77%; }
   .stops button:nth-child(2) span { left: 88%; }
   .stops button:nth-child(5) span { right: 88%; }
+}
+/* Longer verbs sit just above their markers, clear of the gold rim. */
+@container (width < 480px) {
+  .stops button:is(:nth-child(2), :nth-child(5)) span[data-long] {
+    top: auto;
+    bottom: calc(50% + 10.5cqi);
+    width: max-content;
+    max-width: 28cqi;
+    font-size: clamp(.69rem, 3.15cqi, .9rem);
+    transform: none;
+    padding-block: .25rem;
+  }
+  .stops button:nth-child(2) span[data-long] { left: auto; right: calc(50% - 22cqi); text-align: right; }
+  .stops button:nth-child(5) span[data-long] { right: auto; left: calc(50% - 22cqi); text-align: left; }
 }
 @container (width < 312px) {
   .stops button:nth-child(2) span { left: 82%; }

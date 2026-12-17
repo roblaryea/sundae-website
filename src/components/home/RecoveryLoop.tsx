@@ -3,18 +3,10 @@
 import { memo, useId } from 'react';
 import { useWebsiteI18n } from '@/components/i18n/LocaleProvider';
 import { resolveRecoveryFigure, type RecoveryFigure } from '@/lib/recovery-figure';
-import { positioningCopy } from '@/generated-locales/positioning_recovery';
+import { recoveryStory } from './recoveryStory';
 import { operatorNavigationCopy } from '@/content/operator-workflows/navigation';
 import { recoveryLoopCopy } from './recoveryLoopCopy';
 import styles from './RecoveryLoop.module.css';
-
-const captions = [
-  'Spot where a shift is losing money.',
-  'Choose the fix with the strongest evidence.',
-  'Give one person ownership of the next step.',
-  'Compare the result with the original baseline.',
-  'Use what worked to guide the next shift.',
-];
 
 // One continuous band. Its width changes as the metal twists from face to edge.
 function edge(fraction: number) {
@@ -68,13 +60,13 @@ type LoopProps = { figure?: RecoveryFigure; step: number; playing: boolean; onSe
 export function RecoveryLoop({ figure, step, playing, onSelect }: LoopProps) {
   const { locale } = useWebsiteI18n();
   const copy = recoveryLoopCopy[locale as keyof typeof recoveryLoopCopy] ?? recoveryLoopCopy.en;
-  const { stages } = positioningCopy[locale as keyof typeof positioningCopy].recovery;
+  const { names, captions } = recoveryStory[locale as keyof typeof recoveryStory];
   const fig = figure ?? resolveRecoveryFigure(locale);
   const amount = new Intl.NumberFormat(fig.intlLocale, {
     style: 'currency', currency: fig.currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0,
   }).format(fig.amount);
   const note = useId();
-  const angle = 2 * Math.PI * step / stages.length;
+  const angle = 2 * Math.PI * step / names.length;
   const c = Math.cos(angle).toFixed(5);
   const s = Math.sin(angle).toFixed(5);
 
@@ -90,7 +82,7 @@ export function RecoveryLoop({ figure, step, playing, onSelect }: LoopProps) {
           <small>{copy.measuredVsBaseline}</small>
         </div>
         <div data-recovery-stops role="group" aria-label={copy.loopTitle} className={styles.stops}>
-          {stages.map(({ name }, i) => (
+          {names.map((name, i) => (
             <button
               key={i}
               type="button"
@@ -98,15 +90,15 @@ export function RecoveryLoop({ figure, step, playing, onSelect }: LoopProps) {
               aria-describedby={i === step ? note : undefined}
               onClick={() => onSelect(i)}
             >
-              <span dir="auto">{name}</span>
+              <span dir="auto" data-long={name.length > 7 || undefined}>{name}</span>
             </button>
           ))}
         </div>
       </div>
       <figcaption>
         <div className={styles.notes} id={note} aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
-          {stages.map(({ line }, i) => (
-            <span key={i} aria-hidden={step !== i}>{locale === 'en' ? captions[i] : line}</span>
+          {captions.map((line, i) => (
+            <span key={i} aria-hidden={step !== i}>{line}</span>
           ))}
         </div>
         <small>{operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].brand.illustrationDisclosure}</small>

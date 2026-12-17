@@ -289,6 +289,9 @@ async function stageSequence(page, row, shot, kind) {
     const plot = root.locator('[data-pacing-chart]');
     const cursor = plot.getByRole('slider');
     const value = plot.locator('[data-pacing-readout]');
+    await cursor.click();
+    await expect(value).toContainText(/6:(35|40)\s*PM/);
+    await expect(cursor).toHaveAccessibleName(/\S/);
     await cursor.focus();
     await cursor.press('Home');
     await expect(value).toContainText('6:00 PM');

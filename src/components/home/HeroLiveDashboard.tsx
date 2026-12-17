@@ -129,7 +129,12 @@ export function HeroLiveDashboard({ figure, suspended = false }: { figure?: Reco
                 type="range" min={0} max={data.now} value={selected.minute}
                 aria-label={copy.paceLabel} aria-valuetext={pointLabel}
                 className={styles.scrub}
-                onFocus={() => { pause(true); inspect(data.now) }}
+                onPointerDown={event => {
+                  const box = event.currentTarget.getBoundingClientRect()
+                  pause(true)
+                  inspect(data.now * (event.clientX - box.left) / box.width)
+                }}
+                onFocus={() => { pause(true); inspect(current => current ?? data.now) }}
                 onChange={event => inspect(+event.target.value)}
                 onBlur={() => inspect(null)}
                 onKeyDown={event => {
