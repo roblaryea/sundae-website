@@ -77,6 +77,17 @@ html.light {
   outline-offset: 3px;
   box-shadow: 0 0 0 3px var(--navy-deep);
 }
+/* Numeric labels and chart keys need more contrast than the fills behind them. */
+:root, html.light .mockup-dark {
+  --example-positive: #8de1bc;
+  --example-warning: #f4ca83;
+  --example-negative: #ffa18b;
+}
+html.light {
+  --example-positive: #076047;
+  --example-warning: #844909;
+  --example-negative: #a03020;
+}
 :root .mockup-frame {
   border-radius: 1rem;
   border: 1px solid var(--border-emphasis);

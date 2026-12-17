@@ -167,8 +167,8 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
   const labor = mode === 'sundae' ? f.labS : f.labO;
   const getActual = (fr: Frame) => (mode === 'sundae' ? fr.acS : fr.acO);
   const getGhost = (fr: Frame) => (mode === 'sundae' ? fr.acO : fr.acS);
-  const activeColor = mode === 'sundae' ? '#22C55E' : '#FF5450';
-  const ghostColor = mode === 'sundae' ? '#FF5450' : '#22C55E';
+  const activeColor = mode === 'sundae' ? 'var(--example-positive)' : 'var(--example-negative)';
+  const ghostColor = mode === 'sundae' ? 'var(--example-negative)' : 'var(--example-positive)';
   const pace = Math.round(((actual - f.fc) / f.fc) * 100);
   const behind = pace <= -4;
   const laborHot = labor >= 29.5;
@@ -198,17 +198,17 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
   };
 
   const dashboard = (
-    <div className="px-4 py-4 sm:px-5 sm:py-5">
+    <div className="px-2 py-3 sm:px-5 sm:py-5">
       {/* Header: clock + projected close + mode toggle */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center flex-wrap gap-2.5">
           <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)] tabular-nums">
             {clock(t)}
           </span>
           <span
-            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+            className="rounded-full px-2 py-1 text-xs font-semibold"
             style={{
-              color: closeGood ? '#22C55E' : 'var(--accent-warm)',
+              color: closeGood ? 'var(--example-positive)' : 'var(--example-negative)',
               background: closeGood ? 'rgba(34,197,94,0.12)' : 'rgba(255,92,77,0.12)',
             }}
           >
@@ -242,7 +242,7 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
       <div className="mb-4 grid grid-cols-3 gap-2 [overflow-wrap:anywhere]">
         <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2 py-2.5 sm:px-3">
           <div className="text-xs font-semibold text-[var(--text-muted)]">{copy.paceLabel}</div>
-          <div className="font-display text-xl font-bold tabular-nums sm:text-2xl" style={{ color: behind ? 'var(--accent-warm)' : '#22C55E' }}>
+          <div className="font-sans text-xl font-semibold tabular-nums sm:text-2xl" style={{ color: behind ? 'var(--example-negative)' : 'var(--example-positive)' }}>
             {pace > 0 ? '+' : ''}
             {pace}%
           </div>
@@ -256,7 +256,7 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
         </div>
         <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2 py-2.5 sm:px-3">
           <div className="text-xs font-semibold text-[var(--text-muted)]">{copy.laborLabel}</div>
-          <div className="font-display text-xl font-bold tabular-nums sm:text-2xl" style={{ color: laborHot ? '#FBBF24' : '#22C55E' }}>
+          <div className="font-sans text-xl font-semibold tabular-nums sm:text-2xl" style={{ color: laborHot ? 'var(--example-warning)' : 'var(--example-positive)' }}>
             {labor.toFixed(1)}%
           </div>
         </div>
@@ -264,7 +264,7 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
 
       {/* Sparkline: forecast vs actual, with the path-not-taken as a faint ghost */}
       <div className="relative mb-1 overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--surface-faint)] p-3">
-        <div className="mb-2 flex items-center gap-4 text-[10px] font-medium">
+        <div className="mb-2 flex items-center gap-4 text-xs font-medium">
           <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
             <span className="inline-block h-0 w-3 border-t border-dashed border-[var(--text-faint)]" />
             {copy.forecastLabel}
@@ -302,10 +302,10 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
           </svg>
           {/* crisp overlays (not stretched by the SVG) */}
           <span
-            className="pointer-events-none absolute -translate-x-1/2 rounded-full px-2 py-0.5 text-[10px] font-bold leading-none"
-            style={{ left: `${(SIGNAL_T / MAX_T) * 100}%`, top: 2, background: '#FF5C4D', color: '#15110D' }}
+            className="pointer-events-none absolute -translate-x-1/2 rounded-full px-2 py-0.5 whitespace-nowrap text-[11px] font-bold leading-none"
+            style={{ left: `${(SIGNAL_T / MAX_T) * 100}%`, top: 2, background: '#ff927d', color: '#15110D' }}
           >
-            7:15
+            {clock(SIGNAL_T)}
           </span>
           <span
             className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full"
@@ -389,8 +389,8 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
             style={{ borderColor: 'rgba(255,92,77,0.4)', background: 'rgba(255,92,77,0.08)' }}
           >
             <div className="mb-1 flex items-center gap-2">
-              <span className="inline-block h-2 w-2 rounded-full" style={{ background: nearClose ? '#22C55E' : 'var(--accent-warm)' }} />
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: nearClose ? '#22C55E' : 'var(--accent-warm)' }}>
+              <span className="inline-block h-2 w-2 rounded-full" style={{ background: nearClose ? 'var(--example-positive)' : 'var(--accent-warm)' }} />
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: nearClose ? 'var(--example-positive)' : 'var(--accent-warm)' }}>
                 {nearClose ? (copy.savedTitle ?? en.savedTitle) : responding ? response : copy.signalTitle}
               </span>
             </div>

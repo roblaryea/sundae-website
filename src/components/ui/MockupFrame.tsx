@@ -50,13 +50,20 @@ interface MockupKPIProps {
   color?: string;
 }
 
+const exampleTones: Record<string, string> = {
+  '#22C55E': 'var(--example-positive)',
+  '#FF5450': 'var(--example-negative)',
+  '#FF5C4D': 'var(--example-negative)',
+  '#FBBF24': 'var(--example-warning)',
+};
+
 export function MockupKPI({ label, value, trend, trendUp, color = "#FF5C4D" }: MockupKPIProps) {
   return (
     <div className="bg-white/[0.03] rounded-lg p-2.5 sm:p-3.5 lg:p-4 border border-[var(--border-default)] min-w-0 overflow-hidden">
       <div className="text-[9px] sm:text-[11px] text-[var(--text-muted)] uppercase tracking-wider mb-1 truncate">{label}</div>
-      <div className="text-base sm:text-lg lg:text-2xl font-bold font-mono truncate" style={{ color }}>{value}</div>
+      <div className="text-base sm:text-lg lg:text-2xl font-bold font-mono truncate" style={{ color: exampleTones[color] ?? color }}>{value}</div>
       {trend && (
-        <div className={`text-[10px] sm:text-[11px] mt-0.5 sm:mt-1 truncate ${trendUp ? "text-[#22C55E]" : "text-[#FF5450]"}`}>
+        <div className={`text-[10px] sm:text-[11px] mt-0.5 sm:mt-1 truncate ${trendUp ? "text-[var(--example-positive)]" : "text-[var(--example-negative)]"}`}>
           {trendUp ? "▲" : "▼"} {trend}
         </div>
       )}

@@ -1033,7 +1033,7 @@ function ScorecardMockup() {
       <div className="space-y-4">
         <div className="text-center">
           <div className="text-[10px] text-[var(--text-muted)] uppercase tracking-wider">{locale === "ar" ? "ملخص وردية الغداء" : locale === "fr" ? "Résumé du service de midi" : locale === "es" ? "Resumen del turno de almuerzo" : "Lunch Shift Summary"}</div>
-          <div className="text-3xl font-bold font-mono text-[#22C55E] mt-1">A−</div>
+          <div className="text-3xl font-bold font-mono text-[var(--example-positive)] mt-1">A−</div>
           <div className="text-[11px] text-[var(--text-muted)]">{locale === "ar" ? "الدرجة الاجمالية للوردية" : locale === "fr" ? "Note globale du service" : locale === "es" ? "Nota general del turno" : "Overall Shift Grade"}</div>
         </div>
         <div className="grid grid-cols-4 gap-3">
