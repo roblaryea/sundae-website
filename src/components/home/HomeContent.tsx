@@ -4,7 +4,7 @@ import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import bodyCopy from '@/content/buyer-clarity/home.json';
 
-import { useCta } from "@/lib/cta";
+import { trackCta, useCta } from "@/lib/cta";
 import { MockupFrame } from "@/components/ui/MockupFrame";
 import { FadeUp } from "@/components/ui/PageAnimations";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
@@ -22,7 +22,6 @@ import { SectionTrustStrip } from "./sections/SectionTrustStrip";
 import type { RecoveryFigure } from '@/lib/recovery-figure';
 import { getLocalizedPathname } from '@/lib/i18n';
 import { ArrowUpRight } from 'lucide-react';
-import { trackCta } from '@/lib/cta';
 
 export default function HomeContent({ recoveryFigure }: { recoveryFigure: RecoveryFigure }) {
   const { messages, locale } = useWebsiteI18n();
@@ -75,31 +74,30 @@ export default function HomeContent({ recoveryFigure }: { recoveryFigure: Recove
         <SectionEcosystemStrip />
         <SectionTrustStrip />
       </div>
-        <section
-          id="chapter-cta"
-          className="relative scroll-mt-24 py-24 sm:py-28 px-4 sm:px-6 lg:px-8 overflow-hidden"
-
-        >
-          <div className="max-w-3xl mx-auto text-center relative z-10">
-            <FadeUp>
-              <h2 className="section-h2 mb-8 break-words" >
-                <span className="block">{closing.lead}</span>{' '}
-                <span className="mt-2 block">{closing.benefit}</span>{' '}
-                <span className="mt-2 block italic">{signoffBefore}<span className="service-accent">Sundae</span>{signoffAfter}</span>
-              </h2>
-              <div className="flex flex-col items-center">
-                <BookDemoButton
-                  variant="cta"
-                  size="lg"
-                  onClick={() => cta("/demo", "book_demo_footer_cta", { page: "/home" })}
-                />
-                <p className="mt-4 max-w-sm text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  {getCommercialCopy(locale).sampleWalkthrough}
-                </p>
-              </div>
-            </FadeUp>
-          </div>
-        </section>
-      </>
+      <section
+        id="chapter-cta"
+        className="relative scroll-mt-24 py-24 sm:py-28 px-4 sm:px-6 lg:px-8 overflow-hidden"
+      >
+        <div className="max-w-3xl mx-auto text-center relative z-10">
+          <FadeUp>
+            <h2 className="section-h2 mb-8 break-words">
+              <span className="block">{closing.lead}</span>{' '}
+              <span className="mt-2 block">{closing.benefit}</span>{' '}
+              <span className="mt-2 block italic">{signoffBefore}<span className="service-accent">Sundae</span>{signoffAfter}</span>
+            </h2>
+            <div className="flex flex-col items-center">
+              <BookDemoButton
+                variant="cta"
+                size="lg"
+                onClick={() => cta("/demo", "book_demo_footer_cta", { page: "/home" })}
+              />
+              <p className="mt-4 max-w-sm text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                {getCommercialCopy(locale).sampleWalkthrough}
+              </p>
+            </div>
+          </FadeUp>
+        </div>
+      </section>
+    </>
   );
 }

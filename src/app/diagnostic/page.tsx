@@ -4,9 +4,8 @@ import { getCampaignParams } from "@/lib/campaign";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
 import Link from "next/link";
-import { FileText, ListChecks, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
+import { FileText, ListChecks, RotateCcw, ShieldCheck, ArrowRight } from "lucide-react";
 import { DiagnosticFlow, type DiagnosticCompletion } from "@/components/diagnostic/DiagnosticFlow";
 import { DiagnosticReport, type DiagnosticLeadData, type GuidedDelivery } from "@/components/diagnostic/DiagnosticReport";
 import { DiagnosticGenerating } from "@/components/diagnostic/DiagnosticGenerating";
@@ -324,20 +323,43 @@ export default function DiagnosticPage() {
   if (variant === null) {
     // Split arm not decided yet (first paint only): no layout swap for anyone.
     return (
-      <div className="min-h-screen bg-[var(--navy-deep)] pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-[var(--navy-deep)] pt-10 sm:pt-16 pb-16 px-5 sm:px-8 lg:px-12">
         <h1 className="sr-only">{copy.intro.title}</h1>
       </div>
     );
   }
 
+  const overview = (
+    <section className="mx-auto mt-10 max-w-6xl sm:mt-14">
+      <h2 className="mb-6 font-display text-3xl text-[var(--text-display)]">{copy.intro.whatWeAsk}</h2>
+      <ol className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-5">
+        {DIAGNOSTIC_PARTS.map((part, index) => (
+          <li key={part} className="border-t border-[var(--border-emphasis)] pt-4">
+            <div className="mb-2 font-semibold text-[var(--text-primary)]">
+              <span aria-hidden="true" className="me-2 font-mono text-sm text-[var(--service-accent)]">{String(index + 1).padStart(2, "0")}</span>
+              {copy.parts[part]}
+            </div>
+            <p className="text-sm leading-relaxed text-[var(--text-supporting)]">{copy.partNotes[part]}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-10 text-center text-base text-[var(--text-supporting)]">
+        {copy.intro.classicDemoLead}{" "}
+        <Link href={getLocalizedPathname("/demo", locale)} className="inline-flex min-h-11 items-center font-semibold text-[var(--service-accent)] underline underline-offset-4">
+          {messages.navbar.bookDemo}
+        </Link>
+      </p>
+    </section>
+  );
+
   if (variant === "guided") {
     return (
-      <div className="min-h-screen bg-[var(--navy-deep)] pt-24 sm:pt-28 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto grid items-start gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_560px] lg:gap-16">
+      <div className="min-h-screen bg-[var(--navy-deep)] pt-6 sm:pt-10 pb-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto grid items-start gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,52%)] xl:gap-16">
           <div className="max-w-xl lg:pt-6">
-            <p className="eyebrow">{copy.intro.eyebrow}</p>
-            <h1 className="text-3xl sm:text-5xl font-bold text-[var(--text-display)] mt-3 mb-3 sm:mt-4 sm:mb-4 text-balance">{copy.intro.title}</h1>
-            <p className="text-base sm:text-lg text-[var(--text-supporting)] sm:mb-8 text-pretty">{copy.intro.body}</p>
+            <p className="service-eyebrow">{copy.intro.eyebrow}</p>
+            <h1 className="font-display text-3xl leading-tight sm:text-5xl text-[var(--text-display)] mt-3 mb-3 sm:mt-4 sm:mb-4 text-balance">{copy.intro.title}</h1>
+            <p className="text-base leading-relaxed sm:text-lg text-[var(--text-supporting)] sm:mb-8 text-pretty">{copy.intro.body}</p>
             <ul className="grid gap-4 max-sm:hidden" aria-label={copy.intro.whatYouGet}>
               {copy.features.map((feature, index) => {
                 const Icon = featureIcons[index] ?? FileText;
@@ -361,29 +383,7 @@ export default function DiagnosticPage() {
           />
         </div>
 
-        <div className="max-w-6xl mx-auto mt-16 rounded-2xl bg-[var(--surface-faint)] border border-[var(--border-default)] p-6 md:p-8">
-          <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)] mb-4">{copy.intro.whatWeAsk}</h2>
-          <ol className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-sm">
-            {DIAGNOSTIC_PARTS.map((part, index) => (
-              <li key={part} className="text-start">
-                <div className="font-bold text-[var(--text-primary)] mb-1">
-                  <span className="text-[var(--accent-warm)] tabular-nums me-1">{index + 1}</span>
-                  {copy.parts[part]}
-                </div>
-                <div className="text-xs text-[var(--text-muted)] leading-snug">{copy.partNotes[part]}</div>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div className="text-center mt-10">
-          <p className="text-sm text-[var(--text-muted)]">
-            {copy.intro.classicDemoLead}{" "}
-            <Link href={getLocalizedPathname("/demo", locale)} className="text-[var(--accent-warm)] hover:underline font-semibold">
-              {messages.navbar.bookDemo}
-            </Link>
-          </p>
-        </div>
+        {overview}
       </div>
     );
   }
@@ -391,15 +391,12 @@ export default function DiagnosticPage() {
   const canResume = !!savedProgress && answeredCount(savedProgress.responses) > 0;
 
   return (
-    <div className="min-h-screen bg-[var(--navy-deep)] pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[var(--navy-deep)] pt-10 sm:pt-16 pb-16 px-5 sm:px-8 lg:px-12">
       <div className="max-w-4xl mx-auto">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--warm-coral)]/12 border border-[var(--warm-coral)]/30 mb-6">
-            <Sparkles className="w-3.5 h-3.5 text-[var(--accent-warm)]" aria-hidden />
-            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent-warm)]">{copy.intro.eyebrow}</span>
-          </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[var(--text-display)] mb-4 text-balance">{copy.intro.title}</h1>
-          <p className="text-lg sm:text-xl text-[var(--text-supporting)] max-w-3xl mx-auto mb-10 text-balance">{copy.intro.body}</p>
+        <div className="text-start sm:text-center">
+          <p className="service-eyebrow mb-4">{copy.intro.eyebrow}</p>
+          <h1 className="hero-h1 font-display text-[var(--text-display)] mb-5 text-balance">{copy.intro.title}</h1>
+          <p className="text-lg leading-relaxed sm:text-xl text-[var(--text-supporting)] max-w-3xl mx-auto mb-7 text-pretty">{copy.intro.body}</p>
 
           {canResume ? (
             <>
@@ -407,10 +404,10 @@ export default function DiagnosticPage() {
                 <button
                   type="button"
                   onClick={handleResume}
-                  className="inline-flex items-center gap-2 px-8 py-4 bg-[var(--warm-coral)] text-white text-base font-bold rounded-xl shadow-xl shadow-[var(--warm-coral)]/25 hover:bg-[var(--warm-coral)]/90 transition-colors"
+                  className="sundae-action inline-flex max-sm:w-full items-center justify-center gap-3 rounded-lg px-7 py-4 text-base"
                 >
                   {copy.intro.resume}
-                  <Sparkles className="w-4 h-4" aria-hidden />
+                  <ArrowRight className="size-5 shrink-0 rtl:rotate-180" aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -421,70 +418,38 @@ export default function DiagnosticPage() {
                   {copy.intro.startFresh}
                 </button>
               </div>
-              <p className="text-xs text-[var(--text-muted)] mt-3">{copy.intro.resumeNote}</p>
+              <p className="text-sm text-[var(--text-muted)] mt-3">{copy.intro.resumeNote}</p>
             </>
           ) : (
             <>
               <button
                 type="button"
                 onClick={handleStart}
-                className="inline-flex items-center gap-2 px-8 py-4 bg-[var(--warm-coral)] text-white text-base font-bold rounded-xl shadow-xl shadow-[var(--warm-coral)]/25 hover:bg-[var(--warm-coral)]/90 transition-colors"
+                className="sundae-action inline-flex max-sm:w-full items-center justify-center gap-3 rounded-lg px-7 py-4 text-base"
               >
                 {copy.intro.start}
-                <Sparkles className="w-4 h-4" aria-hidden />
+                <ArrowRight className="size-5 shrink-0 rtl:rotate-180" aria-hidden />
               </button>
-              <p className="text-xs text-[var(--text-muted)] mt-3">{copy.intro.note}</p>
+              <p className="text-sm text-[var(--text-muted)] mt-3">{copy.intro.note}</p>
             </>
           )}
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-          className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-4"
+        </div>
+        <section
+          className="mt-12 grid grid-cols-1 gap-6 border-y border-[var(--border-default)] py-8 md:grid-cols-3 md:gap-9"
           aria-label={copy.intro.whatYouGet}
         >
           {copy.features.map((feature, index) => {
             const Icon = featureIcons[index] ?? FileText;
             return (
-              <div key={feature.title} className="rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-default)] p-5">
-                <Icon className="w-6 h-6 text-[var(--accent-warm)] mb-3" aria-hidden />
-                <h2 className="text-base font-bold text-[var(--text-display)] mb-2">{feature.title}</h2>
-                <p className="text-sm text-[var(--text-supporting)] leading-relaxed">{feature.detail}</p>
+              <div key={feature.title} className="min-w-0">
+                <Icon className="size-6 text-[var(--service-accent)] mb-3" aria-hidden />
+                <h2 className="font-display text-2xl leading-tight text-[var(--text-display)] mb-2">{feature.title}</h2>
+                <p className="text-base text-[var(--text-supporting)] leading-relaxed">{feature.detail}</p>
               </div>
             );
           })}
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
-          className="mt-12 rounded-2xl bg-[var(--surface-faint)] border border-[var(--border-default)] p-6 md:p-8"
-        >
-          <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)] mb-4">{copy.intro.whatWeAsk}</h2>
-          <ol className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-sm">
-            {DIAGNOSTIC_PARTS.map((part, index) => (
-              <li key={part} className="text-start md:text-center">
-                <div className="font-bold text-[var(--text-primary)] mb-1">
-                  <span className="text-[var(--accent-warm)] tabular-nums me-1">{index + 1}</span>
-                  {copy.parts[part]}
-                </div>
-                <div className="text-xs text-[var(--text-muted)] leading-snug">{copy.partNotes[part]}</div>
-              </li>
-            ))}
-          </ol>
-        </motion.div>
-
-        <div className="text-center mt-10">
-          <p className="text-sm text-[var(--text-muted)]">
-            {copy.intro.classicDemoLead}{" "}
-            <Link href={getLocalizedPathname("/demo", locale)} className="text-[var(--accent-warm)] hover:underline font-semibold">
-              {messages.navbar.bookDemo}
-            </Link>
-          </p>
-        </div>
+        </section>
+        {overview}
       </div>
     </div>
   );

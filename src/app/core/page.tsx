@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductStory, ProductFilm } from "@/components/product/ProductStory";
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import discoveryCopy from '@/content/discovery-navigation.json';
@@ -695,6 +696,7 @@ export default function CoreProductPage() {
           />
         </div>
       </PageHero>
+      <ProductStory topic="core" film="sales" />
 
       {/* My Sundae - what an operator actually opens. Placed directly after the
           hero because it is the first screen of the product, not a feature of it. */}
@@ -829,16 +831,7 @@ export default function CoreProductPage() {
             </div>
           </FadeUp>
 
-          <div className="max-w-4xl mx-auto mb-12">
-            <ThemedShot
-              framed
-              width={1600}
-              height={1000}
-              dark="/images/product/2026-fresh/pulse-sales-dark.png"
-              light="/images/product/2026-fresh/pulse-sales.png"
-              alt="Pulse - live shift command center: actual vs target pacing, end-of-day projection, and net sales, covers, and average check"
-           />
-          </div>
+          <ProductFilm id="sales" />
 
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
             {ui.pulse.features.map((feature) => (
@@ -935,11 +928,16 @@ export default function CoreProductPage() {
       </section>
 
       {/* Product gallery - Core surfaces in detail */}
-      <SectionProductGallery
+      <details className="mx-auto mb-12 max-w-6xl px-5">
+        <summary className="cursor-pointer border-y border-[var(--border-default)] py-5 text-lg font-medium text-[var(--text-primary)]">
+          {galleryHeading("core", locale).title}
+        </summary>
+        <SectionProductGallery
         productFilter="/core"
         hideFilter
         headingOverride={galleryHeading("core", locale)}
      />
+      </details>
 
       {/* CTA */}
       <OperatorWorkflowLinks />

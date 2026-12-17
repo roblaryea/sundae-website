@@ -52,7 +52,7 @@ html.light {
 :where(main) .hero-h1, :where(main) .section-h2 {
   font-weight: 460;
   line-height: 1.11;
-  letter-spacing: -.034em;
+  letter-spacing: -.028em;
 }
 :where(main) .hero-h1 { font-size: clamp(2.125rem, 4.9vw, 4.25rem); }
 :where(main) .section-h2 { font-size: clamp(1.875rem, 3.25vw, 3.1rem); }
@@ -98,7 +98,7 @@ html.light {
 }
 .service-intro {
   display: grid;
-  grid-template-columns: minmax(0,1.09fr) minmax(0,1fr);
+  grid-template-columns: minmax(0,1.065fr) minmax(0,1fr);
   align-items: center;
   gap: clamp(2rem, 4vw, 4.5rem);
   padding-block: clamp(7rem, 14vh, 10rem) clamp(3rem, 7vw, 6.5rem);
@@ -114,8 +114,9 @@ html.light {
 .service-copy { container-type: inline-size; }
 #brand-signature {
   margin-block: 1.4rem;
-  font: 410 clamp(1.875rem, 9.5cqi, 4.25rem)/1.1 var(--font-display);
-  letter-spacing: -.044em;
+  font: 410 clamp(1.875rem, 10.05cqi, 4.25rem)/1.1 var(--font-display);
+  letter-spacing: -.031em;
+  word-spacing: .036em;
   font-variation-settings: "opsz" 86, "SOFT" 22;
   color: var(--text-display);
 }
@@ -259,4 +260,13 @@ html.light {
 :lang(ur) :is(.service-eyebrow,#brand-signature,.shift-notes,.section-h2,.hero-h1) {
   letter-spacing: normal;
   line-height: 1.45;
+}
+
+.themed-product-shot {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--border-default);
+  background: var(--navy);
+  box-shadow: var(--service-shadow);
 }

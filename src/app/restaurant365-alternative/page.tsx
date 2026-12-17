@@ -22,7 +22,26 @@ export default async function Restaurant365AlternativePage() {
       : index === 2 ? `${item.body} ${commercial.shortlist}` : item.body,
   }))
   const { criteria } = copy
+  // Pair each evaluation question with relevant product information.
+  // These links point to live source material, not a dated feature audit.
   const href = (path: string) => getLocalizedPathname(path, locale)
+  const references = [
+    ['https://www.restaurant365.com/workforce/logbook/', copy.sourceLabels[2]],
+    ['https://www.restaurant365.com/workforce/', copy.sourceLabels[1]],
+    ['https://www.restaurant365.com/ai-info/', copy.sourceLabels[0]],
+    ['/product/recovery', 'Sundae Core'],
+    ['/crew/payroll', 'Sundae Crew'],
+    ['https://www.restaurant365.com/accounting/', 'Restaurant365 Accounting'],
+  ]
+  const source = (index: number) => {
+    const [path, name] = references[index]
+    return (
+      <a className="brand-action-link mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline underline-offset-4"
+        href={path.startsWith('/') ? href(path) : path}>
+        {name} <span aria-hidden>↗</span>
+      </a>
+    )
+  }
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -36,17 +55,18 @@ export default async function Restaurant365AlternativePage() {
   return (
     <div className="search-brand-page min-h-screen overflow-x-hidden bg-[var(--navy-deep)] text-[var(--text-primary)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
-      <section className="search-hero relative overflow-hidden px-4 pb-20 pt-32 sm:px-6 lg:px-8">
+      <section className="relative px-4 py-12 lg:py-16 sm:px-6 lg:px-8">
         <div className="relative z-10 mx-auto max-w-5xl">
           <p className="eyebrow search-hero-eyebrow mb-5">{copy.eyebrow}</p>
           <h1 className="hero-h1 max-w-4xl text-balance"><BrandEmphasis text={copy.title} phrase={brandEmphasis[locale as keyof typeof brandEmphasis][4]} /></h1>
           <p className="body-xl mt-7 max-w-3xl text-[var(--text-supporting)]">
             {copy.description}
           </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-9 flex flex-wrap gap-3">
             <BookDemoButton href={href('/demo')} variant="primary" size="lg" className="max-w-full whitespace-normal! text-center break-words" trackingLabel="platform_comparison_hero" trackingMetadata={{ destination: href('/demo') }} />
             <Button href={href('/restaurant-management-platform')} variant="outline-light" size="lg" className="max-w-full whitespace-normal! text-center break-words">{copy.secondaryCta}</Button>
           </div>
+          <a href="#comparison" className="brand-action-link mt-4 inline-flex min-h-11 items-center gap-3 font-semibold underline underline-offset-4">{copy.criteriaEyebrow} <span aria-hidden>↓</span></a>
         </div>
       </section>
 
@@ -68,37 +88,36 @@ export default async function Restaurant365AlternativePage() {
         </div>
       </section>
 
-      <NativeWorkflowProof locale={locale} view="tasks" />
-
-      <section className="search-criteria border-y border-[var(--border-default)] bg-[var(--surface-faint)] px-4 py-20 sm:px-6 lg:px-8">
+      <section id="comparison" className="scroll-mt-24 search-criteria border-y border-[var(--border-default)] bg-[var(--surface-faint)] px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl">
           <p className="eyebrow mb-4">{copy.criteriaEyebrow}</p>
           <h2 className="section-h2 mb-8 max-w-3xl">{copy.criteriaTitle}</h2>
           <dl className="divide-y divide-[var(--border-default)] border-y border-[var(--border-default)] md:hidden">
-            {criteria.map(([area, question, surface]) => (
+            {criteria.map(([area, question, surface], index) => (
               <div key={area} className="py-6">
                 <dt className="mb-3 text-lg font-semibold">{area}</dt>
                 <dd className="space-y-4 text-[var(--text-supporting)]">
                   <p>{question}</p>
+                  {source(index)}
                   <p><span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--text-primary)]">{copy.columns[2]}</span>{surface}</p>
                 </dd>
               </div>
             ))}
           </dl>
           <div className="hidden overflow-x-auto rounded-2xl border border-[var(--border-default)] md:block">
-            <table className="min-w-[760px] w-full border-collapse text-start">
+            <table className="w-full table-fixed border-collapse text-start [overflow-wrap:anywhere]">
               <thead className="bg-white/[0.04]">
                 <tr>
-                  <th className="p-5 text-sm font-semibold">{copy.columns[0]}</th>
-                  <th className="p-5 text-sm font-semibold">{copy.columns[1]}</th>
-                  <th className="p-5 text-sm font-semibold">{copy.columns[2]}</th>
+                  <th scope="col" className="w-[24%] p-4 text-start text-sm font-semibold">{copy.columns[0]}</th>
+                  <th scope="col" className="p-4 text-start text-sm font-semibold">{copy.columns[1]}</th>
+                  <th scope="col" className="p-4 text-start text-sm font-semibold">{copy.columns[2]}</th>
                 </tr>
               </thead>
               <tbody>
-                {criteria.map(([area, question, surface]) => (
+                {criteria.map(([area, question, surface], index) => (
                   <tr key={area} className="border-t border-[var(--border-default)] align-top">
-                    <td className="p-5 font-semibold text-[var(--text-primary)]">{area}</td>
-                    <td className="p-5 text-[var(--text-supporting)]">{question}</td>
+                    <th scope="row" className="p-4 text-start font-semibold text-[var(--text-primary)]">{area}</th>
+                    <td className="p-4 text-[var(--text-supporting)]"><p>{question}</p>{source(index)}</td>
                     <td className="p-5 text-[var(--text-supporting)]">{surface}</td>
                   </tr>
                 ))}
@@ -118,6 +137,8 @@ export default async function Restaurant365AlternativePage() {
           ))}
         </div>
       </section>
+
+      <NativeWorkflowProof locale={locale} view="tasks" />
 
       <section className="brand-evidence-surface px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl">

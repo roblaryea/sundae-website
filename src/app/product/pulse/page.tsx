@@ -1,5 +1,6 @@
 'use client';
 
+import { WalkthroughLink } from "@/components/product/OperatingExample";
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import buyerFeatureCopy from '@/content/buyer-feature-details/pulse.json';
@@ -1218,41 +1219,6 @@ function ShiftCostMockup() {
   );
 }
 
-function LocalizedPulseDashboardMockup() {
-  const { locale } = useWebsiteI18n();
-  const ui = localizedPulseCopy[locale as keyof typeof localizedPulseCopy] ?? getGeneratedLocalCopy(localizedPulseCopy, generatedLocalCopy.localizedPulseCopy, locale) ?? localizedPulseCopy.en;
-  const mockup = ui.heroMockup;
-
-  return (
-    <MockupFrame label={mockup.label} glow>
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
-            <span className="animate-live-dot" />
-            {mockup.live}
-          </span>
-          <span className="text-[10px] text-[var(--text-muted)] font-mono">{mockup.updatedAt}</span>
-        </div>
-        <div className="grid grid-cols-4 gap-3">
-          {mockup.kpis.map((kpi) => (
-            <MockupKPI
-              key={kpi.label}
-              label={kpi.label}
-              value={kpi.value}
-              trend={kpi.trend}
-              trendUp={kpi.trendUp}
-              color={"color" in kpi ? kpi.color : undefined}
-           />
-          ))}
-        </div>
-        <MockupPaceBar label={mockup.paceLabel} current={14280} target={18200} unit="$" />
-        <MockupTable headers={[...mockup.tableHeaders]} rows={mockup.tableRows.map((row) => [...row])} />
-        <MockupAlert type="coach">{mockup.coachAlert}</MockupAlert>
-      </div>
-    </MockupFrame>
-  );
-}
-
 export default function PulsePage() {
   const cta = useCta();
   const { locale } = useWebsiteI18n();
@@ -1275,7 +1241,7 @@ export default function PulsePage() {
   return (
     <div className="min-h-screen bg-[var(--navy-deep)]">
       {/* Hero */}
-      <PageHero
+      <PageHero visibleOnServer
         badge={ui.hero.badge}
         title={ui.hero.title}
         description={depthCopy[locale as keyof typeof depthCopy].pulse}
@@ -1297,17 +1263,8 @@ export default function PulsePage() {
         <p className="text-sm text-[var(--text-muted)] mt-4">{ui.hero.note}</p>
       </PageHero>
 
-      {/* Hero Mockup */}
-      <section className="px-4 sm:px-6 lg:px-8 -mt-8 relative z-10 pb-16">
-        <div className="max-w-4xl mx-auto">
-          <LocalizedPulseDashboardMockup />
-        </div>
-      </section>
-
-      {/* SIGNATURE INTERACTION - the same "watch the night turn" moment from the
-          homepage, reused here where it is most literally true: Pulse catches the
-          bad shift live, at 7:15, while it is still yours to change. */}
       <SectionShiftMoment />
+      <div className="mb-12 text-center"><WalkthroughLink id="sales" /></div>
 
       {/* What Pulse Monitors - Quick Grid */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)]">
@@ -1462,11 +1419,16 @@ export default function PulsePage() {
       ) : null}
 
       {/* Product gallery - every Pulse surface in detail */}
-      <SectionProductGallery
+      <details className="mx-auto mb-12 max-w-6xl px-5">
+        <summary className="cursor-pointer border-y border-[var(--border-default)] py-5 text-lg font-medium text-[var(--text-primary)]">
+          {galleryHeading("pulse", locale).title}
+        </summary>
+        <SectionProductGallery
         productFilter="/product/pulse"
         hideFilter
         headingOverride={galleryHeading("pulse", locale)}
      />
+      </details>
 
       {/* CTA */}
       <PageCTA

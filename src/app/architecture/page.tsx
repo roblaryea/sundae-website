@@ -22,15 +22,16 @@ export default function ArchitecturePage() {
   ];
   return (
     <div className="search-brand-page min-h-screen bg-[var(--navy-deep)]">
-      <GuidanceHero label={copy.aLabel} lead={copy.aLead} emphasis={copy.aEm} description={copy.aBody} compactDescription>
+      <GuidanceHero label={copy.aLabel} lead={copy.aLead} emphasis={copy.aEm} description={copy.aBody} compactDescription
+        chapters={stages.map((stage, index) => ({ id: 'stage-' + (index + 1), title: stage.title }))}>
         <BookDemoButton variant="cta" size="lg" href={local('/demo')} trackingLabel="architecture_hero_walkthrough" className="max-w-full whitespace-normal! text-start" />
         <Button variant="outline-light" size="lg" href={local('/integrations')} trackingLabel="architecture_connections" className="max-w-full whitespace-normal! text-start">{guidance.connectionsTitle}</Button>
       </GuidanceHero>
-      <section id="operating-flow" className="px-6 py-16 sm:px-8 lg:px-12 lg:py-24" aria-labelledby="operating-flow-title">
+      <section id="operating-flow" className="px-5 py-12 sm:px-8 lg:px-12 lg:py-20" aria-labelledby="operating-flow-title">
         <div className="mx-auto max-w-7xl">
-          <GuidanceReveal className="mb-12 max-w-4xl">
+          <GuidanceReveal className="mb-9 grid items-start gap-4 lg:grid-cols-2 lg:gap-14">
             <h2 id="operating-flow-title" className="font-display text-3xl leading-tight text-[var(--text-primary)] sm:text-5xl">{copy.aSharedTitle}</h2>
-            <p className="mt-6 max-w-3xl text-lg leading-relaxed text-[var(--text-supporting)]">{copy.aSharedBody}</p>
+            <p className="max-w-3xl text-lg leading-relaxed text-[var(--text-supporting)]">{copy.aSharedBody}</p>
           </GuidanceReveal>
           <SystemSequence stages={stages} inputs={[copy.sourceLabel, copy.workLabel]} />
         </div>

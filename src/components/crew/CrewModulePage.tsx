@@ -4,7 +4,9 @@ import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { OperatingExample, WalkthroughLink } from '@/components/product/OperatingExample';
+import { ProductFilm } from '@/components/product/ProductStory';
+import { productExamples } from '@/components/product/productExamples';
 import { Button } from '@/components/ui/Button';
 import { FadeUp } from '@/components/ui/PageAnimations';
 import { CreamBreak } from '@/components/ui/CreamBreak';
@@ -60,8 +62,6 @@ export type CrewModuleCopy = {
   pricingCta?: string;
 };
 
-const fade = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 } };
-const ease = [0.22, 1, 0.36, 1] as const;
 
 export function CrewModulePage({
   slug,
@@ -90,19 +90,18 @@ export function CrewModulePage({
   return (
     <div className="min-h-screen overflow-x-hidden bg-[var(--navy-deep)]">
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-32">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,92,77,0.12),transparent_60%)]" />
+      <section className="brand-editorial-wash relative overflow-hidden px-5 py-14 sm:px-6 lg:px-8 lg:py-20">
         <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)] lg:gap-14">
           <div>
-            <motion.div {...fade} transition={{ duration: 0.7, ease }} className="mb-5">
+            <div className="mb-5">
               <Link
-                href="/crew"
+                href={getLocalizedPathname("/crew", locale)}
                 className="inline-flex items-center gap-2.5 text-[11.5px] font-semibold uppercase tracking-[0.22em] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
               >
                 {copy.badge}
               </Link>
-            </motion.div>
-            <motion.h1 {...fade} transition={{ duration: 0.8, ease, delay: 0.1 }} className="hero-h1 mb-6 text-balance">
+            </div>
+            <h1 className="font-display font-medium text-[clamp(2.45rem,4.7vw,4.4rem)] leading-[1.04] tracking-tight mb-6 text-balance [overflow-wrap:anywhere]">
               <span className="text-[var(--text-primary)]">
                 {copy.heroLine1}
               </span>{" "}
@@ -110,37 +109,38 @@ export function CrewModulePage({
               <span className="italic text-[var(--text-warm)]">
                 {copy.heroLine2}
               </span>
-            </motion.h1>
-            <motion.p {...fade} transition={{ duration: 0.8, ease, delay: 0.2 }} className="body-xl mb-8 max-w-xl">
+            </h1>
+            <p className="body-xl mb-8 max-w-xl">
               {copy.description}
-            </motion.p>
-            <motion.div {...fade} transition={{ duration: 0.8, ease, delay: 0.3 }} className="flex flex-col gap-3 sm:flex-row">
+            </p>
+            <div className="flex flex-wrap gap-3">
                 <BookDemoButton href={getLocalizedPathname('/demo', locale)} variant="primary" size="lg" trackingLabel="crew_module_hero_primary" trackingMetadata={{ module: slug, destination: "/demo" }} />
                 <Button href={getLocalizedPathname("/results", locale) + "#crew-workflows"} variant="outline-light" size="lg" trackingLabel="crew_module_hero_secondary" trackingMetadata={{ module: slug, destination: "/results#crew-workflows" }}>
                   {sharedBuyerCopy[locale as keyof typeof sharedBuyerCopy].proofLink}
                 </Button>
-            </motion.div>
+            </div>
+            {slug === "time-attendance" && <WalkthroughLink id="attendance" />}
             {/* A component price is not the required stack's starting total. */}
-            <motion.div {...fade} transition={{ duration: 0.8, ease, delay: 0.4 }} className="mt-5 text-sm text-[var(--text-muted)]" data-crew-capability-estimate={slug}>
+            <div className="mt-5 text-sm text-[var(--text-muted)]" data-crew-capability-estimate={slug}>
               <a href={pricingHref} className="brand-action-link inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
                 {pl.cta} →
               </a>
               <p className="max-w-xl leading-relaxed">{getCommercialCopy(locale).crewEstimateNote}</p>
-            </motion.div>
-            <motion.div {...fade} transition={{ duration: 0.8, ease, delay: 0.45 }} className="mt-8 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
+            </div>
+            <div className="mt-8 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
               {copy.heroProof.map((p) => (
-                <div key={p.label} className="rounded-xl border border-[var(--border-default)] bg-white/[0.04] px-3 py-3">
+                <div key={p.label} className="border-t border-[var(--border-emphasis)] py-3 [overflow-wrap:anywhere]">
                   <div className="text-2xl font-bold leading-none text-[var(--text-primary)] sm:text-[26px]">{p.value}</div>
-                  <div className="mt-1 text-[11px] leading-tight text-[var(--text-muted)]">{p.label}</div>
+                  <div className="mt-1 text-sm leading-tight text-[var(--text-supporting)]">{p.label}</div>
                 </div>
               ))}
-            </motion.div>
+            </div>
           </div>
-          <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, ease, delay: 0.35 }} className="flex justify-center lg:justify-end">
-            {heroVisual}
-          </motion.div>
+          <OperatingExample example={productExamples[slug]} />
         </div>
       </section>
+
+      {slug === 'time-attendance' && <ProductFilm id="attendance" />}
 
       {(slug === 'people' || slug === 'payroll') && <CrewWorkflowCoverage locale={locale} scope={slug === 'payroll' ? 'payroll' : 'operations'} />}
 
@@ -148,11 +148,14 @@ export function CrewModulePage({
       <section className="relative px-4 py-20 sm:px-6 lg:px-8">
         <div className="absolute inset-0 bg-mesh" />
         <div className="relative z-10 mx-auto max-w-7xl">
-          <FadeUp className="mx-auto mb-14 max-w-3xl text-center">
-            <p className="eyebrow mb-4">{copy.featuresEyebrow}</p>
-            <h2 className="section-h2 mb-5 text-balance">{copy.featuresTitle}</h2>
-            <p className="body-lg mx-auto max-w-2xl">{copy.featuresDescription}</p>
-          </FadeUp>
+          <div className="mx-auto mb-14 grid max-w-5xl items-center gap-10 lg:grid-cols-2">
+            <FadeUp>
+              <p className="eyebrow mb-4">{copy.featuresEyebrow}</p>
+              <h2 className="section-h2 mb-5 text-balance">{copy.featuresTitle}</h2>
+              <p className="body-lg max-w-xl">{copy.featuresDescription}</p>
+            </FadeUp>
+            <div className="flex min-w-0 justify-center">{heroVisual}</div>
+          </div>
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {copy.features.map((f) => (
               <FadeUp key={f.title}>

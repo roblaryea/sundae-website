@@ -39,7 +39,9 @@ export function SectionCinematicIntro() {
   const enabled = useSyncExternalStore(subscribe, canAnimate, onServer);
   const playing = enabled && !paused && visible;
   const times = [15, 19, 35];
-  const labels = [stages[0], stages[2], stages[3]];
+  const labels = locale === 'en'
+    ? ['Signal', 'Response', 'Review']
+    : [stages[0], stages[2], stages[3]];
   const formatter = new Intl.DateTimeFormat(getWebsiteIntlLocale(locale), {
     hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
   });
@@ -67,7 +69,7 @@ export function SectionCinematicIntro() {
           <em data-brand-clause>{brand.primaryOutcome}</em>
         </h1>
         <p className="service-summary">{locale === 'en'
-          ? 'See where service is falling behind, give someone the next step and check what changed across your restaurants.'
+          ? 'See where a shift is falling behind, assign the next step and check what changed across your restaurants.'
           : brand.primarySupport}</p>
         <div className="service-links">
           <Button href={getLocalizedPathname('/resources/product-walkthroughs', locale)} trackingLabel="home_sales_walkthrough">

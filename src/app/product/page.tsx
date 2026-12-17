@@ -1,5 +1,10 @@
 'use client';
 
+import { useState } from 'react';
+import { encodePricingIntent, type PricingIntent } from '@/lib/pricingIntent';
+import { buildPricingEntryUrl } from '@/lib/pricingNavigation';
+import { OperatingExample } from '@/components/product/OperatingExample';
+import type { Example } from '@/components/product/operatingExamples';
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import discoveryCopy from '@/content/discovery-navigation.json';
@@ -231,9 +236,35 @@ const localizedPillars: Record<'en' | 'ar' | 'fr' | 'es', Pillar[]> = {
   ],
 };
 
+const productLayers = ['core', 'crew', 'both'] as const;
+const dinnerExample: Example = {
+  title: 'How would you handle a busy dinner shift?',
+  context: 'Market · Friday dinner · One server short',
+  steps: [
+    ['Core', '−12%', [['Planned covers', '100'], ['Seated', '88']], 'Core flags the gap during dinner. Noor checks the floor and sees a wait at the door despite empty tables.'],
+    ['Crew', '1 gap', [['Planned servers', '5'], ['On the floor', '4']], 'Noor checks staff availability in Crew and agrees a change with a colleague who can cover the last seating.'],
+    ['Core + Crew', '8 pm', [['Server added', '1'], ['Cover gap', '12']], 'Noor records the staffing change in Crew, then checks the next hour of covers in Core to see whether the gap narrowed.'],
+  ],
+};
+
+function selectedPricing(layer: PricingIntent['layer'], locale: string) {
+  const target = new URL(layer === 'both' ? '/simulator' : buildPricingEntryUrl(layer), PRICING_URL);
+  if (layer === 'both') {
+    target.searchParams.set('cfg', encodePricingIntent({
+      v: 2, layer, corePackage: 'core_foundation', locations: 1, addOns: [], watchtowerModules: [],
+      crewSkus: ['crew_operations', 'crew_scheduling', 'crew_tna', 'crew_payroll'],
+      crossIntelligence: 'none', billingCycle: 'monthly', operatingModels: [], employees: null, payrollCountry: '',
+    }));
+  }
+  target.searchParams.set('lang', locale);
+  return target.toString();
+}
+
 export default function ProductPage() {
+  const [selection, setSelection] = useState(0);
   const cta = useCta();
   const { locale, messages } = useWebsiteI18n();
+  const pricingHref = selectedPricing(productLayers[selection], locale);
   const sourceUi = copyMap[locale as keyof typeof copyMap] ?? getGeneratedLocalCopy(copyMap, generatedLocalCopy.copyMap, locale) ?? copyMap.en;
   const ui = mergeGeneratedCopy(sourceUi, bodyCopy[locale as keyof typeof bodyCopy]);
   const sourcePillars = localizedPillars[locale as keyof typeof localizedPillars] ?? getGeneratedLocalCopy(localizedPillars, generatedLocalCopy.localizedPillars, locale) ?? localizedPillars.en;
@@ -247,11 +278,20 @@ export default function ProductPage() {
     <div className="search-brand-page min-h-screen bg-[var(--navy-deep)]">
       <PageHero visibleOnServer compactMobileTop badge={`${ui.heroBadge} · ${operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].brand.eyebrow}`} title={<OperatorOpeningTitle text={openingCopy[locale as keyof typeof openingCopy].productTitle} accent={openingCopy[locale as keyof typeof openingCopy].productAccent} />} description={openingCopy[locale as keyof typeof openingCopy].productDescription}>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Button variant="cta" size="lg" href={PRICING_URL} trackingLabel="see_pricing_product_hero" trackingMetadata={{ page: "/product", destination: PRICING_URL }}>{messages.navbar.pricing}</Button>
+          <Button variant="cta" size="lg" href={pricingHref} trackingLabel="see_pricing_product_hero" trackingMetadata={{ page: "/product", destination: pricingHref }}>{messages.navbar.pricing}</Button>
           <BookDemoButton variant="outline-light" size="lg" onClick={() => cta("/demo", "book_demo_product_hero", { page: "/product" })} />
         </div>
       </PageHero>
 
+      <section className="mx-auto mb-16 max-w-4xl px-5 text-center">
+        <OperatingExample example={dinnerExample} onSelection={setSelection} />
+        <div className="mt-5">
+          <Button variant="cta" size="lg" href={pricingHref} trackingLabel="product_example_pricing" trackingMetadata={{ page: "/product", section: productLayers[selection] }}>
+            {messages.navbar.pricing} · {dinnerExample.steps[selection][0]}
+          </Button>
+          <p className="mt-3 text-sm text-[var(--text-supporting)]">{getCommercialCopy(locale).packageScope}</p>
+        </div>
+      </section>
       <PlatformOfferings showIntro={false} />
       <MessagingFeature locale={locale} compact />
 
@@ -353,7 +393,7 @@ export default function ProductPage() {
 
       <PageCTA title={openingCopy[locale as keyof typeof openingCopy].sharedTitle} description={getCommercialCopy(locale).sampleWalkthrough}>
         <BookDemoButton href={getLocalizedPathname('/demo', locale)} variant="cta" size="lg" trackingLabel="product_closing_walkthrough" trackingMetadata={{ destination: getLocalizedPathname('/demo', locale) }} />
-        <Button variant="outline-ink" size="lg" href={PRICING_URL} trackingLabel="see_pricing_product_closing" trackingMetadata={{ page: "/product", destination: PRICING_URL }}>{messages.navbar.pricing}</Button>
+        <Button variant="outline-ink" size="lg" href={pricingHref} trackingLabel="see_pricing_product_closing" trackingMetadata={{ page: "/product", destination: pricingHref }}>{messages.navbar.pricing}</Button>
       </PageCTA>
     </div>
   );

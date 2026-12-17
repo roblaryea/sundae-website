@@ -4,11 +4,14 @@ import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { motion, MotionConfig } from 'framer-motion'
+import { MotionConfig } from 'framer-motion'
 import { getLocalizedPathname, type WebsiteLocale } from '@/lib/i18n'
 import type { OperatorWorkflowCopy } from '@/lib/operatorWorkflowCopy'
 import { Button } from '@/components/ui/Button'
-import { CreamBreak } from '@/components/ui/CreamBreak'
+import Image from 'next/image'
+import { examples } from './workflowExamples'
+import { operatorNavigationCopy } from '@/content/operator-workflows/navigation'
+import styles from '@/styles/company.module.css'
 import { StaggerContainer, StaggerItem } from '@/components/ui/PageAnimations'
 import { BrandEmphasis } from '@/components/ui/BrandEmphasis'
 import brandEmphasis from '@/content/brand-emphasis.json'
@@ -63,6 +66,20 @@ export function OperatorWorkflowPage({
   const titleIndex = ['restaurant-management-platform', 'restaurant-task-management', 'restaurant-logbook', 'restaurant-tip-management'].indexOf(slug)
   const emphasis = brandEmphasis[locale as keyof typeof brandEmphasis][titleIndex]
   const demoHref = `${href('/demo')}?workflow=${encodeURIComponent(currentPath.split('/').filter(Boolean).at(-1) ?? '')}`
+  const entries = examples[locale as keyof typeof examples]
+  const daily = {
+    tasks: { photo: 'dining-candlelit', times: ['07:30', '07:36', '07:40'], notes: entries.slice(0, 3) },
+    logbook: { photo: 'dining-night', times: ['22:45', '07:15', '07:50'], notes: entries.slice(3, 6) },
+    tips: {
+      photo: 'service-warm', times: ['22:10', '22:15', '22:25'],
+      notes: [
+        <span key="rule">{entries[6]} · <bdi>AED 180</bdi></span>,
+        <bdi key="distribution">Maya · 8 h · AED 120<br />Leo · 4 h · AED 60</bdi>,
+        entries[7],
+      ],
+    },
+  }[proof]
+  const disclosure = operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].brand.illustrationDisclosure
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -77,34 +94,35 @@ export function OperatorWorkflowPage({
     <MotionConfig reducedMotion="user">
     <div className="search-brand-page min-h-screen overflow-x-hidden bg-[var(--navy-deep)] text-[var(--text-primary)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
-      <section className="search-hero relative overflow-hidden px-4 pb-20 pt-28 sm:px-6 lg:px-8 lg:pt-32">
-        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
-          <div>
-            <motion.p initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55 }} className="eyebrow search-hero-eyebrow mb-5">{eyebrow}</motion.p>
-            <motion.h1 initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.08 }} className="hero-h1 max-w-4xl text-balance"><BrandEmphasis text={title} phrase={emphasis} /></motion.h1>
-            <motion.p initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.16 }} className="body-xl mt-7 max-w-2xl text-[var(--text-supporting)]">{description}</motion.p>
-            <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.24 }} className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <BookDemoButton href={demoHref} variant="primary" size="lg" className="max-w-full whitespace-normal! text-center break-words" trackingLabel="operator_workflow_hero_primary" trackingMetadata={{ destination: demoHref }} />
-              <Button href={href('/crew')} variant="outline-light" size="lg" className="max-w-full whitespace-normal! text-center break-words" trackingLabel="operator_workflow_hero_crew" trackingMetadata={{ destination: href('/crew') }}>{shared.secondaryCta}</Button>
-            </motion.div>
+      <section className={`${styles.page} ${styles.opening}`}>
+        <div>
+          <p className="eyebrow">{eyebrow}</p>
+          <h1 className="font-display"><BrandEmphasis text={title} phrase={emphasis} /></h1>
+          <p>{description}</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <BookDemoButton href={demoHref} variant="primary" size="lg" className="max-w-full whitespace-normal! text-center break-words" trackingLabel="operator_workflow_hero_primary" trackingMetadata={{ destination: demoHref }} />
+            <Button href={href('/crew')} variant="outline-light" size="lg" className="max-w-full whitespace-normal! text-center break-words" trackingLabel="operator_workflow_hero_crew" trackingMetadata={{ destination: href('/crew') }}>{shared.secondaryCta}</Button>
+            {!crewScope && <Button href={href('/core')} variant="outline-light" size="lg">Sundae Core</Button>}
           </div>
-          <motion.div initial={false} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.2 }} className="border-s border-[var(--border-default)] ps-7 lg:ps-10">
-            <p className="eyebrow mb-6">{shared.rhythmEyebrow}</p>
-            <ol className="space-y-6">
-              {shared.steps.map((step, index) => (
-                <li key={step} className="flex items-start gap-4">
-                  <span className="font-display text-2xl italic search-rhythm-number">0{index + 1}</span>
-                  <span className="pt-1 text-lg font-medium text-[var(--text-primary)]">{step}</span>
-                </li>
-              ))}
-            </ol>
-          </motion.div>
         </div>
+        <figure className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--surface-faint)]">
+          <div className={`${styles.photo} aspect-[2.3/1]! rounded-none!`}>
+            <Image src={`/images/editorial/${daily.photo}.jpg`} fill alt="" priority sizes="(max-width: 1023px) 100vw, 540px" />
+          </div>
+          <p className="eyebrow px-5 pt-5 sm:px-7">{shared.rhythmEyebrow}</p>
+          <ol className="divide-y divide-[var(--border-default)] px-5 sm:px-7">
+            {daily.times.map((time, i) => (
+              <li key={time} className="grid grid-cols-[auto_1fr] items-baseline gap-5 py-4">
+                <time dir="ltr" className="font-semibold tabular-nums text-[var(--text-warm)]">{time}</time>
+                <span>{daily.notes[i]}</span>
+              </li>
+            ))}
+          </ol>
+          <figcaption className="px-5 pb-5 text-sm text-[var(--text-supporting)] sm:px-7">{disclosure}</figcaption>
+        </figure>
       </section>
 
       {crewScope && <CrewWorkflowCoverage locale={locale} scope={crewScope} handover={slug === 'restaurant-logbook'} />}
-
-      <CreamBreak eyebrow={shared.creamEyebrow} statement={shared.creamStatement} lede={shared.creamLede} />
 
       <NativeWorkflowProof locale={locale} view={proof} />
 
@@ -157,10 +175,10 @@ export function OperatorWorkflowPage({
           <h2 className="section-h2 mb-8">{shared.faqTitle}</h2>
           <div className="divide-y divide-[var(--border-default)] border-y border-[var(--border-default)]">
             {questions.map(({ question, answer }) => (
-              <div key={question} className="grid gap-3 py-6 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-10">
-                <h3 className="text-lg font-semibold">{question}</h3>
-                <p className="body-base text-[var(--text-supporting)]">{answer}</p>
-              </div>
+              <details key={question}>
+                <summary className="cursor-pointer py-5 text-lg font-semibold">{question}</summary>
+                <p className="body-base max-w-3xl pb-6 text-[var(--text-supporting)]">{answer}</p>
+              </details>
             ))}
           </div>
         </div>

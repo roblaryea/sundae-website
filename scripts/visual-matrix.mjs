@@ -10,7 +10,7 @@ import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const { values: opts } = parseArgs({ options: {
-  site: {type: 'string'}, base: {type: 'string'}, route: {type: 'string', multiple: true},
+  site: {type: 'string'}, device: {type:'string'}, base: {type: 'string'}, route: {type: 'string', multiple: true},
   all: {type: 'boolean'}, fixture: {type: 'string'}, out: {type: 'string'},
   reduced: {type: 'boolean'}, workers: {type: 'string'}, 'dry-run': {type: 'boolean'},
 } });
@@ -29,12 +29,15 @@ const marketingSample = ['/', '/product', '/core', '/product/pulse', '/product/i
 const routes = opts.route || (pricing ? ['/', '/simulator'] : opts.all
   ? JSON.parse(await readFile(new URL('./website-routes.json', import.meta.url), 'utf8')) : marketingSample);
 assert(routes.length && new Set(routes).size === routes.length && routes.every(path => new URL(path, base).pathname === path && path.startsWith('/')), 'Check route list');
+assert(!opts.device || ['mobile','desktop'].includes(opts.device), 'Unknown device');
 const jobs = [];
 for (const [width, height] of [[390,844], [1280,720]]) {
+  if (opts.device && (width === 390 ? 'mobile' : 'desktop') !== opts.device) continue;
   for (const theme of ['light', 'dark']) {
     for (const path of routes) jobs.push({width, height, theme, path});
   }
 }
+const expected = jobs.length;
 const out = resolve(opts.out || 'test-results/visual-matrix', opts.site, opts.reduced ? 'reduced' : 'standard');
 console.log(opts.site, base.origin, jobs.length, 'cases in', out);
 if (opts['dry-run']) {
@@ -85,6 +88,16 @@ async function menu(page, row, shot) {
     await expect(opener).toHaveAttribute('aria-expanded', 'true');
     const drawer = page.getByRole('dialog');
     await expect(drawer.getByRole('link', {name:'Pricing',exact:true})).toBeVisible();
+    if (!pricing) {
+      for (const name of ['Products','Solutions','Resources']) {
+        const trigger = drawer.getByRole('button', {name,exact:true});
+        await trigger.click();
+        await expect(trigger).toHaveAttribute('aria-expanded','true');
+        await shot('drawer-' + name);
+        await trigger.click();
+        await expect(trigger).toHaveAttribute('aria-expanded','false');
+      }
+    }
     await shot('drawer');
   } else if (!pricing) {
     const desktop = page.locator('[data-site-navigation="desktop"]');
@@ -161,6 +174,12 @@ async function check(job) {
       if (url.origin === base.origin && res.status() >= 400 && ['document','stylesheet','script','font','image','media'].includes(res.request().resourceType()))
         row.errors.push(res.status() + ' ' + url.pathname);
     });
+    // Vercel serves this analytics library at the edge. A local Next server has
+    // no such asset. Keep the real script and network checks on hosted builds.
+    if (!pricing && ['localhost','127.0.0.1'].includes(base.hostname)) {
+      await page.route(base.origin + '/_vercel/insights/script.js*', route =>
+        route.fulfill({ status:200, contentType:'application/javascript', body:'/* local review */' }));
+    }
     if (moneyFixture) await page.route('**/api/pricing/catalog/active*', route => route.fulfill({json:moneyFixture}));
     // Seed only once in this disposable context, leaving in-app preference changes observable.
     await context.addCookies([{name:'sundae_theme', value:theme, url:base.href}, ...(path === '/' ? [] : [{name:'sundae_cookie_consent',value:'declined',url:base.href}])]);
@@ -181,6 +200,7 @@ async function check(job) {
       assert.equal(new URL(page.url()).pathname.replace(/\/$/,''), path.replace(/\/$/,''), 'Unexpected redirect');
       await expect(page.locator('h1:visible').first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready.then(() => true));
+      if (!pricing && path === '/') await expect(page.locator('.shift-controls button')).toHaveCount(3);
       await hasTheme(page,theme);
       if (pricing && path === '/') await expect(page.getByTestId('location-count')).toBeEnabled({timeout:20000});
       if (path === '/') {
@@ -216,6 +236,46 @@ async function check(job) {
       if (path === '/') {
         await menu(page,row,shot);
         if (pricing) await pricingFlow(page,row,shot);
+        else {
+          const story = page.locator('.shift-story');
+          const film = story.locator('video');
+          const tabs = story.locator('.shift-controls button');
+          await story.scrollIntoViewIfNeeded();
+          if (opts.reduced) {
+            assert(await film.evaluate(video => video.paused), 'Unexpected motion on the reduced setting');
+            await expect(story.locator('.shift-pause')).toHaveCount(0);
+          } else {
+            await expect.poll(() => film.evaluate(video => video.readyState >= 2 && !video.paused)).toBe(true);
+          }
+          for (const step of [1,2,0]) {
+            await tabs.nth(step).click();
+            await expect(tabs.nth(step)).toHaveAttribute('aria-pressed','true');
+            await expect(story).toHaveAttribute('data-shift',String(step));
+            await expect.poll(() => film.evaluate(video => video.paused)).toBe(true);
+            await shot('service-' + step);
+          }
+          if (!opts.reduced) {
+            await story.getByRole('button',{name:'Play',exact:true}).click();
+            await expect.poll(() => film.evaluate(video => !video.paused)).toBe(true);
+          }
+        }
+      }
+      const examples = page.locator('[data-operating-example]');
+      row.exampleSteps = 0;
+      for (const example of await examples.all()) {
+        const display = example.locator('[aria-live="polite"]');
+        const controls = example.locator('button[aria-pressed]');
+        const seen = new Set();
+        for (const choice of await controls.all()) {
+          await choice.click();
+          await expect(choice).toHaveAttribute('aria-pressed','true');
+          await expect(example.locator('button[aria-pressed="true"]')).toHaveCount(1);
+          const content = await display.innerText();
+          assert(content.trim() && !seen.has(content), 'No change in the example');
+          seen.add(content);
+          row.exampleSteps++;
+        }
+        await shot('example-' + row.exampleSteps);
       }
       if (opts.all || path === '/') {
         for (const fraction of [0.5,1]) {
@@ -257,4 +317,4 @@ const report = {
 };
 await writeFile(join(out,'report.json'), JSON.stringify(report,null,2)+'\n');
 console.log(report.cases, 'checked,', report.failed, 'failed. Inspect screenshots and report.json in',out);
-if (report.failed || report.cases !== routes.length*4) process.exitCode=1;
+if (report.failed || report.cases !== expected) process.exitCode=1;

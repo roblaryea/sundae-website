@@ -50,11 +50,33 @@ export default function SolutionsHubPage() {
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--text-supporting)] sm:text-lg">{audience.solutions}</p>
           <div className="mt-7 flex flex-wrap gap-4">
             <BookDemoButton href={href('/demo')} variant="cta" size="lg" trackingLabel="solutions_primaryCta" />
-            <Button href="#by-role" variant="outline-light" size="lg">{nav.byRole}</Button>
+            <Button href="#by-segment" variant="outline-light" size="lg">{nav.bySegment}</Button>
+            <Button href="#role-directory" variant="outline-light" size="lg">{nav.byRole}</Button>
           </div>
         </div>
       </section>
 
+      <section className="px-6 py-12 lg:px-8" data-solutions-formats>
+        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-2 md:gap-16">
+          {[
+            { id: 'by-segment', title: nav.bySegment, links: nav.solutionsSegments },
+            { id: 'role-directory', title: nav.byRole, links: nav.solutionsRoles },
+          ].map(group => (
+            <div key={group.id} id={group.id} className="scroll-mt-28">
+              <h2 className="mb-5 font-display text-3xl font-medium text-[var(--text-primary)]">{group.title}</h2>
+              <ul className="divide-y divide-[var(--border-default)] border-y border-[var(--border-default)]">
+                {group.links.map(link => (
+                  <li key={link.href}>
+                    <Link href={href(link.href)} className={`${styles.link} flex min-h-14 items-center justify-between gap-4 py-3 text-lg font-medium text-[var(--text-primary)] hover:underline underline-offset-4`}>
+                      {link.name}<ArrowUpRight aria-hidden className="h-5 w-5 shrink-0 rtl:-scale-x-100" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
       <section className="px-6 py-16 lg:px-8" data-solutions-work>
         <div className="mx-auto max-w-6xl">
           <h2 className="section-h2 max-w-3xl">{workflow.links.title}</h2>
@@ -91,16 +113,6 @@ export default function SolutionsHubPage() {
       </section>
 
       <SectionPersonaSwitcher placement="solutions" />
-      <section className="px-6 pb-16 lg:px-8" data-solutions-formats>
-        <div className="mx-auto max-w-6xl">
-          <div className="mt-14 border-t border-[var(--border-emphasis)] pt-7">
-            <h3 className="eyebrow mb-5">{nav.bySegment}</h3>
-            <div className="flex flex-wrap gap-x-8 gap-y-5">
-              {nav.solutionsSegments.map(segment => <Link key={segment.href} href={href(segment.href)} className={`${styles.link} inline-flex items-center gap-2 text-base font-medium text-[var(--text-primary)] underline decoration-[var(--border-emphasis)] underline-offset-4`}>{segment.name}<ArrowUpRight aria-hidden className="h-4 w-4 rtl:-scale-x-100" /></Link>)}
-            </div>
-          </div>
-        </div>
-      </section>
       <OperatingCTA title={opening.demoTitle} description={shared.roleCtaDescription}>
         <BookDemoButton href={href('/demo')} variant="cta" size="lg" trackingLabel="solutions_closingPrimaryCta" />
         <Button href={href('/why-sundae')} variant="outline-ink" size="lg">{proof.whySundae}</Button>

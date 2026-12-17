@@ -4,9 +4,7 @@ import buyerBodyCopy from '@/content/buyer-depth/multi.json';
 
 import { getOperatorAudienceCopy } from '@/lib/operatorAudienceCopy';
 
-import { ThemedShot } from "@/components/ui/ThemedShot";
 import { SolutionPageLayout, type SolutionCopy } from "@/components/solutions/SolutionPageLayout";
-import { SectionProductGallery } from "@/components/home/sections/SectionProductGallery";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
 import { getGeneratedLocalCopy, mergeGeneratedCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_solutions_multi_location_groups_page'
@@ -187,5 +185,5 @@ export default function MultiLocationGroupsPage() {
   const opening = getOperatorAudienceCopy(locale);
   const sourceOpeningCopy = localizedCopy[locale as keyof typeof localizedCopy] ?? getGeneratedLocalCopy(localizedCopy, generatedLocalCopy.localizedCopy, locale) ?? localizedCopy.en;
   const copy = { ...sourceOpeningCopy, description: opening.multi };
-  return <SolutionPageLayout copy={mergeGeneratedCopy(copy, buyerBodyCopy[locale as keyof typeof buyerBodyCopy])} mockup={<ThemedShot framed priority width={1600} height={1000} dark="/images/product/2026-fresh/benchmark-overview-dark.png" light="/images/product/2026-fresh/benchmark-overview.png" alt="Benchmark - RevPASH index and peer-cohort comparison across every brand and market" />} gallery={<SectionProductGallery defaultPersona="multi_loc" />} />;
+  return <SolutionPageLayout copy={mergeGeneratedCopy(copy, buyerBodyCopy[locale as keyof typeof buyerBodyCopy])} audience="multi-location-groups" />;
 }

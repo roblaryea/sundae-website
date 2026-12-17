@@ -1,5 +1,7 @@
 "use client";
 
+import { OperatingExample } from "@/components/product/OperatingExample";
+import { productExamples } from "@/components/product/productExamples";
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import bodyCopy from '@/content/buyer-clarity/crew.json';
@@ -649,7 +651,7 @@ export default function CrewPage() {
         {/* ════════════════════════════════════════════════
             HERO - split column with Crew dashboard mockup
         ════════════════════════════════════════════════ */}
-        <section className="relative pt-32 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <section className="brand-editorial-wash relative py-16 px-5 sm:px-6 lg:px-8 overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,92,77,0.12),transparent_60%)]" />
 
           <div className="max-w-7xl mx-auto relative z-10 grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.3fr)] gap-10 lg:gap-12 items-center">
@@ -659,7 +661,7 @@ export default function CrewPage() {
                   {copy.badge}
                 </span>
               </motion.div>
-              <motion.h1 initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }} className="hero-h1 mb-6 text-balance">
+              <motion.h1 initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }} className="font-display font-medium text-[clamp(2.45rem,4.7vw,4.4rem)] leading-[1.04] tracking-tight mb-6 text-balance [overflow-wrap:anywhere]">
                 <span className="text-[var(--text-primary)]">{copy.heroLine1}</span>{" "}
                 <br />
                 <span className="italic text-[var(--text-warm)]">{copy.heroLine2}</span>
@@ -667,7 +669,7 @@ export default function CrewPage() {
               <motion.p initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.2 }} className="body-xl max-w-xl mb-8">
                 {copy.description}
               </motion.p>
-              <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.3 }} className="flex flex-col sm:flex-row gap-3">
+              <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.3 }} className="flex flex-wrap gap-3">
                   <BookDemoButton href={getLocalizedPathname("/demo", locale)} variant="primary" size="lg" trackingLabel="crew_hub_hero_primary" trackingMetadata={{ destination: "/demo" }} />
                   <Button href={getLocalizedPathname("/results", locale) + "#crew-workflows"} variant="outline-light" size="lg" trackingLabel="crew_hub_hero_secondary" trackingMetadata={{ destination: "/results#crew-workflows" }}>
                     {sharedBuyerCopy[locale as keyof typeof sharedBuyerCopy].proofLink}
@@ -682,26 +684,14 @@ export default function CrewPage() {
                 className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-xl"
               >
                 {copy.heroProof.map((p) => (
-                  <div key={p.label} className="rounded-xl bg-white/[0.04] dark:bg-white/[0.04] border border-[var(--border-default)] px-3 py-3">
+                  <div key={p.label} className="border-t border-[var(--border-emphasis)] py-3 [overflow-wrap:anywhere]">
                     <div className="text-2xl sm:text-[28px] font-bold leading-none text-[var(--text-primary)]">{p.value}</div>
-                    <div className="mt-1.5 text-[10.5px] uppercase tracking-[0.08em] text-[var(--text-muted)] font-semibold leading-tight">{p.label}</div>
+                    <div className="mt-1.5 text-sm text-[var(--text-supporting)] leading-tight">{p.label}</div>
                   </div>
                 ))}
               </motion.div>
             </div>
-            <motion.div initial={false} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.4 }} className="lg:pl-4" style={{ perspective: "1200px" }}>
-              <motion.div initial={{ rotateX: 6 }} animate={{ rotateX: 1.5 }} transition={{ duration: 1.2, delay: 0.5, ease: [0.25, 0.1, 0.25, 1] }}>
-                <figure data-crew-hero-proof>
-                  <div className="overflow-hidden rounded-2xl border brand-proof-frame bg-[#FAF7F2] shadow-[var(--shadow-xl)]">
-                    <Image src={taskCapture} alt={workflowProof.tasks} priority sizes="(max-width: 1024px) 100vw, 55vw" className="h-auto w-full" />
-                  </div>
-                  <figcaption className="mt-4 space-y-3 text-sm leading-relaxed text-[var(--text-supporting)]">
-                    <p>{workflowProof.disclosure}</p>
-                    <a href="/images/product/native-2026-11-16/tasks.png" target="_blank" rel="noreferrer" className="brand-proof-link inline-block font-semibold underline underline-offset-4">{workflowProof.openImage} ↗</a>
-                  </figcaption>
-                </figure>
-              </motion.div>
-            </motion.div>
+            <OperatingExample example={productExamples.crew} film="attendance" />
           </div>
         </section>
 
@@ -716,6 +706,16 @@ export default function CrewPage() {
               <h2 className="section-h2 text-balance mb-5">{copy.loopTitle}</h2>
               <p className="body-lg max-w-2xl mx-auto">{copy.loopDescription}</p>
             </FadeUp>
+
+            <figure className="mx-auto mb-12 max-w-4xl" data-crew-hero-proof>
+                  <div className="overflow-hidden rounded-2xl border brand-proof-frame bg-[#FAF7F2] shadow-[var(--shadow-xl)]">
+                    <Image src={taskCapture} alt={workflowProof.tasks} sizes="(max-width: 1024px) 100vw, 55vw" className="h-auto w-full" />
+                  </div>
+                  <figcaption className="mt-4 space-y-3 text-sm leading-relaxed text-[var(--text-supporting)]">
+                    <p>{workflowProof.disclosure}</p>
+                    <a href="/images/product/native-2026-11-16/tasks.png" target="_blank" rel="noreferrer" className="brand-proof-link inline-block font-semibold underline underline-offset-4">{workflowProof.openImage} ↗</a>
+                  </figcaption>
+                </figure>
 
             <div data-crew-operating-context className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2 md:gap-14">
               {[
@@ -1019,7 +1019,7 @@ export default function CrewPage() {
               <p className="eyebrow mb-4">{copy.ctaEyebrow}</p>
               <h2 className="section-h2 mb-4">{depth.crewCtaTitle}</h2>
               <p className="body-lg mb-10 max-w-xl mx-auto">{copy.ctaDescription}</p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <div className="flex flex-wrap gap-3 justify-center">
                   <BookDemoButton href={getLocalizedPathname("/demo", locale)} variant="cta" size="lg" trackingLabel="crew_hub_closing_primary" trackingMetadata={{ destination: "/demo" }} />
                   <Button href={getLocalizedPathname("/", locale)} variant="outline-light" size="lg" trackingLabel="crew_hub_closing_secondary" trackingMetadata={{ destination: "/" }}>
                     {copy.ctaSecondary}

@@ -38,12 +38,13 @@ export default function GettingStartedPage() {
 
   return (
     <div className="search-brand-page min-h-screen bg-[var(--navy-deep)]">
-      <GuidanceHero label={copy.startLabel} lead={copy.startLead} emphasis={copy.startEmphasis} description={copy.startBody}>
+      <GuidanceHero label={copy.startLabel} lead={copy.startLead} emphasis={copy.startEmphasis} description={copy.startBody}
+        chapters={onboarding.steps.map((step, index) => ({ id: 'step-' + (index + 1), title: step.title }))}>
         <BookDemoButton variant="cta" size="lg" href={local('/demo')} trackingLabel="book_demo_from_getting_started" className="max-w-full whitespace-normal! text-start" />
         <Button variant="outline-light" size="lg" href={simulator} trackingLabel="pricing_from_getting_started" className="max-w-full whitespace-normal! text-start">{commercial.viewEstimate}</Button>
       </GuidanceHero>
 
-      <section id="journey" className="px-6 py-16 sm:px-8 lg:px-12 lg:py-24" aria-labelledby="journey-title">
+      <section id="journey" className="px-5 py-12 sm:px-8 lg:px-12 lg:py-20" aria-labelledby="journey-title">
         <div className="mx-auto max-w-7xl">
           <GuidanceReveal className="mb-12 max-w-3xl">
             <h2 id="journey-title" className="font-display text-3xl leading-tight text-[var(--text-primary)] sm:text-5xl">{copy.sequenceTitle}</h2>
@@ -51,10 +52,10 @@ export default function GettingStartedPage() {
           </GuidanceReveal>
           <ol className="border-t border-[var(--border-default)]">
             {onboarding.steps.map((step, index) => (
-              <li key={step.title} id={`step-${index + 1}`} className="scroll-mt-28 border-b border-[var(--border-default)] py-10 sm:py-12">
+              <li key={step.title} id={`step-${index + 1}`} className="scroll-mt-28 border-b border-[var(--border-default)] py-7 target:border-[var(--service-accent)] sm:py-12">
                 <GuidanceReveal>
-                  <div className="grid gap-6 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[4rem_minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
-                    <span aria-hidden="true" className="font-display text-5xl leading-none text-[var(--text-warm)]">{String(index + 1).padStart(2, '0')}</span>
+                  <div className="grid gap-4 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[4rem_minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
+                    <span aria-hidden="true" className="font-mono text-xl leading-none text-[var(--service-accent)] sm:text-3xl">{String(index + 1).padStart(2, '0')}</span>
                     <div className="min-w-0">
                       <h3 className="max-w-lg font-display text-2xl leading-tight text-[var(--text-primary)] sm:text-3xl">{step.title}</h3>
                       <p className="mt-4 max-w-lg text-base leading-relaxed text-[var(--text-muted)]">{step.subtitle}</p>
@@ -87,23 +88,23 @@ export default function GettingStartedPage() {
         </div>
       </section>
 
-      <section id="starting-point" className="bg-[#F7F2E9] px-6 py-16 text-[#241D17] sm:px-8 lg:px-12 lg:py-24" aria-labelledby="starting-point-title">
+      <section id="starting-point" className="bg-[var(--navy)] px-5 py-12 text-[var(--text-primary)] sm:px-8 lg:px-12 lg:py-20" aria-labelledby="starting-point-title">
         <div className="mx-auto max-w-7xl">
           <GuidanceReveal><h2 id="starting-point-title" className="max-w-4xl font-display text-4xl leading-tight sm:text-5xl">{copy.choiceTitle}</h2></GuidanceReveal>
-          <div className="mt-12 grid divide-y divide-[#241D17]/20 border-y border-[#241D17]/20 lg:grid-cols-3 lg:divide-x lg:divide-y-0 rtl:lg:divide-x-reverse">
+          <div className="mt-12 grid divide-y divide-[var(--border-default)] border-y border-[var(--border-default)] lg:grid-cols-3 lg:divide-x lg:divide-y-0 rtl:lg:divide-x-reverse">
             {choices.map(choice => (
               <GuidanceReveal key={choice.title} className="flex flex-col items-start py-8 lg:px-8 lg:first:ps-0 lg:last:pe-0 lg:py-10">
                 <h3 className="font-display text-3xl">{choice.title}</h3>
-                <p className="mb-7 mt-5 max-w-sm flex-1 text-lg leading-relaxed text-[#241D17]/80">{choice.description}</p>
-                <Button href={local(choice.href)} variant="outline-ink" trackingLabel="getting_started_product_choice" trackingMetadata={{ destination: choice.href }} className="max-w-full whitespace-normal! text-start">{choice.cta} →</Button>
+                <p className="mb-7 mt-5 max-w-sm flex-1 text-lg leading-relaxed text-[var(--text-secondary)]">{choice.description}</p>
+                <Button href={local(choice.href)} variant="outline-light" trackingLabel="getting_started_product_choice" trackingMetadata={{ destination: choice.href }} className="max-w-full whitespace-normal! text-start">{choice.cta} <span aria-hidden="true" className="rtl:rotate-180">→</span></Button>
               </GuidanceReveal>
             ))}
           </div>
-          <GuidanceReveal className="mt-12 grid gap-5 border-t border-[#241D17]/20 pt-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
-            <h3 className="font-display text-2xl text-[#845128]">{copy.implementationTitle}</h3>
+          <GuidanceReveal className="mt-12 grid gap-5 border-t border-[var(--border-default)] pt-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
+            <h3 className="font-display text-2xl text-[var(--text-warm)]">{copy.implementationTitle}</h3>
             <div>
-              <p className="max-w-2xl text-lg leading-relaxed text-[#241D17]/80">{commercial.setup}</p>
-              <Button href={simulator} variant="outline-ink" trackingLabel="implementation_estimate_from_getting_started" className="mt-6 max-w-full whitespace-normal! text-start">{commercial.viewEstimate} →</Button>
+              <p className="max-w-2xl text-lg leading-relaxed text-[var(--text-secondary)]">{commercial.setup}</p>
+              <Button href={simulator} variant="outline-light" trackingLabel="implementation_estimate_from_getting_started" className="mt-6 max-w-full whitespace-normal! text-start">{commercial.viewEstimate} <span aria-hidden="true" className="rtl:rotate-180">→</span></Button>
             </div>
           </GuidanceReveal>
         </div>
