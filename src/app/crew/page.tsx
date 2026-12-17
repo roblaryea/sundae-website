@@ -1,7 +1,11 @@
 "use client";
 
-import { OperatingExample } from "@/components/product/OperatingExample";
-import { productExamples } from "@/components/product/productExamples";
+import Link from 'next/link';
+import { ArrowUpRight, Plus } from 'lucide-react';
+import { ShiftTimeline } from './ShiftTimeline';
+import { WorkflowGallery } from './WorkflowGallery';
+import { buildPricingEntryUrl } from '@/lib/pricingNavigation';
+import s from './CrewHub.module.css';
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import bodyCopy from '@/content/buyer-clarity/crew.json';
@@ -14,46 +18,17 @@ import { operatorNavigationCopy } from '@/content/operator-workflows/navigation'
 import { OperatorWorkflowLinks } from '@/components/seo/OperatorWorkflowLinks';
 import { MessagingFeature } from '@/components/seo/MessagingFeature';
 
-import Image from 'next/image';
-import { motion, MotionConfig } from "framer-motion";
 import { Button } from "@/components/ui/Button";
-import { SundaeIcon, type SundaeIconName } from "@/components/icons";
-import { FadeUp, StaggerContainer, StaggerItem } from "@/components/ui/PageAnimations";
 import sharedBuyerCopy from '@/content/buyer-clarity/shared.json';
 import { getLocalizedPathname } from '@/lib/i18n';
 import { getCommercialCopy } from '@/lib/pricing/commercialCopy';
 import { crewNavLocales } from '@/lib/crewNavLocales';
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
-import { NativeWorkflowProof } from '@/components/seo/NativeWorkflowProof';
 import { CrewWorkflowCoverage } from '@/components/seo/CrewWorkflowCoverage';
-import workflowProofCopy from '@/content/workflow-proof.json';
-import taskCapture from '../../../public/images/product/native-2026-11-16/tasks.png';
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_crew_page'
-import { CreamBreak } from "@/components/ui/CreamBreak";
-import { crewCreamCopy } from "./crewCreamCopy";
 import { balanceSentences } from '@/lib/balanceSentences';
 import { getPositioningCopy } from '@/lib/positioningCopy';
-
-/* ─── Structural data (icons / accents stay constant across locales) ─── */
-
-const featurePillars = [
-  { icon: "operators" as SundaeIconName, accent: "from-[#1C47FF] to-[#3B82F6]" },
-  { icon: "speed" as SundaeIconName, accent: "from-[#0EA5E9] to-[#0284C7]" },
-  { icon: "finance" as SundaeIconName, accent: "from-[#22C55E] to-[#16A34A]" },
-  { icon: "support" as SundaeIconName, accent: "from-[#A855F7] to-[#7C3AED]" },
-  { icon: "intelligence" as SundaeIconName, accent: "from-[#EC4899] to-[#BE185D]" },
-  { icon: "integration" as SundaeIconName, accent: "from-[#F59E0B] to-[#D97706]" },
-];
-
-const moduleAccents = [
-  "from-[#1C47FF] to-[#3B82F6]", // 01 Crew Starter - electric blue
-  "from-[#0EA5E9] to-[#0284C7]", // 02 Crew Scheduling - sky
-  "from-[#22C55E] to-[#16A34A]", // 03 Crew Operations - green
-  "from-[#A855F7] to-[#7C3AED]", // 04 Crew T&A - purple
-  "from-[#F59E0B] to-[#D97706]", // 05 Crew Payroll - amber
-  "from-[#EC4899] to-[#BE185D]", // 06 Crew People Intelligence - pink
-] as const;
 
 /* ─── i18n copy ─── */
 
@@ -146,7 +121,7 @@ const localizedCopy: Record<"en" | "ar" | "fr" | "es", LocalizedCrew> = {
     secondaryCta: "See Crew in Action",
     heroProof: [
       { value: "5", label: "Payroll regions in production" },
-      { value: "36", label: "Countries covered for payroll" },
+      { value: "36+", label: "Countries covered for payroll" },
       { value: "5", label: "Statutory filing formats" },
       { value: "9+", label: "Year-end form types" },
     ],
@@ -160,14 +135,14 @@ const localizedCopy: Record<"en" | "ar" | "fr" | "es", LocalizedCrew> = {
     loopRightBody: "Every shift, hour, swap, attestation, and payroll cycle is signal. Labor Intelligence reads it. Pulse pages it. Foresight forecasts on it. The whole platform gets sharper.",
     loopClosing: "Same workforce data. Compounding intelligence.",
 
-    pillarsEyebrow: "WHAT SHIPS TODAY",
+    pillarsEyebrow: "WORKFORCE OPERATIONS",
     pillarsTitle: "Six surfaces. One operational layer.",
     pillarsDescription: "Production-grade surfaces with audit-ready workflows - built for daily operator use, not for demos.",
     pillars: [
       { title: "Scheduling", body: "AI Builder composes the schedule from demand forecast, role mix, and eligibility - then the manager edits the four view modes that matter (overview, by-person, by-shift, by-role). Recurrence, eligibility checks, conflict warnings, public-holiday overlays.", chips: ["AI Builder", "4 view modes", "Demand-matched", "Recurrence"] },
       { title: "Time & Attendance", body: "Mobile PWA clock-in with geo-fence and WebAuthn biometric. Break tracking, missed-punch flow, manager approval. Live trust scores feeding Workforce Health.", chips: ["Mobile PWA", "Geo-fence", "Biometric", "Trust scores"] },
       { title: "Payroll Readiness & Exports", body: "Provider-neutral payroll readiness, statutory export, and partner handoff workflows. Multi-region packs cover United States, Canada, United Kingdom, European Union, and GCC patterns with NACHA, EFT, HMRC RTI, SEPA, WPS and year-end form surfaces where configured. Pack-driven, not hardcoded.", chips: ["Multi-region", "Statutory exports", "Partner handoff", "AI assist"] },
-      { title: "Hire-to-Retire", body: "Every stage of the workforce lifecycle in one place. Recruiting, background checks, onboarding, performance reviews, compensation, talent 9-box, internal mobility, referrals, training, skills, attestations, helpdesk with SLAs, disciplinary, anonymous whistleblower, expenses, loans, tip pools, offboarding, gratuity, final settlement.", chips: ["Onboarding", "Performance", "Talent 9-box", "Offboarding"] },
+      { title: "People & HR", body: "Every stage of the workforce lifecycle in one place. Recruiting, background checks, onboarding, performance reviews, compensation, talent 9-box, internal mobility, referrals, training, skills, attestations, helpdesk with SLAs, disciplinary, anonymous whistleblower, expenses, loans, tip pools, offboarding, gratuity, final settlement.", chips: ["Onboarding", "Performance", "Talent 9-box", "Offboarding"] },
       { title: "Crew Coach + Decision Replay", body: "Crew Coach is your AI partner across the workforce domain - natural-language requests, source-cited answers, recommendations a manager can defend. Decision Replay logs every action: who decided, what changed, what the model said. Audit-ready by default.", chips: ["AI assistant", "Source-cited", "Replay log", "Audit-ready"] },
       { title: "Workflow + Approvals Builders", body: "No-code builders for approval chains and multi-step workflows. Span-of-control awareness from the org tree. Photo-card org view with reassign + cascade preview.", chips: ["No-code", "Org-aware", "Cascade preview", "Audit trail"] },
     ],
@@ -220,27 +195,27 @@ const localizedCopy: Record<"en" | "ar" | "fr" | "es", LocalizedCrew> = {
     modulesTitle: "Six Crew SKUs. Three bundles. Free portal for every employee.",
     modulesDescription: "Start with Crew Starter, add focused workforce SKUs, or bundle the operating layer when you are ready to close the loop.",
     modules: [
-      { name: "Crew Starter", tagline: "Entry workforce self-service.", included: ["People basics", "Time-off", "Basic scheduling", "Employee self-service"] },
-      { name: "Crew Schedule", tagline: "Demand-matched labor planning.", included: ["AI Builder", "Availability + swaps", "Shift offers", "Templates", "Manager approvals"] },
+      { name: "Crew Starter", tagline: "Employee records and self-service.", included: ["People basics", "Time-off", "Basic scheduling", "Employee self-service"] },
+      { name: "Crew Schedule", tagline: "Plan shifts around demand.", included: ["AI Builder", "Availability + swaps", "Shift offers", "Templates", "Manager approvals"] },
       { name: "Crew Manage", tagline: "HR operations and casework.", included: ["Credentials + assets", "Attestations + e-sign", "Ask-HR helpdesk", "Onboarding → offboarding", "Workflow builders"] },
       { name: "Crew Time", tagline: "Clock-in, attendance, variance.", included: ["Mobile PWA clock-in", "Geo-fence + biometric", "Break tracking", "Variance + trust scores", "Payroll readiness"] },
       { name: "Crew Pay", tagline: "Readiness, exports, partner handoff.", included: ["Multi-region packs", "NACHA · EFT · HMRC RTI · SEPA · WPS", "Payslips + employee portal", "Year-end surfaces", "Final pay workflows"] },
-      { name: "Crew People", tagline: "Strategic HR and talent layer.", included: ["Performance", "Benefits + compensation", "Talent review", "Surveys + recruiting", "Training + recognition"] },
+      { name: "Crew People", tagline: "Reviews, benefits and staff development.", included: ["Performance", "Benefits + compensation", "Talent review", "Surveys + recruiting", "Training + recognition"] },
     ],
     bundleLabel: "Schedule & Time · Crew Operating · Crew Complete",
     bundleDescription: "Schedule & Time pairs Schedule with Time. Crew Operating combines Manage, Time and Pay. Crew Complete adds People for the full workforce intelligence loop. Each bundle carries its own net price - it is not a discount applied to the SKUs inside it.",
     freeTierLabel: "Free for every employee",
-    freeTierDescription: "Every Crew employee gets a free Sundae self-service account - view shifts, request time-off, view payslips, clock in. Bottom-up workforce identity, included.",
+    freeTierDescription: "Staff can use their free Sundae account to view shifts, request time off, check payslips and clock in.",
 
     personasEyebrow: "WHO RUNS CREW",
     personasTitle: "Built for the people who actually run the floor.",
     personasDescription: "Five roles. Five scoped views. One source of truth.",
     personas: [
-      { title: "HR & People Lead", outcome: "Hire-to-retire in one platform - onboarding, performance, talent, payroll readiness, offboarding - feeding Labor Intelligence in the same breath.", metric: "60+ HR surfaces" },
-      { title: "Operations Manager", outcome: "Schedule for demand, not for last week. AI Builder, eligibility-checked assignment, swap marketplace, manager actions queue.", metric: "AI-built schedules" },
-      { title: "Payroll Admin", outcome: "Close payroll readiness without spreadsheet chaos. Multi-region packs - US, Canada, UK, EU, GCC - organize statutory exports, year-end surfaces, evidence, and partner handoff workflows.", metric: "US · CA · UK · EU · GCC" },
+      { title: "HR & People Lead", outcome: "Keep hiring, onboarding, reviews and departures in one employee record. Follow up on missing documents before they delay a shift.", metric: "60+ HR surfaces" },
+      { title: "Operations Manager", outcome: "Check demand and availability before publishing the schedule. Review shift swaps and resolve gaps in coverage.", metric: "AI-built schedules" },
+      { title: "Payroll Admin", outcome: "Check approved hours, payslips and supporting records together. Review the files your local payroll provider needs.", metric: "US · CA · UK · EU · GCC" },
       { title: "Finance Lead / CFO", outcome: "Close the month across every jurisdiction on the same readiness check. AI-explained cycle preview, proof packs per close, statutory exports + year-end forms standardized - month-end without the per-region scramble.", metric: "Multi-region close control" },
-      { title: "Employees", outcome: "Free Sundae self-service portal. View shift, request time-off, swap, see payslip, attest policies, clock in via mobile PWA with biometric.", metric: "Free · always" },
+      { title: "Employees", outcome: "Check the next shift, request time off or a swap, clock in and find payslips from a phone.", metric: "Free · always" },
     ],
 
     byohrEyebrow: "ALREADY ON BAYZAT, PERSONIO, OR GUSTO?",
@@ -401,7 +376,7 @@ const localizedCopy: Record<"en" | "ar" | "fr" | "es", LocalizedCrew> = {
       { title: "Planification", body: "AI Builder compose le planning depuis prévision demande, mix de rôles et éligibilité - puis le manager édite les quatre modes (vue d'ensemble, par personne, par service, par rôle). Récurrence, contrôles d'éligibilité, alertes conflits, jours fériés.", chips: ["AI Builder", "4 modes", "Demande-adapté", "Récurrence"] },
       { title: "Temps & Présence", body: "PWA mobile pour pointage avec géo-fence et biométrie WebAuthn. Pauses, flux pointage manqué, approbation manager. Scores de confiance live alimentant Workforce Health.", chips: ["PWA mobile", "Géo-fence", "Biométrie", "Scores"] },
       { title: "Préparation paie & exports", body: "Préparation paie neutre fournisseur, exports statutaires et handoff partenaire. Les packs multi-régions couvrent les patterns États-Unis, Canada, Royaume-Uni, Union européenne et GCC avec surfaces NACHA, EFT, HMRC RTI, SEPA, WPS et fin d'année quand configurées. Pack-driven, pas hardcodé.", chips: ["Multi-régions", "Exports statutaires", "Handoff partenaire", "Assist IA"] },
-      { title: "Hire-to-Retire", body: "Chaque étape du cycle de vie main-d'œuvre au même endroit. Recrutement, background checks, onboarding, performance, compensation, 9-box talents, mobilité interne, recommandations, formation, compétences, attestations, helpdesk SLA, disciplinaire, alertes anonymes, dépenses, prêts, pools pourboires, offboarding, gratuity, règlement final.", chips: ["Onboarding", "Performance", "9-box", "Offboarding"] },
+      { title: "People & HR", body: "Chaque étape du cycle de vie main-d'œuvre au même endroit. Recrutement, background checks, onboarding, performance, compensation, 9-box talents, mobilité interne, recommandations, formation, compétences, attestations, helpdesk SLA, disciplinaire, alertes anonymes, dépenses, prêts, pools pourboires, offboarding, gratuity, règlement final.", chips: ["Onboarding", "Performance", "9-box", "Offboarding"] },
       { title: "Crew Coach + Decision Replay", body: "Crew Coach est votre partenaire IA sur le domaine main-d'œuvre - requêtes en langage naturel, réponses sourcées, recommandations qu'un manager peut défendre. Decision Replay journalise chaque action : qui décide, quoi change, ce que dit le modèle. Prêt audit par défaut.", chips: ["Assistant IA", "Sourcé", "Replay log", "Prêt audit"] },
       { title: "Builders Workflow + Approvals", body: "No-code pour chaînes d'approbation et workflows multi-étapes. Conscient du span-of-control depuis l'org tree. Vue carte-photo avec réassignation + aperçu cascade.", chips: ["No-code", "Org-aware", "Cascade", "Audit trail"] },
     ],
@@ -518,7 +493,7 @@ const localizedCopy: Record<"en" | "ar" | "fr" | "es", LocalizedCrew> = {
       { title: "Horarios", body: "AI Builder compone el horario desde pronóstico de demanda, mix de roles y elegibilidad - luego el manager edita los cuatro modos (vista general, por persona, por turno, por rol). Recurrencia, verificación elegibilidad, alertas conflicto, festivos.", chips: ["AI Builder", "4 modos", "Demanda-ajustado", "Recurrencia"] },
       { title: "Tiempo y Asistencia", body: "PWA móvil para fichar con geo-cerca y biometría WebAuthn. Descansos, flujo de fichaje perdido, aprobación manager. Scores de confianza en vivo alimentando Workforce Health.", chips: ["PWA móvil", "Geo-cerca", "Biometría", "Scores"] },
       { title: "Preparación de nómina y exportes", body: "Preparación de nómina neutral al proveedor, exportes estatutarios y handoff a partners. Los paquetes multi-región cubren patrones de Estados Unidos, Canadá, Reino Unido, Unión Europea y GCC con superficies NACHA, EFT, HMRC RTI, SEPA, WPS y fin de año cuando están configuradas. Driven por paquetes, no hardcodeado.", chips: ["Multi-región", "Exportes estatutarios", "Handoff partner", "Asist IA"] },
-      { title: "Hire-to-Retire", body: "Cada etapa del ciclo de vida de la fuerza laboral en un solo lugar. Reclutamiento, background checks, onboarding, performance, compensación, talento 9-box, movilidad interna, referidos, formación, habilidades, attestations, helpdesk con SLA, disciplinarios, denuncias anónimas, gastos, préstamos, pools de propinas, offboarding, gratuity, liquidación final.", chips: ["Onboarding", "Performance", "9-box", "Offboarding"] },
+      { title: "People & HR", body: "Cada etapa del ciclo de vida de la fuerza laboral en un solo lugar. Reclutamiento, background checks, onboarding, performance, compensación, talento 9-box, movilidad interna, referidos, formación, habilidades, attestations, helpdesk con SLA, disciplinarios, denuncias anónimas, gastos, préstamos, pools de propinas, offboarding, gratuity, liquidación final.", chips: ["Onboarding", "Performance", "9-box", "Offboarding"] },
       { title: "Crew Coach + Decision Replay", body: "Crew Coach es tu socio IA en el dominio de fuerza laboral - solicitudes en lenguaje natural, respuestas con fuente, recomendaciones que un manager puede defender. Decision Replay registra cada acción: quién decide, qué cambia, qué dijo el modelo. Listo para auditoría por defecto.", chips: ["Asistente IA", "Con fuente", "Registro replay", "Auditable"] },
       { title: "Builders Workflow + Aprobaciones", body: "Builders no-code para cadenas de aprobación y workflows multi-paso. Conciencia de span-of-control desde el org tree. Vista tarjeta-foto con reasignación + preview cascada.", chips: ["No-code", "Org-aware", "Cascada", "Audit trail"] },
     ],
@@ -609,7 +584,6 @@ const localizedCopy: Record<"en" | "ar" | "fr" | "es", LocalizedCrew> = {
 
 export default function CrewPage() {
   const { locale } = useWebsiteI18n();
-  const workflowProof = workflowProofCopy[locale as keyof typeof workflowProofCopy];
   const sourceCopy = localizedCopy[locale as keyof typeof localizedCopy] ?? getGeneratedLocalCopy(localizedCopy, generatedLocalCopy.localizedCopy, locale) ?? localizedCopy.en;
   const positioning = getPositioningCopy(locale).critical;
   const commercial = getCommercialCopy(locale);
@@ -621,7 +595,6 @@ export default function CrewPage() {
     ...sourceCopy,
     ...deeper,
     pillarsTitle: deeper.pillarsTitle,
-    pillarsDescription: openingCopy[locale as keyof typeof openingCopy].crewDescription,
     pillars: sourceCopy.pillars.map((item, index) => ({ ...item,
       title: index === 2 ? payrollTitle : index === 4 ? deeper.coachTitle : index === 5 ? deeper.workflowTitle : item.title,
       body: [audience.scheduling, audience.attendance, commercial.payroll, audience.people, deeper.coachBody, deeper.workflowBody][index],
@@ -629,10 +602,7 @@ export default function CrewPage() {
     payrollTitle,
     payrollDescription: commercial.payroll,
     modulesTitle: 'Sundae Crew',
-    modulesDescription: openingCopy[locale as keyof typeof openingCopy].crewDescription,
     bundleDescription: commercial.extraLocations,
-    retiresItems: sourceCopy.retiresItems.map((item, index) => ({ ...item,
-      body: [audience.scheduling, audience.attendance, commercial.payroll, audience.people, operatorText(item.body), audience.peopleIntelligence][index] })),
     personas: sourceCopy.personas.map((item, index) => ({ ...item, outcome: index === 3 ? deeper.financeOutcome : operatorText(item.outcome) })),
     modules: sourceCopy.modules.map(item => ({ ...item, included: item.included.map(operatorText) })),
     heroLine1: operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].brand.crewHeadline,
@@ -640,395 +610,207 @@ export default function CrewPage() {
     description: openingCopy[locale as keyof typeof openingCopy].crewDescription,
     loopEyebrow: positioning.crewExecutionEyebrow,
     loopTitle: openingCopy[locale as keyof typeof openingCopy].sharedTitle,
-    loopDescription: openingCopy[locale as keyof typeof openingCopy].sharedDescription,
   };
   const depth = depthCopy[locale as keyof typeof depthCopy];
-  const cream = crewCreamCopy[locale as keyof typeof crewCreamCopy] ?? crewCreamCopy.en;
+  const nav = crewNavLocales[locale as keyof typeof crewNavLocales];
+  const number = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 });
+  const actions = (
+    <div className={s.actions}>
+      <BookDemoButton href={getLocalizedPathname("/demo", locale)} variant="primary" size="lg" trackingLabel="crew_hub_hero_primary" trackingMetadata={{ destination: "/demo" }} />
+      <Button href={getLocalizedPathname("/results", locale) + "#crew-workflows"} variant="outline-light" size="lg" trackingLabel="crew_hub_hero_secondary" trackingMetadata={{ destination: "/results#crew-workflows" }}>
+        {sharedBuyerCopy[locale as keyof typeof sharedBuyerCopy].proofLink}
+      </Button>
+    </div>
+  );
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[var(--navy-deep)] overflow-x-hidden">
-        {/* ════════════════════════════════════════════════
-            HERO - split column with Crew dashboard mockup
-        ════════════════════════════════════════════════ */}
-        <section className="brand-editorial-wash relative py-16 px-5 sm:px-6 lg:px-8 overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,92,77,0.12),transparent_60%)]" />
+    <div className={s.hub}>
+      <section className={s.opening}>
+        <div className={s.wrap}>
+          <div className={s.hero}>
+            <div className={s.story}>
+              <p className={s.kicker}>{copy.badge}</p>
+              <h1>{copy.heroLine1} <em>{copy.heroLine2}</em></h1>
+              <p className={s.lede}>{copy.description}</p>
+              {actions}
+            </div>
+            <ShiftTimeline />
+          </div>
+          <nav aria-label={copy.modulesTitle} className={s.nav} data-crew-nav>
+            {nav.crewList.map(item => <Link key={item.href} href={getLocalizedPathname(item.href, locale)}>
+              {item.name}<ArrowUpRight aria-hidden size={18} className="rtl:-scale-x-100" />
+            </Link>)}
+          </nav>
+        </div>
+      </section>
 
-          <div className="max-w-7xl mx-auto relative z-10 grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.3fr)] gap-10 lg:gap-12 items-center">
+      <WorkflowGallery />
+
+      <section className={s.section} id="crew-work">
+        <div className={s.split}>
+          <div>
+            <p className={s.kicker}>{copy.pillarsEyebrow}</p>
+            <h2 className="section-h2">{copy.pillarsTitle}</h2>
+            <p className={s.lede}>{copy.personasDescription}</p>
+          </div>
+          <div className={s.index}>
+            {copy.pillars.map(({ title, body, chips }, index) => (
+              <details key={title} open={index === 0}>
+                <summary>
+                  <span aria-hidden>{number.format(index + 1)}</span>
+                  <strong>{title}</strong>
+                  <Plus size={19} aria-hidden />
+                </summary>
+                <div>
+                  <p>{body}</p>
+                  <p className={s.meta}>{chips.join(' · ')}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <MessagingFeature locale={locale} />
+
+      <section className={s.section} id="crew-roles">
+        <div className={s.split}>
+          <div>
+            <p className={s.kicker}>{copy.personasEyebrow}</p>
+            <h2 className="section-h2">{copy.personasTitle}</h2>
+            <p className={s.lede}>{audience.peopleIntelligence}</p>
+            <Link href={getLocalizedPathname('/crew/people-intelligence', locale)} className={s.action}>
+              {nav.crewList.find(link => link.href === '/crew/people-intelligence')?.name}<ArrowUpRight size={18} aria-hidden className="rtl:-scale-x-100" />
+            </Link>
+          </div>
+          <dl className={s.rows}>
+            {copy.personas.map(item => <div key={item.title}>
+              <dt>{item.title}</dt><dd>{item.outcome}</dd>
+            </div>)}
+          </dl>
+        </div>
+      </section>
+
+      <section className={s.payroll} id="crew-payroll">
+        <div className={s.wrap}>
+          <div className={s.galleryIntro}>
             <div>
-              <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="mb-6">
-                <span className="inline-flex items-center gap-2.5 text-[11.5px] font-semibold uppercase tracking-[0.22em] text-[var(--text-secondary)]">
-                  {copy.badge}
-                </span>
-              </motion.div>
-              <motion.h1 initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }} className="font-display font-medium text-[clamp(2.45rem,4.7vw,4.4rem)] leading-[1.04] tracking-tight mb-6 text-balance [overflow-wrap:anywhere]">
-                <span className="text-[var(--text-primary)]">{copy.heroLine1}</span>{" "}
-                <br />
-                <span className="italic text-[var(--text-warm)]">{copy.heroLine2}</span>
-              </motion.h1>
-              <motion.p initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.2 }} className="body-xl max-w-xl mb-8">
-                {copy.description}
-              </motion.p>
-              <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.3 }} className="flex flex-wrap gap-3">
-                  <BookDemoButton href={getLocalizedPathname("/demo", locale)} variant="primary" size="lg" trackingLabel="crew_hub_hero_primary" trackingMetadata={{ destination: "/demo" }} />
-                  <Button href={getLocalizedPathname("/results", locale) + "#crew-workflows"} variant="outline-light" size="lg" trackingLabel="crew_hub_hero_secondary" trackingMetadata={{ destination: "/results#crew-workflows" }}>
-                    {sharedBuyerCopy[locale as keyof typeof sharedBuyerCopy].proofLink}
-                  </Button>
-              </motion.div>
-
-              {/* Hero proof strip - quantified depth of the multi-region payroll shipment */}
-              <motion.div
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.45 }}
-                className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-xl"
-              >
-                {copy.heroProof.map((p) => (
-                  <div key={p.label} className="border-t border-[var(--border-emphasis)] py-3 [overflow-wrap:anywhere]">
-                    <div className="text-2xl sm:text-[28px] font-bold leading-none text-[var(--text-primary)]">{p.value}</div>
-                    <div className="mt-1.5 text-sm text-[var(--text-supporting)] leading-tight">{p.label}</div>
-                  </div>
-                ))}
-              </motion.div>
+              <p className={s.kicker}>{copy.payrollEyebrow}</p>
+              <h2 className="section-h2">{copy.payrollTitle}</h2>
             </div>
-            <OperatingExample example={productExamples.crew} film="attendance" />
+            <div>
+              <p className={s.lede}>{copy.payrollDescription}</p>
+              <Link className={s.action} href={getLocalizedPathname('/crew/payroll', locale)}>
+                Crew Pay<ArrowUpRight aria-hidden size={18} className="rtl:-scale-x-100" />
+              </Link>
+            </div>
           </div>
-        </section>
-
-        {/* ════════════════════════════════════════════════
-            THE LOOP - strategic framing
-        ════════════════════════════════════════════════ */}
-        <section className="relative py-20 px-4 sm:px-6 lg:px-8">
-          <div className="absolute inset-0 bg-mesh" />
-          <div className="relative z-10 max-w-7xl mx-auto">
-            <FadeUp className="text-center max-w-3xl mx-auto mb-14">
-              <p className="eyebrow mb-4">{copy.loopEyebrow}</p>
-              <h2 className="section-h2 text-balance mb-5">{copy.loopTitle}</h2>
-              <p className="body-lg max-w-2xl mx-auto">{copy.loopDescription}</p>
-            </FadeUp>
-
-            <figure className="mx-auto mb-12 max-w-4xl" data-crew-hero-proof>
-                  <div className="overflow-hidden rounded-2xl border brand-proof-frame bg-[#FAF7F2] shadow-[var(--shadow-xl)]">
-                    <Image src={taskCapture} alt={workflowProof.tasks} sizes="(max-width: 1024px) 100vw, 55vw" className="h-auto w-full" />
-                  </div>
-                  <figcaption className="mt-4 space-y-3 text-sm leading-relaxed text-[var(--text-supporting)]">
-                    <p>{workflowProof.disclosure}</p>
-                    <a href="/images/product/native-2026-11-16/tasks.png" target="_blank" rel="noreferrer" className="brand-proof-link inline-block font-semibold underline underline-offset-4">{workflowProof.openImage} ↗</a>
-                  </figcaption>
-                </figure>
-
-            <div data-crew-operating-context className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2 md:gap-14">
-              {[
-                { id: 'work', title: depth.crewWorkTitle, body: depth.crewWorkBody },
-                { id: 'context', title: depth.crewInsightTitle, body: depth.crewInsightBody },
-              ].map((item, index) => <div key={item.id} data-crew-context={item.id} className="border-t border-[var(--border-default)] pt-6">
-                <span aria-hidden="true" className="font-display text-2xl italic text-[var(--text-warm)]">{new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 }).format(index + 1)}</span>
-                <h3 className="section-h3 mt-4 mb-4">{item.title}</h3>
-                <p className="text-base leading-relaxed text-[var(--text-supporting)]">{item.body}</p>
+          <dl className={s.stats}>
+            {copy.heroProof.map(p => <div key={p.label}><dt>{p.label}</dt><dd>{p.value}</dd></div>)}
+          </dl>
+          <div className={s.payrollGrid}>
+            <dl className={s.regions}>
+              {copy.payrollClusters.map(cluster => <div key={cluster.region}>
+                <dt>{cluster.region}</dt>
+                <dd>{cluster.depth}</dd>
+                <dd>{cluster.hooks.join(' · ')}</dd>
               </div>)}
-            </div>
-            <p className="mx-auto mt-10 max-w-3xl text-center text-lg leading-relaxed text-[var(--text-supporting)]">{depth.crewBridge}</p>
-          </div>
-        </section>
-
-        <MessagingFeature locale={locale} />
-
-        {/* Cream relief - early warm break BEFORE the long dark payroll/pillars/retires stretch (the volume system) */}
-        <CreamBreak eyebrow={cream.eyebrow} statement={cream.statement} lede={cream.lede} />
-
-        {/* ════════════════════════════════════════════════
-            PAYROLL MOAT - multi-region clusters + capability strips
-            Promoted above pillars (2026-05-29) so the strongest proof
-            lands before the breadth pillars.
-        ════════════════════════════════════════════════ */}
-        <section className="relative py-20 px-4 sm:px-6 lg:px-8">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(34,197,94,0.05),transparent_60%)]" />
-          <div className="relative z-10 max-w-7xl mx-auto">
-            <FadeUp className="text-center max-w-3xl mx-auto mb-14">
-              <p className="eyebrow mb-4">{copy.payrollEyebrow}</p>
-              <h2 className="section-h2 text-balance mb-5">{copy.payrollTitle}</h2>
-              <p className="body-lg max-w-2xl mx-auto">{copy.payrollDescription}</p>
-            </FadeUp>
-
-            {/* Regional clusters - one row per region */}
-            <div className="space-y-3 max-w-6xl mx-auto mb-10">
-              {copy.payrollClusters.map((cluster, i) => (
-                <motion.div
-                  key={cluster.region}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 0.5, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                  className="rounded-2xl p-5 sm:p-6 bg-[var(--surface-subtle)] border border-[var(--border-default)] hover:border-[rgba(34,197,94,0.25)] hover:shadow-[0_0_30px_rgba(34,197,94,0.06)] transition-all duration-300"
-                >
-                  <div className="grid grid-cols-[auto_1fr] sm:grid-cols-[auto_minmax(0,1.3fr)_minmax(0,2.2fr)] gap-3 sm:gap-5 items-center">
-                    <div className="flex flex-wrap gap-1 max-w-[120px] sm:max-w-none leading-none">
-                      {cluster.flags.map((flag, j) => (
-                        <span key={j} className={cluster.flags.length === 1 ? "text-3xl sm:text-4xl" : "text-xl sm:text-2xl"}>{flag}</span>
-                      ))}
-                    </div>
-                    <div className="min-w-0 col-span-2 sm:col-span-1">
-                      <div className="text-base font-bold text-[var(--text-primary)] mb-1 leading-snug">{cluster.region}</div>
-                      <div className="text-[12px] text-[var(--text-muted)] leading-snug">{cluster.depth}</div>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 sm:justify-end col-span-2 sm:col-span-1">
-                      {cluster.hooks.map((hook) => (
-                        <span key={hook} className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#22C55E]/12 text-[#22C55E] border border-[#22C55E]/25">
-                          {hook}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
+            </dl>
+            <div className={s.index}>
+              {([
+                [copy.payrollExportsLabel, copy.payrollExportsItems],
+                [copy.payrollFormsLabel, copy.payrollFormsItems],
+                [copy.payrollGuaranteesLabel, copy.payrollGuaranteesItems],
+                [copy.payrollRoadmapLabel, copy.payrollRoadmapItems],
+              ] as const).map(([label, items]) => (
+                <details key={label}>
+                  <summary><strong>{label}</strong><Plus aria-hidden size={18} /></summary>
+                  <p>{items.join(' · ')}</p>
+                </details>
               ))}
+              <p className={s.meta}>{copy.payrollClosing}</p>
             </div>
+          </div>
+        </div>
+      </section>
 
-            {/* Three capability strips */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-6xl mx-auto mb-8">
-              {[
-                { label: copy.payrollExportsLabel, items: copy.payrollExportsItems },
-                { label: copy.payrollFormsLabel, items: copy.payrollFormsItems },
-                { label: copy.payrollGuaranteesLabel, items: copy.payrollGuaranteesItems },
-              ].map((strip) => (
-                <div key={strip.label} className="rounded-xl p-5 bg-white/[0.03] border border-[var(--border-default)]">
-                  <div className="text-[10px] uppercase tracking-wider font-bold text-[#FF8473] mb-3">{strip.label}</div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {strip.items.map((item) => (
-                      <span key={item} className="text-[11px] font-medium px-2 py-1 rounded-md bg-white/[0.04] text-[var(--text-secondary)] border border-white/[0.06]">
-                        {item}
-                      </span>
-                    ))}
-                  </div>
+      <section id="crew-packages" className={s.section}>
+        <div className={s.split}>
+          <div>
+            <p className={s.kicker}>{copy.modulesEyebrow}</p>
+            <h2 className="section-h2">{copy.coverageLabel}</h2>
+            <p className={s.lede}>{copy.bundleLabel}</p>
+            <p className={s.meta}>{copy.bundleDescription}</p>
+            <a className={s.action} href={buildPricingEntryUrl('crew')}>{nav.viewPricing}</a>
+          </div>
+          <div className={s.index} data-crew-packages>
+            {copy.modules.map((item, i) => (
+              <details key={item.name}>
+                <summary>
+                  <span aria-hidden>{number.format(i+1)}</span>
+                  <strong>{item.name}<small>{item.tagline}</small></strong>
+                  <Plus aria-hidden size={19} />
+                </summary>
+                <div>
+                  <ul>{item.included.map(line => <li key={line}>{line}</li>)}</ul>
                 </div>
-              ))}
-            </div>
-
-            {/* Roadmap strip - single row, modest */}
-            <div className="max-w-3xl mx-auto rounded-xl p-4 border border-[var(--warm-coral)]/20 bg-[var(--warm-coral)]/[0.04]">
-              <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
-                <div className="text-[10px] uppercase tracking-wider font-bold text-[#FF8473] flex-shrink-0 sm:pt-0.5">{copy.payrollRoadmapLabel}</div>
-                <div className="flex flex-wrap gap-x-4 gap-y-1">
-                  {copy.payrollRoadmapItems.map((item) => (
-                    <span key={item} className="text-[12px] text-[var(--text-secondary)] leading-snug">
-                      <span className="text-[#FF8473] mr-1.5 font-mono">→</span>{item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <p className="mt-12 text-center text-sm sm:text-base text-[var(--text-muted)] max-w-3xl mx-auto italic">
-              {copy.payrollClosing}
-            </p>
+              </details>
+            ))}
           </div>
-        </section>
+        </div>
+        <div className={s.packageInfo}>
+          <div><h3>{copy.freeTierLabel}</h3><p>{copy.freeTierDescription}</p></div>
+          {copy.coverageItems.map(item => <details key={item.title}>
+            <summary><strong>{item.title}</strong><Plus size={17} aria-hidden /></summary>
+            <p>{item.body}</p>
+          </details>)}
+        </div>
+      </section>
+      <CrewWorkflowCoverage locale={locale} />
 
-        {/* ════════════════════════════════════════════════
-            PILLARS - 6 feature surfaces + coverage strip
-        ════════════════════════════════════════════════ */}
-        <section className="relative py-20 px-4 sm:px-6 lg:px-8">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,92,77,0.04),transparent_60%)]" />
-          <div className="relative z-10 max-w-7xl mx-auto">
-            <FadeUp className="text-center max-w-3xl mx-auto mb-14">
-              <p className="eyebrow mb-4">{copy.pillarsEyebrow}</p>
-              <h2 className="section-h2 text-balance mb-5">{copy.pillarsTitle}</h2>
-              <p className="body-lg max-w-2xl mx-auto">{copy.pillarsDescription}</p>
-            </FadeUp>
-
-            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {copy.pillars.map((p, i) => (
-                <StaggerItem key={i}>
-                  <div className="group h-full p-6 rounded-2xl bg-white/[0.03] border border-[var(--border-default)] hover:bg-[var(--surface-hover)] hover:border-[rgba(255,92,77,0.25)] hover:shadow-[0_0_30px_rgba(255,92,77,0.08)] transition-all duration-300">
-                    <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${featurePillars[i].accent} flex items-center justify-center text-white shadow-lg mb-5`}>
-                      <SundaeIcon name={featurePillars[i].icon} size="md" className="text-white" />
-                    </div>
-                    <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-3 leading-snug">{p.title}</h3>
-                    <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-4">{p.body}</p>
-                    <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/[0.06]">
-                      {p.chips.map((chip) => (
-                        <span key={chip} className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[var(--warm-coral)]/15 text-[#FF8473] border border-[var(--warm-coral)]/25">
-                          {chip}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-
-            {/* COVERAGE STRIP - what else ships with every Crew deployment */}
-            <FadeUp delay={0.2} className="mt-12 max-w-6xl mx-auto">
-              <div className="rounded-2xl p-6 sm:p-7 bg-white/[0.025] border border-[var(--border-default)]">
-                <p className="text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)] font-semibold mb-5 text-center">
-                  + {copy.coverageLabel}
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                  {copy.coverageItems.map((item) => (
-                    <div key={item.title} className="flex items-start gap-3">
-                      <svg className="w-4 h-4 text-[#22C55E] flex-shrink-0 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M20 6 9 17l-5-5" /></svg>
-                      <div>
-                        <div className="font-display text-sm font-semibold text-[var(--text-primary)] mb-1 leading-snug">{item.title}</div>
-                        <div className="text-[12px] text-[var(--text-muted)] leading-snug">{item.body}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </FadeUp>
+      <section className={s.section}>
+        <div className={s.split}>
+          <div>
+            <p className={s.kicker}>{copy.byohrEyebrow}</p>
+            <h2 className="section-h2">{balanceSentences(depth.crewConnectTitle)}</h2>
+            <p className={s.lede}>{depth.crewConnectBody}</p>
           </div>
-        </section>
+          <ul className={s.tools}>{copy.byohrItems.map(item => <li key={item}>{item}</li>)}</ul>
+        </div>
+      </section>
 
-        {/* ════════════════════════════════════════════════
-            WHAT CREW RETIRES - parallel-systems framing
-        ════════════════════════════════════════════════ */}
-        <section className="relative py-20 px-4 sm:px-6 lg:px-8">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.04),transparent_60%)]" />
-          <div className="relative z-10 max-w-6xl mx-auto">
-            <FadeUp className="text-center max-w-3xl mx-auto mb-12">
-              <p className="eyebrow mb-4">{copy.retiresEyebrow}</p>
-              <h2 className="section-h2 text-balance mb-5">{copy.retiresTitle}</h2>
-              <p className="body-lg max-w-2xl mx-auto">{copy.retiresDescription}</p>
-            </FadeUp>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {copy.retiresItems.map((item) => (
-                <div key={item.title} className="rounded-2xl p-5 bg-[var(--surface-subtle)] border border-[var(--border-default)]">
-                  <div className="text-[10px] uppercase tracking-wider font-bold text-[#F59E0B] mb-2">{item.label}</div>
-                  <div className="font-display text-sm font-semibold text-[var(--text-primary)] mb-1 leading-snug">{item.title}</div>
-                  <div className="text-[12px] text-[var(--text-muted)] leading-snug">{item.body}</div>
-                </div>
-              ))}
-            </div>
-
-            <p className="mt-10 text-center text-sm sm:text-base text-[var(--text-muted)] max-w-3xl mx-auto italic">
-              {copy.retiresClosing}
-            </p>
+      <section className={s.context} data-crew-operating-context>
+        <div className={s.wrap}>
+          <p className={s.kicker}>{copy.loopEyebrow}</p>
+          <h2 className="section-h2">{copy.loopTitle}</h2>
+          <div>
+            {[
+              { id: 'work', title: depth.crewWorkTitle, body: depth.crewWorkBody, href: '#crew-work' },
+              { id: 'context', title: depth.crewInsightTitle, body: depth.crewInsightBody, href: getLocalizedPathname('/core', locale) },
+            ].map(item => <div key={item.id} data-crew-context={item.id}>
+              <h3><Link href={item.href}>{item.title}<ArrowUpRight aria-hidden size={18} className="rtl:-scale-x-100" /></Link></h3>
+              <p>{item.body}</p>
+            </div>)}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ════════════════════════════════════════════════
-            MODULES - purchasable + bundle + free portal
-        ════════════════════════════════════════════════ */}
-        <section className="relative py-20 px-4 sm:px-6 lg:px-8">
-          <div className="absolute inset-0 bg-mesh" />
-          <div className="relative z-10 max-w-7xl mx-auto">
-            <FadeUp className="text-center max-w-3xl mx-auto mb-14">
-              <p className="eyebrow mb-4">{copy.modulesEyebrow}</p>
-              <h2 className="section-h2 text-balance mb-5">{copy.modulesTitle}</h2>
-              <p className="body-lg max-w-2xl mx-auto">{copy.modulesDescription}</p>
-            </FadeUp>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-6xl mx-auto mb-10">
-              {copy.modules.map((m, i) => (
-                <div key={m.name} className="rounded-2xl p-6 sm:p-7 bg-white/[0.03] border border-[var(--border-default)] hover:border-[rgba(255,92,77,0.25)] transition-colors duration-300">
-                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${moduleAccents[i]} flex items-center justify-center text-white shadow-lg mb-4`}>
-                    <span className="text-sm font-bold">{(i + 1).toString().padStart(2, "0")}</span>
-                  </div>
-                  <div className="font-display text-base font-bold text-[var(--text-primary)] mb-1">{m.name}</div>
-                  <p className="text-[13px] text-[var(--text-secondary)] mb-4 font-medium">{m.tagline}</p>
-                  <ul className="space-y-1.5">
-                    {m.included.map((inc) => (
-                      <li key={inc} className="flex items-start gap-2">
-                        <svg className="w-3.5 h-3.5 text-[#22C55E] flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M20 6 9 17l-5-5" /></svg>
-                        <span className="text-[12px] text-[var(--text-muted)] leading-snug">{inc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-
-            {/* Bundle + Free portal - side by side */}
-            <div className="grid md:grid-cols-2 gap-4 max-w-5xl mx-auto">
-              <div className="rounded-2xl p-5 sm:p-6 border border-[var(--warm-coral)]/30 bg-gradient-to-br from-[var(--warm-coral)]/[0.10] to-[var(--warm-coral)]/[0.02] shadow-[0_0_30px_rgba(255,92,77,0.10)]">
-                <div className="text-[10px] uppercase tracking-wider text-[#FF8473] font-bold mb-2">★ {copy.bundleLabel}</div>
-                <p className="text-sm text-[var(--text-primary)] leading-snug">{copy.bundleDescription}</p>
-              </div>
-              <div className="rounded-2xl p-5 sm:p-6 border border-[#22C55E]/30 bg-gradient-to-br from-[#22C55E]/[0.08] to-[#22C55E]/[0.02]">
-                <div className="text-[10px] uppercase tracking-wider text-[#22C55E] font-bold mb-2">⊕ {copy.freeTierLabel}</div>
-                <p className="text-sm text-[var(--text-primary)] leading-snug">{copy.freeTierDescription}</p>
-              </div>
-            </div>
+      <OperatorWorkflowLinks />
+      <section className={s.close}>
+        <div className={s.wrap}>
+          <div>
+            <p className={s.kicker}>{copy.modulesTitle}</p>
+            <h2 className="section-h2">{depth.crewCtaTitle}</h2>
+            <p className={s.lede}>{copy.ctaDescription}</p>
           </div>
-        </section>
-
-        {/* ════════════════════════════════════════════════
-            PERSONAS
-        ════════════════════════════════════════════════ */}
-        <section className="relative py-20 px-4 sm:px-6 lg:px-8">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,92,77,0.04),transparent_60%)]" />
-          <div className="relative z-10 max-w-7xl mx-auto">
-            <FadeUp className="text-center max-w-3xl mx-auto mb-14">
-              <p className="eyebrow mb-4">{copy.personasEyebrow}</p>
-              <h2 className="section-h2 text-balance mb-5">{copy.personasTitle}</h2>
-              <p className="body-lg max-w-2xl mx-auto">{copy.personasDescription}</p>
-            </FadeUp>
-
-            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-5xl mx-auto">
-              {copy.personas.map((p, i) => (
-                <StaggerItem key={i}>
-                  <div className="h-full p-6 rounded-2xl bg-white/[0.03] border border-[var(--border-default)] hover:bg-[var(--surface-hover)] hover:border-white/[0.12] transition-all duration-300">
-                    <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-3 leading-snug">{p.title}</h3>
-                    <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-5">{p.outcome}</p>
-                    <div className="pt-3 border-t border-white/[0.06]">
-                      <span className="text-[11px] uppercase tracking-wider text-[#FF8473] font-bold">{p.metric}</span>
-                    </div>
-                  </div>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
+          <div className={s.actions}>
+            <BookDemoButton href={getLocalizedPathname("/demo", locale)} variant="cta" size="lg" trackingLabel="crew_hub_closing_primary" trackingMetadata={{ destination: "/demo" }} />
+            <Button href={getLocalizedPathname("/", locale)} variant="outline-light" size="lg" trackingLabel="crew_hub_closing_secondary" trackingMetadata={{ destination: "/" }}>
+              {copy.ctaSecondary}
+            </Button>
           </div>
-        </section>
-
-        {/* ════════════════════════════════════════════════
-            BYO-HR - Crew is optional
-        ════════════════════════════════════════════════ */}
-        <section className="relative py-20 px-4 sm:px-6 lg:px-8">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(245,158,11,0.04),transparent_60%)]" />
-          <div className="relative z-10 max-w-5xl mx-auto">
-            <FadeUp className="text-center max-w-3xl mx-auto mb-12">
-              <p className="eyebrow mb-4">{copy.byohrEyebrow}</p>
-              <h2 className="section-h2 text-balance mb-5">{balanceSentences(depth.crewConnectTitle)}</h2>
-              <p className="body-lg max-w-2xl mx-auto">{depth.crewConnectBody}</p>
-            </FadeUp>
-
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-w-3xl mx-auto">
-              {copy.byohrItems.map((item) => (
-                <div key={item} className="text-center p-4 rounded-xl bg-white/[0.025] border border-[var(--border-default)]">
-                  <span className="text-[13px] text-[var(--text-secondary)] font-medium leading-tight">{item}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Current, permitted native views; capture scope is stated beside each image. */}
-        <CrewWorkflowCoverage locale={locale} />
-        <NativeWorkflowProof locale={locale} view="logbook" />
-        <NativeWorkflowProof locale={locale} view="tips" />
-
-        <OperatorWorkflowLinks />
-
-        {/* ════════════════════════════════════════════════
-            CLOSING CTA
-        ════════════════════════════════════════════════ */}
-        <section className="relative py-20 px-4 sm:px-6 lg:px-8 overflow-hidden bg-grad-deep">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,92,77,0.06),transparent_70%)]" />
-          <div className="relative z-10 max-w-3xl mx-auto text-center">
-            <FadeUp>
-              <p className="eyebrow mb-4">{copy.ctaEyebrow}</p>
-              <h2 className="section-h2 mb-4">{depth.crewCtaTitle}</h2>
-              <p className="body-lg mb-10 max-w-xl mx-auto">{copy.ctaDescription}</p>
-              <div className="flex flex-wrap gap-3 justify-center">
-                  <BookDemoButton href={getLocalizedPathname("/demo", locale)} variant="cta" size="lg" trackingLabel="crew_hub_closing_primary" trackingMetadata={{ destination: "/demo" }} />
-                  <Button href={getLocalizedPathname("/", locale)} variant="outline-light" size="lg" trackingLabel="crew_hub_closing_secondary" trackingMetadata={{ destination: "/" }}>
-                    {copy.ctaSecondary}
-                  </Button>
-              </div>
-            </FadeUp>
-          </div>
-        </section>
-      </div>
-    </MotionConfig>
+        </div>
+      </section>
+    </div>
   );
 }

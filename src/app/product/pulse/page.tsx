@@ -5,11 +5,13 @@ import { SalesWalkthrough } from "@/components/home/SalesWalkthrough";
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import buyerFeatureCopy from '@/content/buyer-feature-details/pulse.json';
+import coreCopy from '@/content/buyer-clarity/core.json';
+import { getHomeAboutAlignment } from '@/lib/homeAboutAlignment';
 
 import { ArrowDown, Plus } from 'lucide-react'
 import { HeroLiveDashboard } from '@/components/home/HeroLiveDashboard'
 import { heroDashboardCopy } from '@/components/home/heroDashboardCopy'
-import { pulseOpening } from './pulseOpening'
+import { shiftComparisonLabel } from './pulseOpening'
 import { salesSnapshot, snapshot } from './pulsePacing'
 import styles from './pulse.module.css'
 
@@ -1132,7 +1134,9 @@ export default function PulsePage() {
   const sourceFeatureCopy = localizedPulseCopy[locale as keyof typeof localizedPulseCopy] ?? getGeneratedLocalCopy(localizedPulseCopy, generatedLocalCopy.localizedPulseCopy, locale) ?? localizedPulseCopy.en;
   const ui = mergeGeneratedCopy(sourceFeatureCopy, buyerFeatureCopy[locale as keyof typeof buyerFeatureCopy]);
   const cream = pulseCreamCopy[locale as keyof typeof pulseCreamCopy] ?? pulseCreamCopy.en;
-  const [title, summary, comparison] = pulseOpening[locale as keyof typeof pulseOpening];
+  const { liveTitleTop } = getHomeAboutAlignment(locale);
+  const pulse = coreCopy[locale as keyof typeof coreCopy].pulse;
+  const comparison = shiftComparisonLabel[locale as keyof typeof shiftComparisonLabel];
   const featureMockups = [
     AdaptiveTargetsMockup,
     SalesPacingMockup,
@@ -1152,8 +1156,8 @@ export default function PulsePage() {
         <header className={styles.intro}>
           <div>
             <p className={styles.kicker}>Sundae Core <span aria-hidden /> Pulse</p>
-            <h1 id="pulse-title">{title}</h1>
-            <p className={styles.summary}>{summary}</p>
+            <h1 id="pulse-title">{liveTitleTop}</h1>
+            <p className={styles.summary}>{pulse.description}</p>
           </div>
           <div className={styles.actions}>
             <BookDemoButton

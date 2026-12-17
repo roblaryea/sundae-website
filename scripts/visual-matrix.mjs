@@ -1,7 +1,7 @@
 // Node 22. Run from the repository root against a preview or an already-running build.
 // node scripts/visual-matrix.mjs --site website --base http://localhost:3000 --all
 // node scripts/visual-matrix.mjs --site website --base http://localhost:3000 --spot
-// --spot checks the home and Pulse pages at 320/768/1440. --device mobile includes tablet.
+// --spot checks home, Product, Pulse and the Crew pages at 320/768/1440. --device mobile includes tablet.
 // node scripts/visual-matrix.mjs --site pricing --base http://localhost:5181 --all --fixture __tests__/fixtures/published-policy-20261010.json
 // Omit --all for a template sample. --reduced repeats with reduced motion instead of standard motion.
 // --route /crew can be repeated for targeted runs. --dry-run lists the matrix without launching Chromium.
@@ -29,7 +29,9 @@ const moneyFixture = opts.fixture && JSON.parse(await readFile(opts.fixture, 'ut
 const marketingSample = ['/', '/product', '/core', '/product/pulse', '/product/insights', '/crew', '/crew/scheduling',
   '/solutions/cloud-kitchens', '/resources/product-walkthroughs', '/blog', '/blog/restaurant-demand-forecasting-guide',
   '/tools/labor-cost', '/demo', '/faq', '/privacy'];
-const routes = opts.route || (pricing ? ['/', '/simulator'] : opts.spot ? ['/', '/product/pulse'] : opts.all
+const crewModules = ['/crew/scheduling', '/crew/time-attendance', '/crew/payroll', '/crew/people', '/crew/people-intelligence'];
+const spotRoutes = ['/', '/product/pulse', '/product', '/crew', ...crewModules];
+const routes = opts.route || (pricing ? ['/', '/simulator'] : opts.spot ? spotRoutes : opts.all
   ? JSON.parse(await readFile(new URL('./website-routes.json', import.meta.url), 'utf8')) : marketingSample);
 assert(routes.length && new Set(routes).size === routes.length && routes.every(path => new URL(path, base).pathname === path && path.startsWith('/')), 'Check route list');
 assert(!opts.device || ['mobile','desktop'].includes(opts.device), 'Unknown device');
@@ -356,6 +358,151 @@ async function shiftComparison(page, shot) {
   }
 }
 
+// Test the bounds of the visible control or illustration, since containers may
+// suppress horizontal page overflow while cutting off the content inside them.
+async function fitsViewport(element) {
+  await expect(element).toBeVisible();
+  await expect.poll(() => element.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return rect.left >= -1 && rect.right <= innerWidth + 1;
+  }), {message: 'Content extends beyond the viewport: ' + element}).toBe(true);
+}
+
+async function disclosure(item, shot, label) {
+  const summary = item.locator(':scope > summary');
+  await center(summary);
+  if (await item.evaluate(el => el.open)) await summary.click();
+  await summary.press('Enter');
+  await expect(item).toHaveJSProperty('open',true);
+  await center(item);
+  await fitsViewport(item);
+  const contents = await item.innerText();
+  assert(contents.trim().length > (await summary.innerText()).trim().length, 'Empty disclosure in ' + label);
+  await shot(label);
+  await summary.click();
+  await expect(item).toHaveJSProperty('open',false);
+}
+
+async function crewDisclosures(section, shot, label) {
+  const items = section.locator('details');
+  await expect(items).toHaveCount(6);
+  for (const index of [1,5]) await disclosure(items.nth(index),shot,label + '-' + (index + 1));
+}
+
+async function scenario(group, readout, shot, label) {
+  const choices = group.locator('button[aria-pressed]');
+  const count = await choices.count();
+  assert(count >= 2, 'Missing options in ' + label);
+  const results = new Set();
+  for (let step = 1; step <= count; step++) {
+    const choice = choices.nth(step % count);
+    await center(choice);
+    await fitsViewport(choice);
+    await expect(choice).toHaveAccessibleName(/\S/);
+    await choice.click();
+    await expect(choice).toHaveAttribute('aria-pressed','true');
+    await expect(group.locator('button[aria-pressed=true]')).toHaveCount(1);
+    await center(readout);
+    await fitsViewport(readout);
+    const result = (await readout.innerText()).trim();
+    assert(result && !results.has(result), 'Unchanged readout in ' + label);
+    results.add(result);
+    await shot(label + '-' + (step % count));
+  }
+  return results.size;
+}
+
+async function productExplorer(page, row, shot) {
+  const explorer = page.locator('[data-core-explorer]');
+  const products = ['pulse','benchmarking','watchtower','insights','intelligence','foresight'];
+  await expect(explorer.locator('button[data-product]')).toHaveCount(products.length);
+  row.scenarios = {};
+  for (const slug of products) {
+    const product = explorer.locator('button[data-product="' + slug + '"]');
+    await center(product);
+    await product.click();
+    await expect(product).toHaveAttribute('aria-pressed','true');
+    await expect(page).toHaveURL(url => url.hash === '#' + slug);
+    await expect(explorer.locator('button[data-product][aria-pressed=true]')).toHaveCount(1);
+    const destination = explorer.locator('a[data-module-link]:visible');
+    await expect(destination).toHaveAttribute('href','/product/' + slug);
+    await expect(destination).toHaveAccessibleName(/\S/);
+    const scene = explorer.locator('[data-scenario]:visible');
+    await expect(scene).toHaveAttribute('data-scenario',slug);
+    row.scenarios[slug] = await scenario(scene,scene.locator('[data-readout]'),shot,slug);
+    await disclosure(explorer.locator('details:visible'),shot,slug + '-features');
+  }
+}
+
+async function crewHub(page, shot) {
+  const nav = page.locator('[data-crew-nav]');
+  for (const path of crewModules) await expect(nav.locator('a[href="' + path + '"]')).toBeVisible();
+  const gallery = page.locator('[data-crew-gallery]');
+  const buttons = gallery.locator('button[aria-pressed]');
+  await expect(buttons).toHaveCount(3);
+  for (const i of [1,2,0]) {
+    const kind = ['tasks','logbook','tips'][i];
+    const button = buttons.nth(i);
+    await center(button);
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed','true');
+    await expect(gallery.locator('button[aria-pressed=true]')).toHaveCount(1);
+    const figure = gallery.locator('[data-native-proof="' + kind + '"]');
+    await center(figure);
+    await fitsViewport(figure);
+    const image = figure.locator('img:visible').first();
+    await expect.poll(() => image.evaluate(el => el.complete && el.naturalWidth > 0),
+      {timeout:15000, message:'Crew proof did not load for ' + kind}).toBe(true);
+    await expect(gallery.locator('a[href="/images/product/native-2026-11-16/' + kind + '.png"]')).toBeVisible();
+    await shot('crew-' + kind);
+  }
+  await crewDisclosures(page.locator('[data-crew-packages]'),shot,'crew-package');
+}
+
+async function crewModule(page, row, shot) {
+  const chart = page.locator('[data-crew-chart]');
+  await expect(chart).toHaveAttribute('data-crew-chart',row.path.split('/').pop());
+  await fitsViewport(chart);
+  await crewDisclosures(page.locator('[data-crew-features]'),shot,'crew-feature');
+
+  const phone = page.locator('[data-phone-carousel]');
+  const screens = page.locator('[data-phone-screen]');
+  const count = ['/crew/time-attendance','/crew/scheduling'].includes(row.path) ? 2 : 3;
+  await expect(screens).toHaveCount(count);
+  await center(phone);
+  await fitsViewport(phone);
+  const selected = async index => {
+    await expect(page.locator('[data-phone-screen][aria-current=true]')).toHaveAttribute('data-phone-screen',String(index + 1));
+    // Announcing the new screen is not enough. Check the actual snap position
+    // after either a keyboard command or the smooth scroll from a button.
+    await expect.poll(() => phone.evaluate((el,i) => Math.abs(Math.abs(el.scrollLeft) - i * el.clientWidth),index)).toBeLessThan(2);
+  };
+  await selected(0);
+  if (row.path === '/crew/time-attendance') {
+    const clock = phone.locator('[data-phone-clock]');
+    const before = await clock.getAttribute('aria-pressed');
+    assert(['false','true'].includes(before), 'Clock requires a check-in state');
+    await clock.click();
+    await expect(clock).toHaveAttribute('aria-pressed',String(before === 'false'));
+    await shot('clock-change');
+    await clock.click();
+    await expect(clock).toHaveAttribute('aria-pressed',before);
+  }
+  for (let i = 0; i < count; i++) {
+    if (i) await page.locator('[data-phone-next]').click();
+    await selected(i);
+    await center(phone);
+    await shot('phone-' + (i + 1));
+  }
+  await page.locator('[data-phone-previous]').click();
+  await selected(count - 2);
+  for (const [key,index] of [['Home',0],['ArrowRight',1],['ArrowLeft',0],['End',count-1]]) {
+    await phone.press(key);
+    await selected(index);
+  }
+  row.phoneScreens = count;
+}
+
 async function check(job) {
   const {width,height,theme,path} = job;
   const row = {...job, errors:[], console:[], images:[]};
@@ -470,6 +617,9 @@ async function check(job) {
         await shot('guided');
       }
       const examples = page.locator('[data-operating-example]');
+      const crew = !pricing && (path === '/crew' || crewModules.includes(path));
+      const shift = crew || (!pricing && path === '/product');
+      if (shift) await expect(examples).toHaveCount(1);
       row.exampleSteps = 0;
       for (const example of await examples.all()) {
         const display = example.locator('[aria-live="polite"][aria-atomic="true"]');
@@ -477,6 +627,7 @@ async function check(job) {
         const sources = new Set();
         if (await source.count()) await source.locator('summary').click();
         const controls = example.locator('button[aria-pressed]');
+        if (shift) await expect(controls).toHaveCount(3);
         const seen = new Set();
         for (const choice of await controls.all()) {
           await choice.click();
@@ -485,6 +636,19 @@ async function check(job) {
           const content = await display.innerText();
           assert(content.trim() && !seen.has(content), 'No change in the example');
           seen.add(content);
+          if (!pricing && path === '/product') {
+            const pricingLink = page.locator('.restaurant-opening a[href*="/simulator?"]');
+            await expect(pricingLink).toContainText((await choice.innerText()).trim());
+            const target = new URL(await pricingLink.getAttribute('href'),base);
+            const intent = JSON.parse(Buffer.from(target.searchParams.get('cfg'),'base64url').toString());
+            assert.equal(intent.layer,['core','crew','both'][seen.size - 1], 'Pricing link has the wrong product selection');
+          }
+          if (shift) {
+            await center(display);
+            await fitsViewport(display);
+            await fitsViewport(choice);
+            await shot('shift-' + seen.size);
+          }
           if (await source.count()) {
             const detail = source.locator('p');
             await expect(detail).toBeVisible();
@@ -494,7 +658,13 @@ async function check(job) {
           }
           row.exampleSteps++;
         }
-        await shot('example-' + row.exampleSteps);
+        if (!shift) await shot('example-' + row.exampleSteps);
+      }
+      if (crew && path === '/crew') await crewHub(page,shot);
+      else if (crew) await crewModule(page,row,shot);
+      if (!pricing && path === '/product') await productExplorer(page,row,shot);
+      if (!pricing && path === '/product/watchtower') {
+        row.signals = await scenario(page.locator('[data-market-signals]'),page.locator('[data-market-detail]'),shot,'market');
       }
       if (opts.all || opts.spot || path === '/') {
         for (const fraction of [0.5,1]) {

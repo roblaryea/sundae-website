@@ -1,0 +1,98 @@
+.screen {
+  color: var(--phone-ink);
+  font-family: var(--font-hanken), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 1.3;
+  padding: 8px clamp(10px, 4.5%, 15px) 14px;
+  container-type: inline-size;
+}
+.screen :is(div, span) { min-width: 0; }
+.screen button { cursor: pointer; }
+.screen button:active { filter: brightness(.93); }
+.screen button:focus-visible { outline: 2px solid var(--phone-mint); outline-offset: 2px; }
+.bar {
+  display: flex;
+  align-items: center;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--phone-line);
+  gap: 9px;
+}
+.mark {
+  width: 23px;
+  height: 23px;
+  flex: none;
+  background: url('/brand/marks/sundae-mark.svg') center/contain no-repeat;
+}
+.venue { font-size: 13px; font-weight: 690; flex: 1; letter-spacing: -.01em; }
+.profile {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--phone-gold) 15%, var(--phone-bg));
+  color: var(--phone-gold);
+  font-size: 11px;
+  font-weight: 740;
+}
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.dial {
+  position: relative;
+  display: grid;
+  width: 89px;
+  aspect-ratio: 1;
+  place-items: center;
+  flex: none;
+}
+.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dial strong { font-size: 24px; font-weight: 680; letter-spacing: -.035em; }
+.key { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--phone-detail); }
+.clock {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: start;
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  background-color: var(--phone-mint);
+  color: var(--phone-action-ink);
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 16px;
+}
+.clock[aria-pressed="true"] { background: var(--phone-panel); color: var(--phone-mint); }
+.clock small { display: block; font-size: 12px; font-weight: 560; margin-top: 3px; }
+.clock svg { flex: none; }
+.clock > svg:last-child { margin-inline-start: auto; }
+.clock:dir(rtl) > svg:last-child { transform: scaleX(-1); }
+.amount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: start;
+  padding-block: 6px;
+  font-size: clamp(21px, 11cqi, 30px);
+  font-weight: 680;
+  letter-spacing: -.03em;
+}
+.amount svg { flex: none; }
+.amount:dir(rtl) svg { transform: scaleX(-1); }
+.segments {
+  height: 8px;
+  display: flex;
+  gap: 2px;
+  margin-block: 4px 12px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.trend { display: block; width: 100%; margin-top: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  :global([role="group"]:not([inert])) .trace { animation: reveal .85s cubic-bezier(.22,1,.36,1) both; }
+  .clock { transition: background-color .2s, color .2s; }
+  .clock:hover { filter: brightness(1.07); }
+}
+@keyframes reveal { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }

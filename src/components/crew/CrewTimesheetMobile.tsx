@@ -1,35 +1,9 @@
 'use client';
 
-/**
- * Employee "This week — hours" timesheet surface for the Crew Time & Attendance
- * module. Weekly-total hero (regular vs overtime split), a Mon–Sun day list with
- * in–out times and per-day hours, and a thumb-zone "Submit timesheet" action.
- *
- * The Claude Design "Sundae Mobile" / "Sundae Crew Scheduling" projects had no
- * dedicated timesheet/hours-summary screen, so this is composed in the same cool-
- * slate design language as CrewClockInMobile.tsx (same T tokens, FONT, inline
- * styles, PhoneFrame-hosted, pure markup). Sits inside <PhoneFrame screenBg="#020617">.
- *
- * This screen shows HOURS, not money — strings localize, hours stay numeric, no
- * currency conversion.
- */
-
+import { FONT, T } from './CrewPreviewMobile';
+import styles from './CrewPreview.module.css';
 import { useCrewScreen } from './crewI18n';
 import { LOC } from './locales/CrewTimesheetMobile.locales';
-
-const T = {
-  bg: '#020617',
-  surf: '#0f172a',
-  surf2: '#0b1424',
-  bd: '#1e293b',
-  tx: '#f1f5f9',
-  tx2: '#94a3b8',
-  tx3: '#64748b',
-  acc: '#34d399',
-  acck: '#04140c',
-  warn: '#f59e0b',
-} as const;
-const FONT = 'Inter, ui-sans-serif, system-ui, sans-serif';
 
 const EN = {
   thisWeek: 'This week',
@@ -64,8 +38,8 @@ const DAYS = [
 export function CrewTimesheetMobile() {
   const { t } = useCrewScreen(EN, LOC);
   return (
-    <div style={{ background: T.bg, color: T.tx, fontFamily: FONT, padding: '8px 14px 16px' }}>
-      <div style={{ font: `600 10px ${FONT}`, letterSpacing: '.12em', textTransform: 'uppercase', color: T.tx3 }}>
+    <div className={styles.screen} data-crew-screen="Timesheet">
+      <div style={{ font: `600 11px ${FONT}`, letterSpacing: '.065em', textTransform: 'uppercase', color: T.tx3 }}>
         Sundae · DIFC
       </div>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 6 }}>
@@ -77,13 +51,13 @@ export function CrewTimesheetMobile() {
       <div
         style={{
           marginTop: 14,
-          background: `linear-gradient(160deg, ${T.surf}, ${T.surf2})`,
+          background: T.hero,
           border: `1px solid ${T.bd}`,
           borderRadius: 18,
           padding: 16,
         }}
       >
-        <div style={{ font: `600 10px ${FONT}`, letterSpacing: '.1em', textTransform: 'uppercase', color: T.tx3 }}>
+        <div style={{ font: `600 11px ${FONT}`, letterSpacing: '.065em', textTransform: 'uppercase', color: T.tx3 }}>
           {t.totalHours}
         </div>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginTop: 4 }}>
@@ -96,7 +70,7 @@ export function CrewTimesheetMobile() {
           <div style={{ width: '88%', background: T.acc }} />
           <div style={{ width: '12%', background: T.warn }} />
         </div>
-        <div style={{ display: 'flex', gap: 18, marginTop: 10 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
             <span style={{ width: 8, height: 8, borderRadius: '50%', background: T.acc }} />
             <span style={{ font: `500 12px ${FONT}`, color: T.tx2 }}>{t.regular}</span>
@@ -135,7 +109,7 @@ export function CrewTimesheetMobile() {
             >
               <div style={{ width: 42 }}>
                 <div style={{ font: `600 13px ${FONT}`, color: off ? T.tx3 : T.tx }}>{t[d.dayKey]}</div>
-                <div style={{ font: `500 10px ${FONT}`, color: T.tx3, marginTop: 1 }}>{d.date}</div>
+                <div style={{ font: `500 11px ${FONT}`, color: T.tx3, marginTop: 1 }}>{d.date}</div>
               </div>
               <div style={{ flex: 1, font: `500 12px ${FONT}`, color: off ? T.tx3 : T.tx2 }}>
                 {off ? t.restDay : `${d.in} - ${d.out}`}
@@ -144,7 +118,7 @@ export function CrewTimesheetMobile() {
                 {d.ot && (
                   <span
                     style={{
-                      font: `600 9px ${FONT}`,
+                      font: `600 11px ${FONT}`,
                       letterSpacing: '.06em',
                       textTransform: 'uppercase',
                       color: T.warn,
@@ -177,14 +151,14 @@ export function CrewTimesheetMobile() {
         </span>
       </div>
 
-      <button
+      <div
         style={{
           marginTop: 11,
           width: '100%',
           border: 'none',
           borderRadius: 20,
-          background: 'linear-gradient(180deg,#34d399,#22c55e)',
-          boxShadow: '0 14px 30px -8px rgba(34,197,94,.5)',
+          background: T.acc,
+
           padding: '16px 0',
           display: 'flex',
           alignItems: 'center',
@@ -196,7 +170,7 @@ export function CrewTimesheetMobile() {
           <path d="M4 10.5l3.8 3.8L16 6" stroke={T.acck} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <span style={{ font: `700 16px ${FONT}`, color: T.acck, letterSpacing: '-.01em' }}>{t.submitTimesheet}</span>
-      </button>
+      </div>
     </div>
   );
 }

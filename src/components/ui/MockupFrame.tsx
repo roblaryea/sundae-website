@@ -1,5 +1,9 @@
 "use client";
 
+import { useId, useState } from 'react';
+import { CircleAlert, CloudRain, Compass, Flag, Info, Store, TriangleAlert } from 'lucide-react';
+import { ApprovedMark } from './ApprovedMark';
+import styles from './MockupFrame.module.css';
 import { heroDashboardCopy } from '@/components/home/heroDashboardCopy';
 import { salesSnapshot, snapshot } from '@/app/product/pulse/pulsePacing';
 import exampleCopy from '@/content/buyer-proof-labels/examples.json';
@@ -17,31 +21,24 @@ interface MockupFrameProps {
 export function MockupFrame({ label, children, glow = true, className = "" }: MockupFrameProps) {
   const { locale } = useWebsiteI18n();
   const disclosure = exampleCopy[locale as keyof typeof exampleCopy].disclosure;
+  const [product, ...context] = label?.split(" - ") ?? [];
   return (
-    <div
-      className={`mockup-frame ${glow ? "mockup-raised" : ""} ${className}`}
-    >
-      {/* Title bar */}
-      <div className="mockup-titlebar">
-        <span className="mockup-dot mockup-dot-r" />
-        <span className="mockup-dot mockup-dot-y" />
-        <span className="mockup-dot mockup-dot-g" />
-        {label && (
-          <span className="ms-3 text-xs text-[var(--text-muted)] font-medium">
-            {label}
-          </span>
-        )}
-      </div>
-      {/* Dashboard body */}
-      <div className="mockup-body">{children}</div>
-      <p data-illustrative-proof className="border-t border-[var(--border-default)] bg-[var(--navy-surface)] px-4 py-3 text-sm leading-relaxed text-[var(--text-supporting)]">{disclosure}</p>
-    </div>
+    <figure className={`${styles.sheet} ${glow ? styles.raised : ""} ${className}`}>
+      {label && (
+        <figcaption className={styles.heading}>
+          <ApprovedMark className="h-8 w-8" />
+          <div>
+            {context.length > 0 && <span>{product}</span>}
+            <strong>{context.length ? context.join(" - ") : product}</strong>
+          </div>
+        </figcaption>
+      )}
+      <div className={styles.body}>{children}</div>
+      <p data-illustrative-proof className={styles.disclosure}>{disclosure}</p>
+    </figure>
   );
 }
 
-/* ─── Inner Building Blocks ─── */
-
-// KPI row inside a mockup
 interface MockupKPIProps {
   label: string;
   value: string;
@@ -50,28 +47,30 @@ interface MockupKPIProps {
   color?: string;
 }
 
-const exampleTones: Record<string, string> = {
-  '#22C55E': 'var(--example-positive)',
-  '#FF5450': 'var(--example-negative)',
-  '#FF5C4D': 'var(--example-negative)',
-  '#FBBF24': 'var(--example-warning)',
-};
+// Older panels pass a mixture of CSS colors and utility names. Keep their
+// data semantics while letting each palette control contrast.
+function tone(color?: string) {
+  if (color?.includes("#22C55E")) return "var(--example-positive)";
+  if (color?.includes("#FF5450")) return "var(--example-negative)";
+  if (color?.includes("#FBBF24") || color?.includes("#F59E0B")) return "var(--example-warning)";
+  return "var(--service-accent)";
+}
 
-export function MockupKPI({ label, value, trend, trendUp, color = "#FF5C4D" }: MockupKPIProps) {
+export function MockupKPI({ label, value, trend, trendUp, color }: MockupKPIProps) {
   return (
-    <div className="bg-white/[0.03] rounded-lg p-2.5 sm:p-3.5 lg:p-4 border border-[var(--border-default)] min-w-0 overflow-hidden">
-      <div className="text-[9px] sm:text-[11px] text-[var(--text-muted)] uppercase tracking-wider mb-1 truncate">{label}</div>
-      <div className="text-base sm:text-lg lg:text-2xl font-bold font-mono truncate" style={{ color: exampleTones[color] ?? color }}>{value}</div>
+    <div className={styles.metric}>
+      <span>{label}</span>
+      <strong><bdi>{value}</bdi></strong>
       {trend && (
-        <div className={`text-[10px] sm:text-[11px] mt-0.5 sm:mt-1 truncate ${trendUp ? "text-[var(--example-positive)]" : "text-[var(--example-negative)]"}`}>
-          {trendUp ? "▲" : "▼"} {trend}
-        </div>
+        <small style={{ color: trendUp === undefined ? "var(--text-supporting)" :
+          trendUp ? "var(--example-positive)" : tone(color) }}>
+          {trend}
+        </small>
       )}
     </div>
   );
 }
 
-// Pace bar (horizontal progress)
 interface MockupPaceBarProps {
   label: string;
   current: number;
@@ -84,154 +83,159 @@ export function MockupPaceBar({ label, current, target, unit = "", format }: Moc
   const { locale } = useWebsiteI18n();
   const display = format ?? ((value: number) => unit + value.toLocaleString(locale));
   const pct = target > 0 ? Math.max(0, Math.min((current / target) * 100, 100)) : 0;
-  const isAhead = current >= target;
-
   return (
-    <div className="space-y-1.5 min-w-0">
-      <div className="flex flex-wrap justify-between items-baseline gap-x-2 gap-y-1 text-xs">
-        <span className="text-[var(--text-muted)]">{label}</span>
-        <span className="text-[var(--text-secondary)] font-mono text-end">
-          <bdi>{display(current)}</bdi> / <bdi>{display(target)}</bdi>
-        </span>
-      </div>
-      <div className="h-2 rounded-full bg-[var(--surface-hover)] overflow-hidden">
-        <div
-          className="h-full rounded-full transition-all duration-1000 ease-out"
-          style={{
-            width: `${pct}%`,
-            background: isAhead
-              ? "linear-gradient(90deg, #22C55E, #16A34A)"
-              : "linear-gradient(90deg, #FF5C4D, #E9A24A)",
-          }}
-        />
+    <div className={styles.pace}>
+      <span>{label}</span>
+      <span><bdi>{display(current)}</bdi> / <bdi>{display(target)}</bdi></span>
+      <div aria-hidden="true">
+        <i style={{ width: `${pct}%`, background: current >= target ? "var(--example-positive)" : "var(--example-warning)" }} />
       </div>
     </div>
   );
 }
 
-// Mini bar chart
 interface MockupBarChartProps {
   data: { label: string; value: number; color?: string }[];
   maxHeight?: number;
 }
 
 export function MockupBarChart({ data, maxHeight = 80 }: MockupBarChartProps) {
-  const max = Math.max(...data.map((d) => d.value));
-
+  const { locale } = useWebsiteI18n();
+  const max = Math.max(1, ...data.map(d => d.value));
+  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   return (
-    <div className="flex items-end gap-1 sm:gap-2" style={{ height: maxHeight }}>
-      {data.map((d, i) => (
-        <div key={i} className="flex-1 flex flex-col items-center gap-1">
-          <div
-            className="w-full rounded-t-sm min-h-[4px] transition-all duration-700"
-            style={{
-              height: `${(d.value / max) * maxHeight * 0.85}px`,
-              background: d.color || "linear-gradient(180deg, #FF5C4D, #C2410C)",
-            }}
-          />
-          <span className="text-[9px] text-[var(--text-muted)] truncate w-full text-center">{d.label}</span>
-        </div>
+    <ol className={styles.chart} style={{ gridTemplateColumns: `repeat(${data.length}, minmax(0,1fr))` }}>
+      {data.map(({ label, value, color }, index) => (
+        <li key={index} title={`${label} · ${value.toLocaleString(locale)}`}>
+          <span>{label}</span>
+          <div style={{ height: `${maxHeight + 26}px` }}>
+            <bdi aria-hidden="true">{compact.format(value)}</bdi>
+            <span className="sr-only">{value.toLocaleString(locale)}</span>
+            <i style={{
+              height: Math.max(0, value / max) * maxHeight,
+              color: color ? tone(color) : value === max ? "var(--example-positive)" : "var(--example-warning)",
+              animationDelay: `${index * 45}ms`,
+            }} />
+          </div>
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }
 
-// Table row
 interface MockupTableProps {
   headers: string[];
   rows: string[][];
 }
 
 export function MockupTable({ headers, rows }: MockupTableProps) {
+  // On narrow screens each record retains its labels and all of its values.
   return (
-    <div className="rounded-lg border border-[var(--border-default)] overflow-hidden">
-      <div className="flex bg-[var(--surface-subtle)] border-b border-[var(--border-default)]">
-        {headers.map((h, i) => (
-          <div key={i} className="flex-1 min-w-0 px-1.5 sm:px-3 py-2 text-[9px] sm:text-[10px] text-[var(--text-muted)] uppercase tracking-wider font-semibold truncate">
-            {h}
-          </div>
+    <table className={styles.table} data-wide={headers.length >= 5}>
+      <thead>
+        <tr>{headers.map((label, i) => <th key={i} scope="col">{label}</th>)}</tr>
+      </thead>
+      <tbody>
+        {rows.map(([first, ...rest], ri) => (
+          <tr key={ri}>
+            <th scope="row">{first}</th>
+            {rest.map((cell, ci) => (
+              <td key={ci}>
+                <span aria-hidden="true">{headers[ci + 1]}</span>
+                <bdi>{cell}</bdi>
+              </td>
+            ))}
+          </tr>
         ))}
-      </div>
-      {rows.map((row, ri) => (
-        <div key={ri} className={`flex ${ri % 2 === 1 ? "bg-[var(--surface-faint)]" : ""} border-b border-[var(--border-default)] last:border-0`}>
-          {row.map((cell, ci) => (
-            <div key={ci} className="flex-1 min-w-0 px-1.5 sm:px-3 py-2 text-[10px] sm:text-[12px] text-[var(--text-supporting)] font-mono truncate">
-              {cell}
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
+      </tbody>
+    </table>
   );
 }
 
-// Alert / Coach signal
 interface MockupAlertProps {
   type?: "info" | "warning" | "critical" | "coach";
   children: React.ReactNode;
 }
 
-const alertColors = {
-  info: { border: "#FF5C4D", bg: "rgba(255,92,77,0.08)", icon: "ℹ" },
-  warning: { border: "#F59E0B", bg: "rgba(245,158,11,0.08)", icon: "⚠" },
-  critical: { border: "#DC2626", bg: "rgba(220,38,38,0.08)", icon: "●" },
-  coach: { border: "#FF5C4D", bg: "rgba(255,92,77,0.06)", icon: "💡" },
-};
+const alertIcons = { info: Info, warning: TriangleAlert, critical: CircleAlert, coach: Compass };
 
 export function MockupAlert({ type = "info", children }: MockupAlertProps) {
-  const c = alertColors[type];
+  const Icon = alertIcons[type];
   return (
-    <div
-      className="rounded-lg px-3 py-2.5 text-[12px] text-[var(--text-secondary)] flex items-start gap-2"
-      style={{
-        background: c.bg,
-        borderLeft: `3px solid ${c.border}`,
-      }}
-    >
-      <span className="text-[10px] mt-0.5 shrink-0">{c.icon}</span>
-      <span>{children}</span>
+    <div className={styles.insight} data-type={type}>
+      <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
+      <div>{children}</div>
     </div>
   );
 }
 
-// Live indicator dot
 export function MockupLiveDot({ className = "" }: { className?: string }) {
   const { locale } = useWebsiteI18n();
   return (
-    <span className={`inline-flex items-center gap-1.5 text-[10px] text-[var(--text-muted)] ${className}`}>
-      <span className="animate-live-dot" />
-      {locale === "ar" ? "مباشر" : locale === "fr" ? "EN DIRECT" : locale === "es" ? "EN VIVO" : "LIVE"}
+    <span className={`${styles.live} ${className}`}>
+      {heroDashboardCopy[locale as keyof typeof heroDashboardCopy].live}
     </span>
   );
 }
 
-/* ─── Pre-built Dashboard Presets ─── */
+// Cumulative revenue for the same seven service hours as the Pulse detail
+// chart. The gap at 15:00–17:00 is between services, with no extra sales.
+const runningSales = snapshot.byHour.reduce<number[]>((acc, value) => {
+  acc.push((acc[acc.length - 1] ?? 0) + value);
+  return acc;
+}, []);
+const plotY = (value: number) => 100 - value * 100 / snapshot.dayGoal;
+const minutes = [60, 120, 180, 240, 420, 480, 522];
+const actualLine = runningSales.map((value, i) =>
+  `${i === 4 ? 'L360,' + plotY(runningSales[i - 1]) : ''} L${minutes[i]},${plotY(value)}`
+).join(" ");
 
-// Static examples compare sales with the plan up to this time. The progress
-// bar independently shows how much of the full-day goal is already in hand.
 export function PulseSnapshot({ detail = false }: { detail?: boolean }) {
   const { locale } = useWebsiteI18n();
+  const fill = useId();
   const copy = heroDashboardCopy[locale as keyof typeof heroDashboardCopy];
   const sample = salesSnapshot(locale);
   const stats = [
-    [copy.kpis[0].label, sample.revenue],
     [sample.expectedNow, sample.planned],
     [copy.kpis[1].label, sample.guests],
     [sample.perCover, sample.spend],
   ];
   return (
-    <div data-sales-snapshot className="space-y-4">
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+    <div data-sales-snapshot className={styles.snapshot}>
+      <div className={styles.summary}>
+        <div className={styles.metric}>
+          <span>{copy.kpis[0].label}</span>
+          <strong><bdi>{sample.revenue}</bdi></strong>
+        </div>
+        <p>
+          <bdi>{sample.paceChange}</bdi> {copy.vsPace}
+          <span> · <bdi>{sample.gap}</bdi></span>
+        </p>
+      </div>
+      <div className={styles.curve} dir="ltr" aria-hidden="true">
+        <svg viewBox="0 0 522 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor="currentColor" stopOpacity=".32" />
+              <stop offset="1" stopColor="currentColor" stopOpacity=".02" />
+            </linearGradient>
+          </defs>
+          <path d={`M0,100 ${actualLine} V100 Z`} fill={`url(#${fill})`} />
+          <path d={`M0,100 ${actualLine}`} stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" pathLength="1" fill="none" />
+        </svg>
+        <i style={{ top: `${plotY(snapshot.actual)}%` }} />
+      </div>
+      <div className={styles.hours} dir="ltr" aria-hidden="true">
+        <span>11:00</span><span>14:00</span><span>17:00</span><span>19:42</span>
+      </div>
+      <dl>
         {stats.map(([label, value]) => (
-          <div key={label} className="min-w-0 border-t border-[var(--border-default)] pt-2">
-            <dt className="text-xs leading-snug text-[var(--text-supporting)]">{label}</dt>
-            <dd className="mt-1 text-lg font-semibold leading-snug tabular-nums text-[var(--text-primary)]"><bdi>{value}</bdi></dd>
+          <div key={label} className={styles.metric}>
+            <dt>{label}</dt>
+            <dd><bdi>{value}</bdi></dd>
           </div>
         ))}
       </dl>
-      <p className="text-sm font-semibold text-[var(--text-primary)]">
-        <bdi>{sample.paceChange}</bdi> {copy.vsPace} · <bdi>{sample.gap}</bdi>
-      </p>
       <MockupPaceBar label={`${sample.goal} · ${sample.goalShare}`}
         current={snapshot.actual} target={snapshot.dayGoal} format={sample.formatMoney} />
       {detail && <MockupPaceBar label={`${copy.kpis[1].label} · ${sample.goal}`}
@@ -242,26 +246,23 @@ export function PulseSnapshot({ detail = false }: { detail?: boolean }) {
 
 export function PulseDashboardMockup() {
   const { locale } = useWebsiteI18n();
-  const { frameLabel: label, live, updatedAt } = heroDashboardCopy[locale as keyof typeof heroDashboardCopy];
+  const { frameLabel: label, updatedAt } = heroDashboardCopy[locale as keyof typeof heroDashboardCopy];
   const headers = locale === "ar" ? ["الموظف", "المبيعات", "نسبة البيع الاضافي", "متوسط الفاتورة"] : locale === "fr" ? ["Serveur", "Ventes", "Ventes additionnelles %", "Ticket moyen"] : locale === "es" ? ["Mesero", "Ventas", "Venta adicional %", "Ticket medio"] : ["Server", "Sales", "Upsell %", "Avg Check"];
   const coachAlert = locale === "ar"
-    ? "معدل البيع الاضافي لدى James K. اقل بـ 14 نقطة عن متوسط الوردية. فكر في إقرانه مع Sarah للطلبتين القادمتين."
+    ? "معدل البيع الاضافي لدى James K. اقل بـ 14 نقطة عن معدل سارة. فكر في إقرانه مع Sarah للطلبتين القادمتين."
     : locale === "fr"
-      ? "Le taux de vente additionnelle de James K. est 14 points sous la moyenne du service. Pensez a le faire travailler avec Sarah pour les 2 prochaines tables."
+      ? "Le taux de vente additionnelle de James K. est 14 points sous le taux de Sarah. Pensez à le faire travailler avec Sarah pour les 2 prochaines tables."
       : locale === "es"
-        ? "La tasa de venta adicional de James K. esta 14 puntos por debajo del promedio del turno. Considera emparejarlo con Sarah para las proximas 2 mesas."
-        : "James K. upsell rate is 14pp below shift average. Consider pairing with Sarah for the next 2 tables.";
+        ? "La tasa de venta adicional de James K. esta 14 puntos por debajo de la tasa de Sarah. Considera emparejarlo con Sarah para las proximas 2 mesas."
+        : "James’s upsell rate is 14 percentage points below Sarah’s. Pair them for the next two tables.";
 
   return (
     <MockupFrame label={label} glow>
       <div className="space-y-4">
         {/* Live indicator */}
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
-            <span className="animate-live-dot" />
-            {live}
-          </span>
-          <span className="text-[10px] text-[var(--text-muted)] font-mono">{updatedAt}</span>
+          <MockupLiveDot />
+          <span className="text-xs text-[var(--text-supporting)]">{updatedAt}</span>
         </div>
 
         <PulseSnapshot />
@@ -311,38 +312,78 @@ export function BenchmarkDashboardMockup() {
   );
 }
 
-// Watchtower Command Center
+// All markers, impacts and actions refer to the same illustrative district.
+const nearby = [
+  {
+    label: "Sunday marathon", impact: "+$5,100 est.", icon: Flag, x: 73, y: 43,
+    detail: "Foot traffic could rise 18%. Order extra ingredients by Thursday and add three people to Sunday brunch.",
+  },
+  {
+    label: "Friday rain", impact: "−$2,400 est.", icon: CloudRain, x: 24, y: 31,
+    detail: "Rain could reduce sales by 12%. Check delivery capacity before promoting Friday takeaway.",
+  },
+  {
+    label: "Lunch prices", impact: "−15%", icon: Store, x: 42, y: 72,
+    detail: "A competitor 0.3 miles away has cut lunch prices. Track lunchtime visits for a week before changing your menu.",
+  },
+];
+
 export function WatchtowerMockup() {
+  const [selected, setSelected] = useState(0);
+  const blocks = useId();
+  const region = useId();
   return (
-    <MockupFrame label="Watchtower - Market Intelligence">
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <MockupLiveDot />
-          <span className="text-[10px] text-[var(--text-muted)] font-mono">Signals: 14 active</span>
+    <MockupFrame label="Watchtower - Market intelligence">
+      <div className={styles.district} lang="en" dir="ltr">
+        <div className={styles.counts}>
+          <strong>14 active signals</strong>
+          <span>7 competitor changes · 3 local events</span>
         </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
-          <MockupKPI label="Competitor Changes" value="7" color="#F59E0B" />
-          <MockupKPI label="Weather Impact" value="-12%" trend="Rain forecast Fri" trendUp={false} color="#FF5450" />
-          <MockupKPI label="Local Events" value="3" trend="High-impact weekend" trendUp color="#22C55E" />
+        <div className={styles.map}>
+          <svg viewBox="0 0 480 184" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <pattern id={blocks} width="88" height="68" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)">
+                <g fill="currentColor" opacity=".1">
+                  <rect x="2" y="2" width="29" height="30" rx="3" />
+                  <rect x="35" y="2" width="51" height="30" rx="3" />
+                  <rect x="2" y="36" width="54" height="30" rx="3" />
+                  <rect x="60" y="36" width="26" height="30" rx="3" />
+                </g>
+                <path d="M0 0H88M0 0V68M0 34H88" stroke="currentColor" opacity=".12" />
+              </pattern>
+            </defs>
+            <rect width="480" height="184" fill={`url(#${blocks})`} />
+            <path d="M-12 126L78 90Q86 87 89 95L130 192M220 -20L304 196M224 0L160 84L-10 153M260 184L444 -10"
+              fill="none" stroke="var(--navy-deep)" strokeWidth="7" />
+            <path d="M-30 156C106 198 98 101 241 93S348 164 512 74" fill="none" stroke="var(--navy)" strokeWidth="34" />
+            <path d="M-30 156C106 198 98 101 241 93S348 164 512 74" fill="none" stroke="var(--example-positive)" opacity=".21" strokeWidth="28" />
+            <path d="M171 84L196 154M274 63L309 130" stroke="var(--navy-deep)" strokeWidth="11" />
+            <path d="M171 84L196 154M274 63L309 130" stroke="currentColor" opacity=".3" strokeWidth="6" />
+            <path d="M26 202L143 156L190 168L161 96L234 63L252 73L309 51L352 79L463 35L436 -26"
+              stroke="var(--example-warning)" fill="none" strokeLinecap="round" strokeLinejoin="round"
+              strokeWidth="2.5" opacity={selected === 0 ? 1 : .33} />
+          </svg>
+          {nearby.map(({ label, x, y, icon: Icon }, i) => (
+            <button type="button" key={label} style={{ left: `${x}%`, top: `${y}%` }}
+              aria-label={label} aria-pressed={selected === i} onClick={() => setSelected(i)}
+              aria-controls={region}>
+              <Icon size={16} aria-hidden="true" />
+            </button>
+          ))}
         </div>
-
-        <MockupAlert type="warning">
-          Competitor &quot;Noma 2.0&quot; dropped lunch prices 15% - 0.3 mi away. Your footfall may shift.
-        </MockupAlert>
-
-        <MockupTable
-          headers={["Signal", "Impact", "Action"]}
-          rows={[
-            ["Friday rain forecast", "−$2,400 est.", "Push delivery promo"],
-            ["Marathon Sunday", "+$5,100 est.", "Staff +3 for brunch"],
-            ["New competitor menu", "Medium risk", "Monitor 7 days"],
-          ]}
-        />
-
-        <MockupAlert type="coach">
-          Weekend forecast: +18% foot traffic from marathon. Pre-order prep ingredients by Thursday EOD.
-        </MockupAlert>
+        <div className={styles.signals} data-market-signals>
+          {nearby.map(({ label, impact, icon: Icon }, index) => (
+            <button type="button" key={label} aria-pressed={index === selected}
+              aria-controls={region} onClick={() => setSelected(index)}>
+              <Icon size={16} aria-hidden="true" />
+              <span>{label}</span>
+              <strong>{impact}</strong>
+            </button>
+          ))}
+        </div>
+        <div id={region} aria-live="polite" aria-atomic="true" data-market-detail>
+          <MockupAlert type="coach">{nearby[selected].detail}</MockupAlert>
+        </div>
       </div>
     </MockupFrame>
   );
@@ -364,11 +405,7 @@ export function InsightsModuleMockup() {
       <div className="space-y-4">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {modules.map((m) => (
-            <div key={m.name} className="bg-white/[0.03] rounded-lg p-3 border border-[var(--border-default)]">
-              <div className="text-[9px] text-[var(--text-muted)] uppercase tracking-wider">{m.name}</div>
-              <div className="text-lg font-bold font-mono text-[#FF5C4D]">{m.value}</div>
-              <div className="text-[10px] text-[#22C55E]">▲ {m.trend}</div>
-            </div>
+            <MockupKPI key={m.name} label={m.name} value={m.value} trend={m.trend} trendUp={m.up} />
           ))}
         </div>
 
@@ -388,7 +425,7 @@ export function IntelligenceChatMockup() {
         {/* User message */}
         <div className="flex justify-end">
           <div className="bg-[#FF5C4D]/20 border border-[#FF5C4D]/30 rounded-xl rounded-br-sm px-3 py-2 max-w-[75%]">
-            <p className="text-[12px] text-[var(--text-secondary)]">
+            <p className="text-[13px] text-[var(--text-secondary)]">
               What was my best performing outlet last week and why?
             </p>
           </div>
@@ -397,10 +434,10 @@ export function IntelligenceChatMockup() {
         {/* AI response */}
         <div className="flex justify-start">
           <div className="bg-white/[0.04] border border-[var(--border-default)] rounded-xl rounded-bl-sm px-3 py-2.5 max-w-[85%]">
-            <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
-              <span className="text-[#FF5C4D] font-semibold">Downtown</span> led with <span className="font-mono text-[#22C55E]">$127K</span> revenue (+14% WoW). Key drivers:
+            <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+              <span className="text-[var(--service-accent)] font-semibold">Downtown</span> led with <span className="font-mono text-[var(--example-positive)]">$127K</span> revenue (+14% WoW). Key drivers:
             </p>
-            <ul className="text-[11px] text-[var(--text-muted)] mt-1.5 space-y-0.5 pl-3">
+            <ul className="text-xs text-[var(--text-muted)] mt-1.5 space-y-0.5 pl-3">
               <li>• Avg check up $4.20 from new prix fixe</li>
               <li>• Saturday covers hit 340 (capacity: 92%)</li>
               <li>• Server upsell rate 31% vs 24% portfolio avg</li>
@@ -411,22 +448,15 @@ export function IntelligenceChatMockup() {
         {/* Follow-up */}
         <div className="flex justify-end">
           <div className="bg-[#FF5C4D]/20 border border-[#FF5C4D]/30 rounded-xl rounded-br-sm px-3 py-2 max-w-[75%]">
-            <p className="text-[12px] text-[var(--text-secondary)]">
+            <p className="text-[13px] text-[var(--text-secondary)]">
               Replicate that prix fixe across all outlets?
             </p>
           </div>
         </div>
 
-        {/* Typing indicator */}
-        <div className="flex justify-start">
-          <div className="bg-white/[0.04] border border-[var(--border-default)] rounded-xl rounded-bl-sm px-3 py-2">
-            <div className="flex gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)] animate-pulse" />
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)] animate-pulse [animation-delay:0.2s]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)] animate-pulse [animation-delay:0.4s]" />
-            </div>
-          </div>
-        </div>
+        <MockupAlert type="coach">
+          Try the menu at one other location first. Compare spend per guest and covers with a similar Saturday before rolling it out.
+        </MockupAlert>
       </div>
     </MockupFrame>
   );
@@ -472,7 +502,7 @@ export function ForesightDashboardMockup() {
         </div>
         {/* Forecast timeline with confidence band */}
         <div className="space-y-1.5">
-          <div className="text-[10px] text-[var(--text-muted)] font-medium">14-DAY FORECAST · CONFIDENCE BAND</div>
+          <div className="text-xs text-[var(--text-muted)] font-medium">14-DAY FORECAST · CONFIDENCE BAND</div>
           <div className="relative h-20 bg-[var(--surface-faint)] rounded-lg overflow-hidden">
             {/* Confidence band */}
             <div className="absolute inset-0 flex items-end">
@@ -482,15 +512,15 @@ export function ForesightDashboardMockup() {
                 {/* Forecast line */}
                 <path d="M0,47 L15,45 L30,43 L45,41 L60,40 L75,38 L90,35 L105,32 L120,30 L135,28 L150,33 L165,35 L180,31 L200,28" fill="none" stroke="#FF5C4D" strokeWidth="1.5" />
                 {/* Actual line (past) */}
-                <path d="M0,47 L15,45 L30,43 L45,41 L60,40 L75,38 L90,35" fill="none" stroke="#22C55E" strokeWidth="1.5" strokeDasharray="3,2" />
+                <path d="M0,47 L15,45 L30,43 L45,41 L60,40 L75,38 L90,35" fill="none" stroke="var(--example-positive)" strokeWidth="1.5" strokeDasharray="3,2" />
                 {/* Today marker */}
-                <line x1="90" y1="0" x2="90" y2="60" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" strokeDasharray="2,2" />
-                <text x="90" y="8" fill="rgba(255,255,255,0.4)" fontSize="4" textAnchor="middle">Today</text>
+                <line x1="90" y1="0" x2="90" y2="60" stroke="var(--border-emphasis)" strokeWidth="0.5" strokeDasharray="2,2" />
+                <text x="90" y="8" fill="var(--text-supporting)" fontSize="4" textAnchor="middle">Today</text>
               </svg>
             </div>
           </div>
-          <div className="flex items-center gap-3 text-[9px] text-[var(--text-muted)]">
-            <span className="flex items-center gap-1"><span className="w-3 h-0.5 rounded-full bg-[#22C55E]" /> Actual</span>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
+            <span className="flex items-center gap-1"><span className="w-3 h-0.5 rounded-full bg-[var(--example-positive)]" /> Actual</span>
             <span className="flex items-center gap-1"><span className="w-3 h-0.5 rounded-full bg-[#FF5C4D]" /> Forecast</span>
             <span className="flex items-center gap-1"><span className="w-3 h-1.5 rounded-sm bg-[rgba(255,92,77,0.12)]" /> Confidence</span>
           </div>
@@ -498,12 +528,10 @@ export function ForesightDashboardMockup() {
         {/* AI Briefing snippet */}
         <div className="p-2.5 rounded-lg bg-[rgba(255,92,77,0.06)] border border-[rgba(255,92,77,0.15)]">
           <div className="flex items-center gap-1.5 mb-1.5">
-            <div className="w-4 h-4 rounded-full bg-[#FF5C4D] flex items-center justify-center">
-              <span className="text-[8px] text-white font-bold">S</span>
-            </div>
-            <span className="text-[10px] font-semibold text-[var(--text-secondary)]">Sundae Coach Briefing</span>
+            <Compass size={16} aria-hidden="true" />
+            <span className="text-xs font-semibold text-[var(--text-secondary)]">Sundae Coach Briefing</span>
           </div>
-          <p className="text-[9px] text-[var(--text-supporting)] leading-relaxed">
+          <p className="text-xs text-[var(--text-supporting)] leading-relaxed">
             Weekend revenue projected +8% above baseline. Thursday shows 12% downside risk - 2 staff vacations overlap with a local sports event. Consider calling in backup.
           </p>
         </div>
@@ -519,7 +547,7 @@ export function MarketingPerformanceMockup() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <MockupLiveDot />
-          <span className="text-[10px] text-[var(--text-muted)] font-mono">Last 7 days</span>
+          <span className="text-xs text-[var(--text-muted)] font-mono">Last 7 days</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
@@ -554,7 +582,7 @@ export function RevenueIntelligenceMockup() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <MockupLiveDot />
-          <span className="text-[10px] text-[var(--text-muted)] font-mono">Today · vs forecast</span>
+          <span className="text-xs text-[var(--text-muted)] font-mono">Today · vs forecast</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
@@ -589,7 +617,7 @@ export function LaborOpsMockup() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <MockupLiveDot />
-          <span className="text-[10px] text-[var(--text-muted)] font-mono">Saturday · 1:24 PM</span>
+          <span className="text-xs text-[var(--text-muted)] font-mono">Saturday · 1:24 PM</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
@@ -635,7 +663,7 @@ export function IntegrationsHubMockup() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <MockupLiveDot />
-          <span className="text-[10px] text-[var(--text-muted)] font-mono">Last sync: 14m ago</span>
+          <span className="text-xs text-[var(--text-muted)] font-mono">Last sync: 14m ago</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
@@ -650,10 +678,10 @@ export function IntegrationsHubMockup() {
             return (
               <div
                 key={name}
-                className="flex items-center justify-between bg-white/[0.03] border border-[var(--border-default)] rounded-lg px-3 py-2 text-[11px]"
+                className="flex flex-wrap gap-1.5 items-center justify-between bg-white/[0.03] border border-[var(--border-default)] rounded-lg px-3 py-2 text-xs"
               >
-                <span className="text-[var(--text-secondary)] truncate">{name}</span>
-                <span className={isOk ? "text-[#22C55E]" : "text-[#FBBF24]"}>
+                <span className="text-[var(--text-secondary)]">{name}</span>
+                <span className={isOk ? "text-[var(--example-positive)]" : "text-[var(--example-warning)]"}>
                   <span className="inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle" style={{ backgroundColor: isOk ? "#22C55E" : "#FBBF24" }} />
                   {status}
                 </span>
@@ -684,11 +712,11 @@ export function ExecutiveBriefingMockup() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <MockupLiveDot />
-            <span className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+            <span className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">
               Portfolio · 4 brands · 38 locations
             </span>
           </div>
-          <span className="text-[10px] text-[var(--text-muted)] font-mono">Auto-generated</span>
+          <span className="text-xs text-[var(--text-muted)] font-mono">Auto-generated</span>
         </div>
 
         {/* Portfolio rollup - 4 brand KPI tiles */}
@@ -699,44 +727,38 @@ export function ExecutiveBriefingMockup() {
             { brand: "Brand C", value: "$614K", delta: "-2.6%", up: false, color: "#FF5450" },
             { brand: "Brand D", value: "$408K", delta: "+0.9%", up: true, color: "#FF5C4D" },
           ].map((b) => (
-            <div key={b.brand} className="bg-white/[0.03] rounded-lg p-2 sm:p-2.5 border border-[var(--border-default)] min-w-0 overflow-hidden">
-              <div className="text-[9px] uppercase tracking-wider text-[var(--text-muted)] mb-0.5 truncate">{b.brand}</div>
-              <div className="text-xs sm:text-sm font-bold font-mono text-[var(--text-primary)] tabular-nums truncate">{b.value}</div>
-              <div className="text-[10px] font-semibold truncate" style={{ color: b.color }}>
-                {b.up ? "▲" : "▼"} {b.delta}
-              </div>
-            </div>
+            <MockupKPI key={b.brand} label={b.brand} value={b.value} trend={b.delta} trendUp={b.up} color={b.color} />
           ))}
         </div>
 
         {/* AI Daily Brief - synthesized executive insight with source pills */}
         <div className="rounded-lg p-4 border" style={{ background: "linear-gradient(135deg, rgba(255,92,77,0.10), rgba(255,92,77,0.02))", borderColor: "rgba(255,92,77,0.25)" }}>
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-5 h-5 rounded bg-gradient-to-br from-[#FF5C4D] to-[#FF7E6F] flex items-center justify-center text-white text-[8px] font-bold">SI</div>
-            <span className="text-[10px] uppercase tracking-wider text-[#FF8473] font-bold">Ask Sundae · Daily Brief</span>
+            <Compass size={17} aria-hidden="true" />
+            <span className="text-xs uppercase tracking-wider text-[var(--service-accent)] font-bold">Ask Sundae · Daily Brief</span>
           </div>
-          <p className="text-[12px] text-[var(--text-primary)] leading-relaxed">
-            Portfolio net revenue is pacing <span className="font-bold text-[#22C55E]">+2.4% vs forecast</span>, driven by Brand A dine-in strength. <span className="font-bold text-[#FF5450]">Brand C margin compressed 2.6pp</span> on labor over-coverage Mon-Tue; a 2-shift trim recovers ~$8.4K this week.
+          <p className="text-[13px] text-[var(--text-primary)] leading-relaxed">
+            Portfolio net revenue is pacing <span className="font-bold text-[var(--example-positive)]">+2.4% vs forecast</span>, driven by Brand A dine-in strength. <span className="font-bold text-[var(--example-negative)]">Brand C margin compressed 2.6pp</span> on labor over-coverage Mon-Tue; a 2-shift trim recovers ~$8.4K this week.
           </p>
           <div className="flex flex-wrap items-center gap-1.5 mt-3">
-            <span className="text-[9px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">Sources:</span>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-white/[0.04] border border-[var(--border-default)] text-[var(--text-secondary)]">Pulse · live</span>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-white/[0.04] border border-[var(--border-default)] text-[var(--text-secondary)]">Insights · Labor</span>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-white/[0.04] border border-[var(--border-default)] text-[var(--text-secondary)]">Foresight · 14d</span>
+            <span className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Sources:</span>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-white/[0.04] border border-[var(--border-default)] text-[var(--text-secondary)]">Pulse · live</span>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-white/[0.04] border border-[var(--border-default)] text-[var(--text-secondary)]">Insights · Labor</span>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-white/[0.04] border border-[var(--border-default)] text-[var(--text-secondary)]">Foresight · 14d</span>
           </div>
         </div>
 
         {/* Watchtower + Foresight strip */}
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-lg p-3 border-l-2" style={{ background: "rgba(245,158,11,0.08)", borderColor: "#F59E0B" }}>
-            <div className="text-[9px] uppercase tracking-wider font-bold text-[#F59E0B] mb-1">Watchtower · Risk</div>
-            <p className="text-[11px] text-[var(--text-secondary)] leading-snug">
+            <div className="text-xs uppercase tracking-wider font-bold text-[var(--example-warning)] mb-1">Watchtower · Risk</div>
+            <p className="text-xs text-[var(--text-secondary)] leading-snug">
               3 competitors dropped lunch combos in Brand C trade area.
             </p>
           </div>
           <div className="rounded-lg p-3 border-l-2" style={{ background: "rgba(34,197,94,0.06)", borderColor: "#22C55E" }}>
-            <div className="text-[9px] uppercase tracking-wider font-bold text-[#22C55E] mb-1">Foresight · 14d</div>
-            <p className="text-[11px] text-[var(--text-secondary)] leading-snug">
+            <div className="text-xs uppercase tracking-wider font-bold text-[var(--example-positive)] mb-1">Foresight · 14d</div>
+            <p className="text-xs text-[var(--text-secondary)] leading-snug">
               Portfolio EBITDA tracking <span className="font-bold text-[var(--text-primary)]">+1.6%</span> above plan if Brand C recovers.
             </p>
           </div>
@@ -759,11 +781,11 @@ export function CrewDashboardMockup() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <MockupLiveDot />
-            <span className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+            <span className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">
               Wed · Lunch service · 28 on shift
             </span>
           </div>
-          <span className="text-[10px] text-[var(--text-muted)] font-mono">Auto-synced</span>
+          <span className="text-xs text-[var(--text-muted)] font-mono">Auto-synced</span>
         </div>
 
         {/* KPI strip: on-shift / on-time / OT exposure / payroll cycle */}
@@ -777,8 +799,8 @@ export function CrewDashboardMockup() {
         {/* Mini schedule strip - coverage by daypart */}
         <div className="rounded-lg p-3 bg-white/[0.03] border border-[var(--border-default)]">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">Coverage · today</span>
-            <span className="text-[10px] text-[#22C55E] font-mono">Demand-matched · AI</span>
+            <span className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">Coverage · today</span>
+            <span className="text-xs text-[var(--example-positive)] font-mono">Demand-matched · AI</span>
           </div>
           <div className="grid grid-cols-12 gap-px h-7 rounded overflow-hidden">
             {[60, 70, 85, 100, 100, 95, 80, 100, 100, 90, 65, 50].map((h, i) => {
@@ -798,18 +820,18 @@ export function CrewDashboardMockup() {
               );
             })}
           </div>
-          <div className="flex justify-between text-[9px] text-[var(--text-muted)] font-mono mt-1">
+          <div className="flex justify-between text-xs text-[var(--text-muted)] font-mono mt-1">
             <span>6a</span><span>10a</span><span>2p</span><span>6p</span><span>10p</span>
           </div>
         </div>
 
         {/* Activity feed */}
         <div className="rounded-lg p-3 border-l-2 space-y-1.5" style={{ background: "rgba(255,92,77,0.06)", borderColor: "#FF5C4D" }}>
-          <div className="text-[10px] uppercase tracking-wider text-[#FF8473] font-bold mb-0.5">Sundae Coach · live</div>
-          <p className="text-[11px] text-[var(--text-primary)] leading-snug">
+          <div className="text-xs uppercase tracking-wider text-[var(--service-accent)] font-bold mb-0.5">Sundae Coach · live</div>
+          <p className="text-xs text-[var(--text-primary)] leading-snug">
             <span className="font-semibold">Marcus J.</span> swap requested 2pm shift → <span className="font-semibold">Sarah M.</span> · eligible · auto-approved.
           </p>
-          <p className="text-[11px] text-[var(--text-secondary)] leading-snug">
+          <p className="text-xs text-[var(--text-secondary)] leading-snug">
             UAE WPS export ready · 142 employees · 0 readiness blockers.
           </p>
         </div>

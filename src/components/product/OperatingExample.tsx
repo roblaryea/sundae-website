@@ -13,7 +13,7 @@ import styles from './operatingExample.module.css'
 
 // Like the native product walkthroughs, these examples use an English interface.
 // Label the sample in the surrounding page's language before the language switch.
-const sample: Record<WebsiteLocale, string> = {
+export const sample: Record<WebsiteLocale, string> = {
   en: 'Illustrative example · Sample data', ar: 'مثال توضيحي · بيانات تجريبية بالإنجليزية',
   fr: 'Exemple illustratif · Données fictives en anglais', es: 'Ejemplo · Datos ficticios en inglés',
   de: 'Beispiel · Fiktive Daten auf Englisch', nl: 'Voorbeeld · Fictieve gegevens in het Engels',

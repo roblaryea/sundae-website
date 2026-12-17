@@ -3,6 +3,8 @@
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import bodyCopy from '@/content/buyer-clarity/home.json';
+import operatorCopy from '@/content/operator-depth.json';
+import openings from '@/content/operator-openings.json';
 
 import { trackCta, useCta } from "@/lib/cta";
 import { FadeUp } from "@/components/ui/PageAnimations";
@@ -12,6 +14,7 @@ import { SectionEcosystemStrip } from "./sections/SectionEcosystemStrip";
 import { homeClosingCopy } from "./closerCopy";
 import { SectionCrewSubstrate } from "./sections/SectionCrewSubstrate";
 import { getHomeAboutAlignment } from '@/lib/homeAboutAlignment';
+import { getCoreNavigation } from '@/lib/coreNavigation';
 import { getCommercialCopy } from '@/lib/pricing/commercialCopy';
 
 import { SectionPersonaSwitcher } from "./sections/SectionPersonaSwitcher";
@@ -24,9 +27,18 @@ import { ArrowUpRight } from 'lucide-react';
 export default function HomeContent({ recoveryFigure }: { recoveryFigure: RecoveryFigure }) {
   const { messages, locale } = useWebsiteI18n();
   const alignment = getHomeAboutAlignment(locale);
-  const home = { ...messages.home, titleTop: alignment.liveTitleTop, titleBottom: alignment.liveTitleBottom, subheadline: alignment.liveSupport };
   const deeper = bodyCopy[locale as keyof typeof bodyCopy];
-  const platform = { ...home.platform, eyebrow: deeper.platformEyebrow, heading: deeper.platformTitle, description: deeper.platformDescription };
+  const depth = operatorCopy[locale as keyof typeof operatorCopy];
+  const opening = openings[locale as keyof typeof openings];
+  const commercial = getCommercialCopy(locale);
+  const layers = getCoreNavigation(messages.navbar.pillars, locale);
+  const descriptions: Record<string, string> = {
+    '/product/pulse': deeper.contextLayers[0].why,
+    '/product/benchmarking': deeper.contextLayers[2].why,
+    '/product/watchtower': deeper.scenarioDimensions[2].body,
+    '/product/intelligence': depth.intelligence,
+    '/product/foresight': depth.foresight,
+  };
   const closing = homeClosingCopy[locale as keyof typeof homeClosingCopy] ?? homeClosingCopy.en;
   const [signoffBefore, signoffAfter] = closing.signoff.split('Sundae');
   const cta = useCta();
@@ -39,11 +51,9 @@ export default function HomeContent({ recoveryFigure }: { recoveryFigure: Recove
             Sundae Pulse <ArrowUpRight size={16} aria-hidden className="rtl:-scale-x-100" />
           </a>
           <h2 id="pulse-title" className="section-h2">
-            {home.titleTop}{' '}<em data-live-shift-emphasis>{home.titleBottom}</em>
+            {alignment.liveTitleTop}{' '}<em data-live-shift-emphasis>{alignment.liveTitleBottom}</em>
           </h2>
-          <p>{locale === 'en'
-            ? 'Follow one dinner service from a delay in Section 3 to the staffing change that gets tables moving again.'
-            : home.subheadline}</p>
+          <p>{alignment.liveSupport}</p>
         </div>
         <div id="pulse-live" className="scroll-mt-24">
           <HeroLiveDashboard figure={recoveryFigure} />
@@ -54,16 +64,30 @@ export default function HomeContent({ recoveryFigure }: { recoveryFigure: Recove
       </div>
       <section id="chapter-platform" aria-labelledby="platform-heading" className="service-directory">
         <header>
-          <p className="eyebrow mb-4">{platform.eyebrow}</p>
-          <h2 id="platform-heading" className="section-h2 mb-5">{platform.heading}</h2>
-          <p className="body-lg">{platform.description}</p>
+          <p className="eyebrow mb-4">{deeper.platformEyebrow}</p>
+          <h2 id="platform-heading" className="section-h2 mb-5">{deeper.platformTitle}</h2>
+          <p className="body-lg">{deeper.platformDescription}</p>
+          <div className="mt-8 border-t border-[var(--border-default)] pt-7">
+            <h3 className="font-display text-2xl leading-tight text-[var(--text-primary)]">{deeper.workTitle}</h3>
+            <p className="mt-3 leading-relaxed text-[var(--text-secondary)]">{deeper.workDescription}</p>
+            <a className="mt-3 inline-flex min-h-11 items-center gap-2 font-medium text-[var(--service-accent)] underline-offset-4 hover:underline"
+              href={getLocalizedPathname('/integrations', locale)}>
+              {opening.compatibility}<ArrowUpRight className="shrink-0 rtl:-scale-x-100" aria-hidden size={18} />
+            </a>
+          </div>
         </header>
         <div>
-          {platform.layers.map((layer, i) => (
-            <a key={layer.name} href={getLocalizedPathname(layer.href, locale)}
+          {layers.map((layer, i) => (
+            <a key={layer.href} href={getLocalizedPathname(layer.href, locale)}
               onClick={() => trackCta('view_' + layer.name.toLowerCase().replace(/\s+/g, '_'), { page: '/home', section: 'platform' })}>
               <small aria-hidden>0{i + 1}</small>
-              <span><strong>{layer.name}</strong>{layer.subtitle}</span>
+              <span>
+                <strong>{layer.name}</strong>
+                {descriptions[layer.href] ?? layer.description}
+                {layer.href === '/product/watchtower' && (
+                  <span className="mt-1.5 block text-sm text-[var(--text-supporting)]">{commercial.watchtowerEligibility}</span>
+                )}
+              </span>
               <ArrowUpRight className="rtl:-scale-x-100" aria-hidden size={20}/>
             </a>
           ))}
@@ -92,7 +116,7 @@ export default function HomeContent({ recoveryFigure }: { recoveryFigure: Recove
                 onClick={() => cta("/demo", "book_demo_footer_cta", { page: "/home" })}
               />
               <p className="mt-4 max-w-sm text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                {getCommercialCopy(locale).sampleWalkthrough}
+                {commercial.sampleWalkthrough}
               </p>
             </div>
           </FadeUp>

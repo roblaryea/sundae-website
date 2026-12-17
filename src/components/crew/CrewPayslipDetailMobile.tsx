@@ -1,15 +1,8 @@
 'use client';
 
-/**
- * Faithful implementation of "Sundae Crew Payroll · B · Payslip detail (employee)"
- * from the Claude Design project (Sundae Mobile PWA · Crew · Payroll) — DARK variant.
- * Earnings → deductions → employer contributions → net-pay verdict, with a period
- * selector in the header. Same cool-slate token set as CrewPayrollMobile.
- * Sits inside <PhoneFrame screenBg="#020617">. Pure markup, no props.
- *
- * Source: claude.ai/design 9d73e488 · "Sundae Crew Payroll.dc.html" · B · Payslip detail.
- */
-
+import { usePhoneScreen } from '../ui/PhoneCarousel';
+import { FONT, T } from './CrewPreviewMobile';
+import styles from './CrewPreview.module.css';
 import accessibilityLabels from '@/content/accessibility-labels.json';
 
 import { useCrewScreen } from './crewI18n';
@@ -34,22 +27,6 @@ const EN = {
   downloadPdf: 'Download PDF',
 };
 
-const T = {
-  bg: '#020617',
-  surf: '#0f172a',
-  surf2: '#0b1424',
-  bd: '#1e293b',
-  tx: '#f1f5f9',
-  tx2: '#94a3b8',
-  tx3: '#64748b',
-  acc: '#34d399',
-  acck: '#04140c',
-  pos: '#34d399',
-  posk: '#4ade80',
-  neg: '#f87171',
-} as const;
-const FONT = 'Inter, ui-sans-serif, system-ui, sans-serif';
-
 function LineRow({ k, v, neg, total }: { k: string; v: string; neg?: boolean; total?: boolean }) {
   return (
     <div
@@ -69,13 +46,14 @@ function LineRow({ k, v, neg, total }: { k: string; v: string; neg?: boolean; to
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div style={{ marginTop: 12, background: T.surf, border: `1px solid ${T.bd}`, borderRadius: 18, padding: '4px 16px 12px' }}>
-      <div style={{ font: `700 11px ${FONT}`, letterSpacing: '.09em', textTransform: 'uppercase', color: T.tx3, padding: '2px 0' }}>{title}</div>
+      <div style={{ font: `700 11px ${FONT}`, letterSpacing: '.065em', textTransform: 'uppercase', color: T.tx3, padding: '2px 0' }}>{title}</div>
       {children}
     </div>
   );
 }
 
 export function CrewPayslipDetailMobile() {
+  const showScreen = usePhoneScreen();
   const { t, locale } = useCrewScreen(EN, LOC);
 
   // Sum integrity: convert each GBP line to the locale's currency, then derive
@@ -100,10 +78,10 @@ export function CrewPayslipDetailMobile() {
   const neg = (s: string) => `−${s}`;
 
   return (
-    <div style={{ background: T.bg, color: T.tx, fontFamily: FONT, padding: '8px 14px 16px' }}>
+    <div className={styles.screen} data-crew-screen="PayslipDetail">
       {/* header: back · title · period selector */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '2px 2px 0' }}>
-        <button
+        <button onClick={() => showScreen(0)}
           type="button"
           aria-label={accessibilityLabels[locale as keyof typeof accessibilityLabels].back}
           style={{
@@ -115,7 +93,6 @@ export function CrewPayslipDetailMobile() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            cursor: 'pointer',
             flex: 'none',
           }}
         >
@@ -124,7 +101,7 @@ export function CrewPayslipDetailMobile() {
           </svg>
         </button>
         <div style={{ font: `700 16px ${FONT}`, color: T.tx, flex: 1, minWidth: 0 }}>{t.title}</div>
-        <button
+        <div
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -135,12 +112,11 @@ export function CrewPayslipDetailMobile() {
             padding: '7px 13px',
             font: `600 12px ${FONT}`,
             color: T.tx,
-            cursor: 'pointer',
             flex: 'none',
           }}
         >
           March 2026 <span style={{ color: T.tx3 }}>▾</span>
-        </button>
+        </div>
       </div>
 
       {/* sub-line */}
@@ -175,7 +151,7 @@ export function CrewPayslipDetailMobile() {
       <div
         style={{
           marginTop: 12,
-          background: 'linear-gradient(135deg, rgba(52,211,153,.18), transparent)',
+          background: T.hero,
           border: `1px solid ${T.bd}`,
           borderRadius: 20,
           padding: '16px 17px',
@@ -191,7 +167,7 @@ export function CrewPayslipDetailMobile() {
       </div>
 
       {/* download action */}
-      <button
+      <div
         style={{
           width: '100%',
           minHeight: 48,
@@ -201,7 +177,6 @@ export function CrewPayslipDetailMobile() {
           background: T.acc,
           color: T.acck,
           font: `700 14px ${FONT}`,
-          cursor: 'pointer',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -212,7 +187,7 @@ export function CrewPayslipDetailMobile() {
           <path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         {t.downloadPdf}
-      </button>
+      </div>
     </div>
   );
 }

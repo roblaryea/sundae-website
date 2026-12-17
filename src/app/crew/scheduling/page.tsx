@@ -28,7 +28,7 @@ export default function CrewSchedulingPage() {
         // One full-length phone the visitor swipes through: the employee
         // "My Schedule" surface and the manager "Team Scheduling" surface.
         <PhoneCarousel
-          screenBg="#020617"
+          screenBg="var(--phone-bg)"
           time="3:00"
           screens={[
             <CrewSchedulingMobile key="me" />,
