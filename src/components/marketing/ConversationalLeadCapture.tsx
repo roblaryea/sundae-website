@@ -369,6 +369,7 @@ export default function ConversationalLeadCapture(props: ConversationalLeadCaptu
   const onBack = () => rewind(back(state));
 
   const switchToClassic = () => {
+    if (submittingRef.current) return;
     track('guided_booking_switched_to_classic', { atStepId: state.position });
     const hasMessage = !!state.answers.focus?.length || !!state.answers.message;
     const values: Partial<LeadFormValues> = toClassicValues(state, hasMessage ? composeMessage(state) : undefined);
@@ -661,8 +662,8 @@ export default function ConversationalLeadCapture(props: ConversationalLeadCaptu
       <ConversationHeader
         titleId={titleId}
         title={mode === 'contact' ? copy.header.contactTitle : copy.header.title}
-        sub={sub ?? <Subline full={copy.header.subline} short={copy.header.sublineShort} />}
-        classic={!terminal ? { full: copy.header.classic, short: copy.header.classicShort, onClick: switchToClassic } : null}
+        sub={sub ?? (mode === 'contact' ? copy.logLabel : <Subline full={copy.header.subline} short={copy.header.sublineShort} />)}
+        classic={editable ? { full: copy.header.classic, short: copy.header.classicShort, onClick: switchToClassic } : null}
       />
 
       <ProgressSegments
@@ -844,9 +845,9 @@ function StepControl({ step, draft, state, copy, context, inferredCompany, sugge
   const [error, setError] = useState<ValidationError | null>(null);
   // Sub-modes: "Different name", "Other", "Somewhere else", "Anything else?".
   const [typed, setTyped] = useState(() => (step === 'company' && !!a.company && !a.company.inferred)
-    || (step === 'company' && !inferredCompany)
-    || (step === 'role' && a.role?.key === 'other')
-    || (step === 'pos' && a.pos?.choice === 'other')
+    || (step === 'company' && (!inferredCompany || (!a.company && !!draft?.company)))
+    || (step === 'role' && (a.role?.key === 'other' || (!a.role && !!draft?.role)))
+    || (step === 'pos' && (a.pos?.choice === 'other' || (!a.pos && !!draft?.primaryPOS)))
     || (step === 'country' && (!suggestedCountryIso || (!!a.country && !a.country.inferred))));
   const [focus, setFocus] = useState<FocusKey[]>(() => a.focus ?? context.preselectedFocus);
   const [noteOpen, setNoteOpen] = useState(() => !!a.note || !!(draft?.message && step === 'focus' && state.context.mode === 'contact' && !a.focus));
@@ -874,7 +875,7 @@ function StepControl({ step, draft, state, copy, context, inferredCompany, sugge
           yesLabel={copy.company.yes}
           differentLabel={copy.company.different}
           startTyped={typed}
-          text={{ label: copy.company.label, placeholder: copy.company.placeholder, defaultValue: a.company && !a.company.inferred ? a.company.value : '', error: errorText, sendLabel: copy.send }}
+          text={{ label: copy.company.label, placeholder: copy.company.placeholder, defaultValue: a.company && !a.company.inferred ? a.company.value : (draft?.company ?? ''), error: errorText, sendLabel: copy.send }}
           onConfirm={() => run('company', { value: inferredCompany, inferred: true })}
           onTyped={(value) => run('company', { value, inferred: false })}
         />
@@ -890,7 +891,7 @@ function StepControl({ step, draft, state, copy, context, inferredCompany, sugge
           />
         );
       }
-      return <TextAnswer key="role-text" label={copy.role.otherLabel} placeholder={copy.role.otherPlaceholder} autoComplete="organization-title" defaultValue={a.role?.key === 'other' ? a.role.label : ''} error={errorText} sendLabel={copy.send} onSubmit={(value) => run('role', { key: 'other', other: value })} />;
+      return <TextAnswer key="role-text" label={copy.role.otherLabel} placeholder={copy.role.otherPlaceholder} autoComplete="organization-title" defaultValue={a.role?.key === 'other' ? a.role.label : (draft?.role ?? '')} error={errorText} sendLabel={copy.send} onSubmit={(value) => run('role', { key: 'other', other: value })} />;
     case 'locations':
       return (
         <Choices
@@ -936,7 +937,7 @@ function StepControl({ step, draft, state, copy, context, inferredCompany, sugge
           notSureLabel={copy.pos.notSure}
           selected={a.pos?.choice === 'not_sure' ? 'not_sure' : a.pos?.choice === 'listed' ? a.pos.value : undefined}
           startTyped={typed}
-          text={{ label: copy.pos.otherLabel, placeholder: copy.pos.otherPlaceholder, defaultValue: a.pos?.choice === 'other' ? a.pos.value : '', error: errorText, sendLabel: copy.send }}
+          text={{ label: copy.pos.otherLabel, placeholder: copy.pos.otherPlaceholder, defaultValue: a.pos?.choice === 'other' ? a.pos.value : (draft?.primaryPOS ?? ''), error: errorText, sendLabel: copy.send }}
           onListed={(value) => run('pos', { choice: 'listed', value })}
           onNotSure={() => run('pos', { choice: 'not_sure' })}
           onOther={(value) => run('pos', { choice: 'other', value })}

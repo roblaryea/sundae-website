@@ -135,6 +135,7 @@ async function review(job) {
       await emailPrompt.fill('casey@')
       await mode('classic').click()
       await checkMode('classic', 'form')
+      await assertUI(mode('guided')).toBeFocused()
       await assertUI(classic.locator('#name')).toHaveValue('Casey Jordan')
       await assertUI(classic.locator('#email')).toHaveValue('casey@')
       await mode('guided').click()

@@ -165,7 +165,7 @@
 
 .log {
   flex: 1;
-  min-height: 0;
+  min-height: 100px;
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;
@@ -337,8 +337,12 @@
 /* ── Answer area ────────────────────────────────────────── */
 
 .answer {
-  flex: none;
+  /* Keep the prompt visible when translated options span many lines. */
+  flex: 0 1 auto;
   min-height: 96px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
   padding: 16px 20px 12px;
   border-top: 1px solid var(--gb-border);
 }

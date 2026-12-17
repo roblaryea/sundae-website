@@ -221,6 +221,10 @@ async function check(job) {
         await expect(banner).toBeHidden();
       }
       await page.waitForLoadState('load',{timeout:20000});
+      if (['/demo', '/contact', '/get-started'].includes(path)) {
+        await expect(page.locator('[data-guided-booking] input[autocomplete="name"]')).toBeEditable();
+      }
+      if (path === '/diagnostic') await expect(page.locator('[data-guided-diagnostic]')).toBeVisible();
       row.layout = await geometry(page);
       await shot('top');
       assert(row.layout.heading && !/^(404|500)\b/.test(row.layout.heading), 'Empty or error heading');
@@ -283,7 +287,10 @@ async function check(job) {
       const examples = page.locator('[data-operating-example]');
       row.exampleSteps = 0;
       for (const example of await examples.all()) {
-        const display = example.locator('[aria-live="polite"]');
+        const display = example.locator('[aria-live="polite"][aria-atomic="true"]');
+        const source = example.locator('details');
+        const sources = new Set();
+        if (await source.count()) await source.locator('summary').click();
         const controls = example.locator('button[aria-pressed]');
         const seen = new Set();
         for (const choice of await controls.all()) {
@@ -293,6 +300,13 @@ async function check(job) {
           const content = await display.innerText();
           assert(content.trim() && !seen.has(content), 'No change in the example');
           seen.add(content);
+          if (await source.count()) {
+            const detail = source.locator('p');
+            await expect(detail).toBeVisible();
+            const cited = await detail.innerText();
+            assert(cited.trim() && !sources.has(cited), 'Source does not follow the active example');
+            sources.add(cited);
+          }
           row.exampleSteps++;
         }
         await shot('example-' + row.exampleSteps);

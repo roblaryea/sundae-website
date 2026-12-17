@@ -266,6 +266,14 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({
   const fieldRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const submissionKeyRef = useRef<string>(globalThis.crypto.randomUUID());
   const formStartedRef = useRef(!!analytics?.startRecorded);
+  const modeButton = useRef<HTMLButtonElement>(null);
+
+  // Restore keyboard focus after replacing chat, without opening a soft keyboard.
+  useEffect(() => {
+    if (!initialValues || !modeButton.current) return;
+    modeButton.current.focus({ preventScroll: true });
+    modeButton.current.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+  }, [initialValues]);
 
   useEffect(() => {
     if (!messageEdited) {
@@ -446,9 +454,9 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({
   return (
     <div className={`max-w-2xl mx-auto ${className}`}>
       {onSwitchToGuided && (
-        <button type="button" data-lead-mode="guided" disabled={isSubmitting}
+        <button ref={modeButton} type="button" data-lead-mode="guided" disabled={isSubmitting}
           onClick={() => onSwitchToGuided(formData, formStartedRef.current)}
-          className="mb-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-emphasis)] bg-[var(--surface-subtle)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-hover)]">
+          className="mb-5 scroll-mt-24 inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-emphasis)] bg-[var(--surface-subtle)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-hover)]">
           <MessageCircle size={16} aria-hidden />
           {useChatLabel[locale as keyof typeof useChatLabel]}
         </button>
