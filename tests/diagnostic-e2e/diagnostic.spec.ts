@@ -36,7 +36,7 @@ async function choose(page: Page, name: string) {
 }
 
 async function answerToReport(page: Page, path: Path) {
-  await page.goto('/diagnostic');
+  await page.goto('/diagnostic?guided=0');
   await button(page, en.intro.start).click();
 
   await expect(page.getByRole('heading', { name: en.questions.name.prompt })).toBeVisible();
@@ -164,7 +164,7 @@ test('300 locations: the price is quoted, never extrapolated', async ({ page }, 
 });
 
 test('conditional steps, Back and resume after a refresh', async ({ page }) => {
-  await page.goto('/diagnostic');
+  await page.goto('/diagnostic?guided=0');
   await button(page, en.intro.start).click();
   await page.getByRole('textbox').fill('Sara');
   await next(page);
@@ -202,7 +202,7 @@ test('expired report link offers a new one; unknown links keep the not-found pag
 });
 
 test('Arabic renders right to left with the Arabic question bank', async ({ page }) => {
-  await page.goto('/ar/diagnostic');
+  await page.goto('/ar/diagnostic?guided=0');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await button(page, ar.intro.start).click();
   await expect(page.getByRole('heading', { name: ar.questions.name.prompt })).toBeVisible();
@@ -211,7 +211,7 @@ test('Arabic renders right to left with the Arabic question bank', async ({ page
 test('the IP country guess preselects where the operator works', async ({ browser }) => {
   const context = await browser.newContext({ extraHTTPHeaders: { 'x-vercel-ip-country': 'DE' } });
   const page = await context.newPage();
-  await page.goto('/diagnostic');
+  await page.goto('/diagnostic?guided=0');
   await button(page, en.intro.start).click();
   await page.getByRole('textbox').fill('Sara');
   await next(page);

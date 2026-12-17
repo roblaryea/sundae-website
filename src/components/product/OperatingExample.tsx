@@ -51,6 +51,7 @@ export function OperatingExample({ example, film, first = 0, onSelection }: {
   const [active, setActive] = useState(first)
   const [label, value, facts, detail] = example.steps[active]
   const panel = useId()
+  const chart = example.percentiles
   return (
     <figure className={styles.example} data-operating-example>
       <figcaption>{sample[locale as keyof typeof sample]}</figcaption>
@@ -70,8 +71,22 @@ export function OperatingExample({ example, film, first = 0, onSelection }: {
             <div className={styles.result}><span>{label}</span><strong>{value}</strong></div>
             <dl>{facts.map(([key, fact]) => <div key={key}><dt>{key}</dt><dd>{fact}</dd></div>)}</dl>
           </div>
+          {chart && chart.step === active && (
+            <div aria-hidden className={styles.plot}>
+              {chart.minutes.map(minutes => (
+                <span key={minutes} style={{ left: (minutes / 16) * 100 + '%' }}>{minutes}</span>
+              ))}
+              <b style={{ left: (chart.observed / 16) * 100 + '%' }}>{chart.observed} min</b>
+            </div>
+          )}
           <p className={styles.note}>{detail}</p>
         </div>
+        {example.sources && (
+          <details className={styles.sources}>
+            <summary>Check the source · {label}</summary>
+            <p aria-live="polite">{example.sources[active]}</p>
+          </details>
+        )}
       </div>
       {film && <WalkthroughLink id={film} />}
     </figure>

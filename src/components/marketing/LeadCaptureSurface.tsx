@@ -4,15 +4,13 @@
  * Chooses between the classic lead form and guided booking for one lead
  * surface (/demo, /contact, /get-started). See `src/lib/leadConversation/variant.ts`.
  *
- * With NEXT_PUBLIC_GUIDED_BOOKING unset (the default) the server renders the
- * classic form exactly as before; only a `?guided=1` QA link swaps it after
- * hydration. Guided booking (and its 22-locale copy) is lazy-loaded, so
- * classic visitors never download it.
+ * Guided by default. Explicit off and split settings remain available.
+ * The current lead lives in memory when changing views.
  */
-
 import dynamic from 'next/dynamic';
 import { useState, useSyncExternalStore } from 'react';
 import { LeadCaptureForm } from '@/components/marketing/LeadCaptureForm';
+import type { ConversationState } from '@/lib/leadConversation/machine';
 import type { LeadFormValues } from '@/lib/leadFields';
 import type { PricingIntent } from '@/lib/pricingIntent';
 import type { ConversationMode } from '@/lib/leadConversation/script';
@@ -69,28 +67,41 @@ function PanelPlaceholder() {
   return (
     <div
       aria-hidden="true"
-      className="mx-auto h-[clamp(560px,78vh,720px)] w-full max-w-[560px] rounded-3xl border border-[var(--border-default)] bg-[var(--navy)] max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent"
-    />
+      className="mx-auto flex h-[clamp(430px,65svh,720px)] w-full max-w-[560px] flex-col gap-6 rounded-3xl border border-[var(--border-default)] bg-[var(--navy)] p-5 max-sm:border-0 max-sm:bg-transparent"
+    >
+      <div className="flex items-center gap-3">
+        <span className="size-8 rounded-lg bg-[var(--surface-emphasis)]" />
+        <span className="h-3 w-2/5 rounded-full bg-[var(--surface-emphasis)]" />
+      </div>
+      <div className="h-20 w-4/5 rounded-2xl bg-[var(--surface-subtle)]" />
+      <div className="mt-auto h-12 rounded-xl border border-[var(--border-default)]" />
+    </div>
   );
 }
 
 export function LeadCaptureSurface(props: LeadCaptureSurfaceProps) {
   const { surface, mode, ctaLabel, defaultMessage, reassurance, pricingIntent, workflowKey, suggestedCountryIso, heading } = props;
   const variant = useLeadVariant(surface);
-  // Set when a guided visitor chooses "Use the classic form"; carries their answers.
-  const [classicValues, setClassicValues] = useState<Partial<LeadFormValues> | null>(null);
+  const [view, setView] = useState<LeadVariant | null>(null);
+  const [snapshot, setSnapshot] = useState<{ values: Partial<LeadFormValues>; state: ConversationState }>();
+  const [formDraft, setFormDraft] = useState<LeadFormValues>();
+  const [started, setStarted] = useState(false);
 
-  if (variant === 'classic' || classicValues !== null) {
-    const switched = classicValues !== null;
+  if ((view ?? variant) === 'classic') {
     const form = (
       <LeadCaptureForm
         ctaLabel={ctaLabel}
         defaultMessage={defaultMessage}
         pricingIntent={pricingIntent ?? undefined}
         reassurance={reassurance}
-        initialValues={classicValues ?? undefined}
-        // A switched visitor stays in the guided arm; their start was already counted.
-        analytics={{ variant: switched ? 'guided' : 'classic', surface, startRecorded: switched }}
+        initialValues={snapshot?.values}
+        onSwitchToGuided={!classicIsCertainWithoutOverride(surface) || snapshot ? (values, recorded) => {
+          setStarted(recorded);
+          setFormDraft(values);
+          setView('guided');
+        } : undefined}
+        // Attribute either view to the initial choice and count the start once.
+        analytics={{ variant: variant ?? 'classic', surface, startRecorded: started }}
       />
     );
     if (surface !== 'demo' || !heading) return form;
@@ -105,7 +116,7 @@ export function LeadCaptureSurface(props: LeadCaptureSurfaceProps) {
     );
   }
 
-  const guided = variant === null ? <PanelPlaceholder /> : (
+  const guided = (view ?? variant) === null ? <PanelPlaceholder /> : (
     <ConversationalLeadCapture
       mode={mode}
       surface={surface}
@@ -115,7 +126,15 @@ export function LeadCaptureSurface(props: LeadCaptureSurfaceProps) {
       workflowKey={workflowKey ?? null}
       suggestedCountryIso={suggestedCountryIso ?? null}
       layout={surface === 'demo' && !props.embedded ? 'demo' : undefined}
-      onSwitchToClassic={setClassicValues}
+      initialVariant={variant ?? undefined}
+      formDraft={formDraft}
+      previous={snapshot}
+      startRecorded={started}
+      onSwitchToClassic={(values, state, recorded) => {
+        setSnapshot({ values, state });
+        setStarted(recorded);
+        setView('classic');
+      }}
     />
   );
   // /demo lays guided booking out in two columns, wider than the classic form.

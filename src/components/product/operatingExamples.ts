@@ -2,6 +2,8 @@
 export interface Example {
   title: string
   context: string
+  sources?: string[]
+  percentiles?: { step: number; minutes: number[]; observed: number }
   // control, headline, supporting measures, explanation
   steps: [string, string, [string, string][], string][]
 }

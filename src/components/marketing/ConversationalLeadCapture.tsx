@@ -54,6 +54,7 @@ import {
   edit,
   previousStep,
   restore,
+  resumeFromForm,
   serialize,
   start,
   storageKey,
@@ -95,7 +96,11 @@ export interface ConversationalLeadCaptureProps {
   suggestedCountryIso: string | null;
   /** /demo only: the two-column layout with its own heading and reassurance rows. */
   layout?: 'demo';
-  onSwitchToClassic: (values: Partial<LeadFormValues>) => void;
+  initialVariant?: 'guided' | 'classic';
+  formDraft?: LeadFormValues;
+  previous?: { values: Partial<LeadFormValues>; state: ConversationState };
+  startRecorded?: boolean;
+  onSwitchToClassic: (values: Partial<LeadFormValues>, state: ConversationState, started: boolean) => void;
 }
 
 type SubmitStatus = 'idle' | 'submitting' | 'error' | 'sent';
@@ -143,7 +148,11 @@ export default function ConversationalLeadCapture(props: ConversationalLeadCaptu
     () => buildContext({ mode, pricingIntent, workflowKey, suggestedCountryIso }),
     [mode, pricingIntent, workflowKey, suggestedCountryIso],
   );
-  const [state, setState] = useState<ConversationState>(() => restore(readStoredConversation(key), context) ?? start(context));
+  const [state, setState] = useState<ConversationState>(() => {
+    if (!props.formDraft) return restore(readStoredConversation(key), context) ?? start(context);
+    return resumeFromForm(props.previous?.state ?? start(context), props.formDraft,
+      props.previous?.values ?? { message: props.defaultMessage });
+  });
   const [status, setStatus] = useState<SubmitStatus>('idle');
   const [submitError, setSubmitError] = useState<SubmitError | null>(null);
   // Short-lived booking credential: component memory only, never storage or URLs.
@@ -169,8 +178,8 @@ export default function ConversationalLeadCapture(props: ConversationalLeadCaptu
   const titleId = useId();
   const logRef = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
-  const startedRef = useRef(false);
-  const interactedRef = useRef(false);
+  const startedRef = useRef(!!props.startRecorded);
+  const interactedRef = useRef(!!props.formDraft);
   const submittingRef = useRef(false);
   const bookedTrackedRef = useRef(false);
   const latest = useRef({ position: state.position, status });
@@ -178,7 +187,7 @@ export default function ConversationalLeadCapture(props: ConversationalLeadCaptu
     latest.current = { position: state.position, status };
   });
 
-  const experiment = { variant: 'guided' as const, surface };
+  const experiment = { variant: props.initialVariant ?? 'guided', surface };
   const track = (event: string, properties: Record<string, unknown> = {}) => trackEvent(event, { ...experiment, ...properties });
   const leadContext = () => ({ cta_label: ctaLabel, source_page: window.location.pathname });
 
@@ -362,7 +371,25 @@ export default function ConversationalLeadCapture(props: ConversationalLeadCaptu
   const switchToClassic = () => {
     track('guided_booking_switched_to_classic', { atStepId: state.position });
     const hasMessage = !!state.answers.focus?.length || !!state.answers.message;
-    onSwitchToClassic(toClassicValues(state, hasMessage ? composeMessage(state) : undefined));
+    const values: Partial<LeadFormValues> = toClassicValues(state, hasMessage ? composeMessage(state) : undefined);
+    // Keep incomplete inputs in this page only. Never add drafts to analytics or URLs.
+    const draft = props.formDraft;
+    if (draft) {
+      for (const field of ['name', 'email', 'company', 'role', 'primaryPOS', 'phone', 'message'] as const) {
+        if (!values[field] && draft[field]) values[field] = draft[field];
+      }
+      if (draft.phone) values.countryCode = draft.countryCode;
+    }
+    const field = answerRef.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>('input:not([type=hidden]):not([tabindex="-1"]),textarea');
+    if (field) {
+      const step = state.position;
+      if (step === 'pos') values.primaryPOS = field.value;
+      if (step === 'focus' && field.value) values.message = field.value;
+      if (step === 'name' || step === 'email' || step === 'company' || step === 'role' || step === 'message' || step === 'phone') values[step] = field.value;
+      if (step === 'phone') values.countryCode = answerRef.current?.querySelector('select')?.value ?? values.countryCode;
+    }
+    writeStoredConversation(key, null);
+    onSwitchToClassic(values, state, startedRef.current);
   };
 
   // ── Lines ────────────────────────────────────────────────────────────
@@ -605,6 +632,7 @@ export default function ConversationalLeadCapture(props: ConversationalLeadCaptu
         <StepControl
           key={`${position}#${state.answerCount}`}
           step={position}
+          draft={props.formDraft}
           state={state}
           copy={copy}
           context={context}
@@ -799,6 +827,7 @@ function BriefCard({
 // ── Step controls ──────────────────────────────────────────────────────
 
 interface StepControlProps {
+  draft?: LeadFormValues;
   step: StepId;
   state: ConversationState;
   copy: GuidedBookingCopy;
@@ -810,7 +839,7 @@ interface StepControlProps {
   commit: <S extends StepId>(step: S, input: AnswerInputs[S]) => ValidationError | null;
 }
 
-function StepControl({ step, state, copy, context, inferredCompany, suggestedCountryIso, countryOptions, countryName, commit }: StepControlProps) {
+function StepControl({ step, draft, state, copy, context, inferredCompany, suggestedCountryIso, countryOptions, countryName, commit }: StepControlProps) {
   const a = state.answers;
   const [error, setError] = useState<ValidationError | null>(null);
   // Sub-modes: "Different name", "Other", "Somewhere else", "Anything else?".
@@ -820,15 +849,15 @@ function StepControl({ step, state, copy, context, inferredCompany, suggestedCou
     || (step === 'pos' && a.pos?.choice === 'other')
     || (step === 'country' && (!suggestedCountryIso || (!!a.country && !a.country.inferred))));
   const [focus, setFocus] = useState<FocusKey[]>(() => a.focus ?? context.preselectedFocus);
-  const [noteOpen, setNoteOpen] = useState(() => !!a.note);
+  const [noteOpen, setNoteOpen] = useState(() => !!a.note || !!(draft?.message && step === 'focus' && state.context.mode === 'contact' && !a.focus));
   const run = <S extends StepId>(target: S, input: AnswerInputs[S]) => setError(commit(target, input));
   const errorText = error && error !== 'notCurrent' ? copy.errors[error] : null;
 
   switch (step) {
     case 'name':
-      return <TextAnswer key="name" label={copy.name.label} placeholder={copy.name.placeholder} autoComplete="name" defaultValue={a.name} error={errorText} sendLabel={copy.send} onSubmit={(value) => run('name', value)} />;
+      return <TextAnswer key="name" label={copy.name.label} placeholder={copy.name.placeholder} autoComplete="name" defaultValue={a.name ?? draft?.name} error={errorText} sendLabel={copy.send} onSubmit={(value) => run('name', value)} />;
     case 'email':
-      return <TextAnswer key="email" label={copy.email.label} placeholder={copy.email.placeholder} type="email" autoComplete="email" inputMode="email" dir="ltr" defaultValue={a.email} error={errorText} sendLabel={copy.send} onSubmit={(value) => run('email', value)} />;
+      return <TextAnswer key="email" label={copy.email.label} placeholder={copy.email.placeholder} type="email" autoComplete="email" inputMode="email" dir="ltr" defaultValue={a.email ?? draft?.email} error={errorText} sendLabel={copy.send} onSubmit={(value) => run('email', value)} />;
     case 'email_confirm':
       return (
         <Choices
@@ -891,13 +920,13 @@ function StepControl({ step, state, copy, context, inferredCompany, suggestedCou
           }}
           noteOpen={noteOpen}
           onOpenNote={() => setNoteOpen(true)}
-          defaultNote={a.note ?? ''}
+          defaultNote={a.note ?? (noteOpen && state.context.mode === 'contact' ? draft?.message : '') ?? ''}
           error={errorText}
           onDone={(note) => run('focus', { keys: focus, note })}
         />
       );
     case 'message':
-      return <TextAnswer key="message" multiline label={copy.topic.messageLabel} placeholder={copy.topic.messagePlaceholder} defaultValue={a.message} error={errorText} sendLabel={copy.send} onSubmit={(value) => run('message', value)} />;
+      return <TextAnswer key="message" multiline label={copy.topic.messageLabel} placeholder={copy.topic.messagePlaceholder} defaultValue={a.message ?? draft?.message} error={errorText} sendLabel={copy.send} onSubmit={(value) => run('message', value)} />;
     case 'pos':
       return (
         <PosPicker
@@ -937,7 +966,8 @@ function StepControl({ step, state, copy, context, inferredCompany, suggestedCou
         <PhoneAnswer
           copy={copy}
           options={countryOptions}
-          defaultDial={a.country?.dialCode ?? ''}
+          defaultDial={(draft?.phone ? draft.countryCode : a.country?.dialCode) ?? ''}
+          defaultNumber={draft?.phone ?? ''}
           error={errorText}
           onSubmit={(dialCode, number) => run('phone', { dialCode, number })}
           onSkip={() => run('phone', { skipped: true })}
@@ -1052,6 +1082,7 @@ function PhoneAnswer({
   copy,
   options,
   defaultDial,
+  defaultNumber,
   error,
   onSubmit,
   onSkip,
@@ -1059,13 +1090,14 @@ function PhoneAnswer({
   copy: GuidedBookingCopy;
   options: { iso: string; code: string; label: string }[];
   defaultDial: string;
+  defaultNumber: string;
   error: string | null;
   onSubmit: (dialCode: string, number: string) => void;
   onSkip: () => void;
 }) {
   const id = useId();
   const [dial, setDial] = useState(defaultDial || '+971');
-  const [number, setNumber] = useState('');
+  const [number, setNumber] = useState(defaultNumber);
   const [showError, setShowError] = useState(true);
   const visibleError = showError ? error : null;
   const dialOptions = useMemo(() => {

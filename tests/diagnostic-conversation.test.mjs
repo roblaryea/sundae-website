@@ -30,6 +30,8 @@ const {
 } = await import('../src/lib/diagnosticConversation/machine.ts');
 const {
   decideDiagnosticVariant,
+  initialDiagnosticVariant,
+  parseVariantOverride,
   DIAGNOSTIC_VARIANT_COOKIE,
   diagnosticVariantCookieString,
   parseDiagnosticVariantCookie,
@@ -268,6 +270,25 @@ test('classic form carry-over, classic back to the conversation', () => {
   assert.deepEqual(rebuildResponses({ name: 'Sara', locations: 'lots', role: 'pilot' }), { name: 'Sara' });
 });
 
+test('the default chat and classic form round-trip validated answers at every question', () => {
+  for (const script of [CORE_ONLY, CREW_HEAVY]) {
+    let state = start(NOW);
+    while (state.position !== 'complete') {
+      const progress = toClassicProgress(state);
+      const resumed = fromClassic(progress.responses, progress.questionId, state, CONTEXT, NOW);
+      assert.deepEqual(resumed.responses, state.responses);
+      assert.equal(resumed.position, state.position);
+      assert.deepEqual(resumed.skipped, state.skipped);
+      const turn = state.position;
+      const input = script[turn];
+      const result = input === 'skip' ? skip(resumed, turn) : answer(resumed, turn, input, CONTEXT);
+      assert.ok(result.ok, turn);
+      state = result.state;
+    }
+    assert.deepEqual(toCompletion(state), toCompletion(run(script)));
+  }
+});
+
 test('completion and metadata.convo carry answers by key, never contact details', () => {
   const crew = run(CREW_HEAVY);
   const completion = toCompletion(crew);
@@ -290,9 +311,16 @@ test('completion and metadata.convo carry answers by key, never contact details'
   assert.equal(gmail.freeMail, true);
 });
 
-test('split: off by default, its own cookie and ?guided override, independent of guided booking', () => {
-  assert.equal(parseGuidedDiagnosticMode(undefined), 'off');
-  assert.equal(parseGuidedDiagnosticMode(''), 'off');
+test('guided by default, explicit rollback, independent split and QA overrides', () => {
+  assert.equal(parseGuidedDiagnosticMode(undefined), 'on');
+  assert.equal(parseGuidedDiagnosticMode(''), 'on');
+  assert.equal(parseGuidedDiagnosticMode('  '), 'on');
+  assert.equal(parseGuidedDiagnosticMode(' OFF '), 'off');
+  assert.equal(initialDiagnosticVariant(parseGuidedDiagnosticMode(undefined), null), 'guided');
+  assert.equal(initialDiagnosticVariant('on', parseVariantOverride('?guided=0')), 'classic');
+  assert.equal(initialDiagnosticVariant('off', null), 'classic');
+  assert.equal(initialDiagnosticVariant('off', parseVariantOverride('?guided=1')), 'guided');
+  assert.equal(initialDiagnosticVariant('split', null), null);
   assert.equal(parseGuidedDiagnosticMode('Split'), 'split');
   assert.equal(parseGuidedDiagnosticMode('on'), 'on');
   assert.equal(parseGuidedDiagnosticMode('yes'), 'off');

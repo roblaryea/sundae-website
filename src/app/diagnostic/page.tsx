@@ -4,8 +4,9 @@ import { getCampaignParams } from "@/lib/campaign";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { FileText, ListChecks, RotateCcw, ShieldCheck, ArrowRight } from "lucide-react";
+import { FileText, ListChecks, RotateCcw, ShieldCheck, ArrowRight, MessageCircle } from "lucide-react";
 import { DiagnosticFlow, type DiagnosticCompletion } from "@/components/diagnostic/DiagnosticFlow";
 import { DiagnosticReport, type DiagnosticLeadData, type GuidedDelivery } from "@/components/diagnostic/DiagnosticReport";
 import { DiagnosticGenerating } from "@/components/diagnostic/DiagnosticGenerating";
@@ -33,7 +34,9 @@ import type { DiagnosticConversationState, DiagnosticConvoMetadata } from "@/lib
 import { GUIDED_DIAGNOSTIC_SOURCE, writeGuidedSession } from "@/lib/diagnosticConversation/session";
 import {
   DIAGNOSTIC_SURFACE,
-  diagnosticClassicIsCertainWithoutOverride,
+  guidedDiagnosticMode,
+  initialDiagnosticVariant,
+  parseVariantOverride,
   resolveDiagnosticVariant,
   type DiagnosticVariant,
 } from "@/lib/diagnosticConversation/variant";
@@ -60,19 +63,18 @@ function primaryPos(responses: DiagnosticResponses): string {
   return POS_BRAND_NAMES[first] ?? first;
 }
 
-// One decision per page view, cached so a first `split` assignment is
-// written to the cookie exactly once.
-let decidedVariant: DiagnosticVariant | null = null;
+// Only a split assignment is cached. A QA override must not follow a visitor
+// who navigates back to the default diagnostic within the same session.
+let splitAssignment: DiagnosticVariant | null = null;
 const subscribeNever = () => () => {};
 
 function useDiagnosticVariant(): DiagnosticVariant | null {
+  const params = useSearchParams();
+  const initial = initialDiagnosticVariant(guidedDiagnosticMode(), parseVariantOverride(params.toString()));
   return useSyncExternalStore(
     subscribeNever,
-    () => (decidedVariant ??= resolveDiagnosticVariant()),
-    // Server and hydration: classic when nothing can change it without a QA
-    // override (the default while the variable is unset), otherwise wait for
-    // the client so no visitor sees a swap.
-    () => (diagnosticClassicIsCertainWithoutOverride() ? "classic" : null),
+    () => initial ?? (splitAssignment ??= resolveDiagnosticVariant()),
+    () => initial,
   );
 }
 
@@ -80,7 +82,7 @@ function PanelPlaceholder() {
   return (
     <div
       aria-hidden="true"
-      className="mx-auto h-[clamp(600px,78vh,720px)] w-full max-w-[560px] rounded-3xl border border-[var(--border-default)] bg-[var(--navy)] max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent"
+      className="mx-auto h-[clamp(30rem,70svh,39rem)] w-full max-w-[560px] rounded-2xl border border-[var(--border-default)] bg-[var(--navy)] sm:h-[clamp(570px,76vh,700px)]"
     />
   );
 }
@@ -95,7 +97,7 @@ export default function DiagnosticPage() {
   const [leadData, setLeadData] = useState<DiagnosticLeadData | null>(null);
   const [savedProgress, setSavedProgress] = useState<DiagnosticProgress | null>(null);
   const [resumeFrom, setResumeFrom] = useState<DiagnosticProgress | null>(null);
-  // Guided arm: the visitor chose the classic form (answers carried over).
+  // A visitor can choose either renderer without submitting or changing the URL.
   const [switchedToClassic, setSwitchedToClassic] = useState(false);
   // The conversation as the visitor left it, and the answers the classic form hands back.
   const [leftConversation, setLeftConversation] = useState<DiagnosticConversationState | null>(null);
@@ -106,6 +108,8 @@ export default function DiagnosticPage() {
   const diagnosticSubmissionKeyRef = useRef<string>(globalThis.crypto.randomUUID());
   const awaitingGuidedLeadRef = useRef(false);
 
+  const showConversation = !switchedToClassic && (variant === "guided" || handback !== null);
+  const canUseConversation = switchedToClassic || guidedDiagnosticMode() !== "off";
   const analytics = { variant: variant ?? "classic", surface: DIAGNOSTIC_SURFACE };
   const analyticsRef = useRef(analytics);
   useEffect(() => {
@@ -154,6 +158,8 @@ export default function DiagnosticPage() {
 
   const handleStartFresh = () => {
     clearProgress();
+    writeGuidedSession(null);
+    setLeftConversation(null);
     setSavedProgress(null);
     setResumeFrom(null);
     setStage("flow");
@@ -268,12 +274,19 @@ export default function DiagnosticPage() {
   const switchToClassic = (progress: { responses: DiagnosticResponses; questionId: string }, state: DiagnosticConversationState) => {
     setLeftConversation(state);
     setHandback(null);
-    setResumeFrom({ version: QUESTION_BANK_VERSION, savedAt: Date.now(), ...progress });
     setSwitchedToClassic(true);
+    // Avoid overwriting an older classic draft with a blank first turn. Let
+    // the visitor decide whether to restore those answers on a shared device.
+    if (!answeredCount(progress.responses) && answeredCount(savedProgress?.responses)) {
+      setStage("intro");
+      return;
+    }
+    setResumeFrom({ version: QUESTION_BANK_VERSION, savedAt: Date.now(), ...progress });
     setStage("flow");
   };
 
   const switchToGuided = (classicResponses: DiagnosticResponses, questionId: string) => {
+    track("diagnostic_switched_to_guided", { questionId });
     setHandback({ responses: classicResponses, questionId, previous: leftConversation });
     setSwitchedToClassic(false);
     setStage("intro");
@@ -312,7 +325,8 @@ export default function DiagnosticPage() {
         locale={locale}
         initialProgress={resumeFrom}
         analytics={analytics}
-        onSwitchToGuided={switchedToClassic ? switchToGuided : undefined}
+        onSwitchToGuided={canUseConversation ? switchToGuided : undefined}
+        returningToGuided={switchedToClassic}
         onProgressChange={switchedToClassic ? mirrorClassicProgress : undefined}
       />
     );
@@ -352,15 +366,17 @@ export default function DiagnosticPage() {
     </section>
   );
 
-  if (variant === "guided") {
+  if (showConversation) {
     return (
-      <div className="min-h-screen bg-[var(--navy-deep)] pt-6 sm:pt-10 pb-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto grid items-start gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,52%)] xl:gap-16">
-          <div className="max-w-xl lg:pt-6">
-            <p className="service-eyebrow">{copy.intro.eyebrow}</p>
-            <h1 className="font-display text-3xl leading-tight sm:text-5xl text-[var(--text-display)] mt-3 mb-3 sm:mt-4 sm:mb-4 text-balance">{copy.intro.title}</h1>
-            <p className="text-base leading-relaxed sm:text-lg text-[var(--text-supporting)] sm:mb-8 text-pretty">{copy.intro.body}</p>
-            <ul className="grid gap-4 max-sm:hidden" aria-label={copy.intro.whatYouGet}>
+      <div className="min-h-screen bg-[var(--navy-deep)] pt-3 sm:pt-8 pb-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto grid items-start gap-5 sm:gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,52%)] xl:gap-x-16">
+          <div className="mx-auto w-full max-w-[560px] lg:pt-6">
+            <p className="service-eyebrow hidden lg:block">{copy.intro.eyebrow}</p>
+            <h1 className="font-display text-[clamp(1.65rem,4vw,3.35rem)] leading-tight text-[var(--text-display)] lg:mt-4 text-balance">{copy.intro.title}</h1>
+          </div>
+          <div className="order-last mx-auto w-full max-w-[560px] lg:order-none lg:col-start-1 lg:row-start-2 lg:self-start">
+            <p className="text-base leading-relaxed sm:text-lg text-[var(--text-supporting)] mb-6 text-pretty">{copy.intro.body}</p>
+            <ul className="grid gap-4" aria-label={copy.intro.whatYouGet}>
               {copy.features.map((feature, index) => {
                 const Icon = featureIcons[index] ?? FileText;
                 return (
@@ -374,13 +390,15 @@ export default function DiagnosticPage() {
               })}
             </ul>
           </div>
-          <DiagnosticConversation
-            locale={locale}
-            handback={handback}
-            analytics={{ variant: "guided", surface: DIAGNOSTIC_SURFACE }}
-            onComplete={handleConversationComplete}
-            onSwitchToClassic={switchToClassic}
-          />
+          <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+            <DiagnosticConversation
+              locale={locale}
+              handback={handback}
+              analytics={{ variant: "guided", surface: DIAGNOSTIC_SURFACE }}
+              onComplete={handleConversationComplete}
+              onSwitchToClassic={switchToClassic}
+            />
+          </div>
         </div>
 
         {overview}
@@ -394,6 +412,13 @@ export default function DiagnosticPage() {
     <div className="min-h-screen bg-[var(--navy-deep)] pt-10 sm:pt-16 pb-16 px-5 sm:px-8 lg:px-12">
       <div className="max-w-4xl mx-auto">
         <div className="text-start sm:text-center">
+          {canUseConversation && (
+            <button type="button" onClick={() => switchToGuided({}, "name")}
+              className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-emphasis)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-emphasis)]">
+              <MessageCircle size={17} aria-hidden className="shrink-0 text-[var(--service-accent)]" />
+              {switchedToClassic ? copy.convo.backToGuided : copy.convo.subline}
+            </button>
+          )}
           <p className="service-eyebrow mb-4">{copy.intro.eyebrow}</p>
           <h1 className="hero-h1 font-display text-[var(--text-display)] mb-5 text-balance">{copy.intro.title}</h1>
           <p className="text-lg leading-relaxed sm:text-xl text-[var(--text-supporting)] max-w-3xl mx-auto mb-7 text-pretty">{copy.intro.body}</p>

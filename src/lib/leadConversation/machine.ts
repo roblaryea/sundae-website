@@ -12,7 +12,9 @@ import {
   LOCATION_BUCKETS,
   normalizePhoneForStorage,
   type LocationBucket,
+  type LeadFormValues,
 } from '../leadFields.ts';
+import { COUNTRY_CODES } from '../countryCodes.ts';
 import type { PricingIntent } from '../pricingIntent.ts';
 import {
   companyFromEmail,
@@ -506,6 +508,59 @@ export function toClassicValues(state: ConversationState, composedMessage?: stri
     primaryPOS: answers.pos?.value ?? '',
     ...(composedMessage ? { message: composedMessage } : {}),
   };
+}
+
+// A round trip between views is an edit, never a submission. Keep the same
+// company inference, topic, focus and pricing context when the field is unchanged.
+// A changed answer must pass the same validation as a reply in the conversation.
+export function resumeFromForm(
+  state: ConversationState,
+  fields: LeadFormValues,
+  previous: Partial<LeadFormValues> = {},
+): ConversationState {
+  let answers = { ...state.answers };
+  const changed = (key: keyof LeadFormValues) => fields[key] !== (previous[key] ?? '');
+  function replace<S extends 'name' | 'email' | 'company' | 'role' | 'country' | 'pos' | 'locations' | 'message'>(
+    step: S, input: AnswerInputs[S] | null,
+  ) {
+    const result = input === null ? null : applyAnswer(state.context, answers, step, input);
+    if (result && typeof result !== 'string') answers = result;
+    else delete answers[step];
+  }
+  if (changed('name')) replace('name', fields.name);
+  if (changed('email')) {
+    delete answers.emailChoice;
+    delete answers.emailIsFreeMail;
+    replace('email', fields.email);
+  }
+  if (changed('company')) replace('company', { value: fields.company, inferred: false });
+  if (changed('role')) {
+    const key = ROLE_KEYS.find(k => ROLE_LABELS_EN[k] === fields.role) ?? 'other';
+    replace('role', { key, other: fields.role });
+  }
+  if (changed('numberOfLocations')) {
+    replace('locations', isLocationBucket(fields.numberOfLocations) ? fields.numberOfLocations : null);
+  }
+  if (changed('primaryPOS')) {
+    replace('pos', { choice: fields.primaryPOS === POS_NOT_SURE ? 'not_sure' : 'other', value: fields.primaryPOS });
+  }
+  if (changed('country')) {
+    const country = COUNTRY_CODES.find(item => item.name === fields.country);
+    replace('country', country ? { iso: country.iso, inferred: false } : null);
+  }
+  if (changed('message')) {
+    if (state.context.mode === 'contact' && answers.topic && answers.topic !== 'walkthrough') {
+      replace('message', fields.message);
+    } else {
+      const note = fields.message.trim().slice(0, MAX_NOTE);
+      if (note) answers.note = note;
+      else delete answers.note;
+    }
+  }
+  // Keep the phone draft in the entry control and always show the final review.
+  delete answers.brief;
+  delete answers.phone;
+  return { ...state, answers, position: nextPosition(state.context, answers) };
 }
 
 // ── Refresh-resume (sessionStorage) ───────────────────────────────────

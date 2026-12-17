@@ -52,7 +52,15 @@ jobs:
           curl -fsS --retry-connrefused --retry 8 --retry-delay 2 http://127.0.0.1:4173/ >/dev/null || { cat /tmp/site.log; exit 1; }
           flags=()
           if [[ "${{ matrix.motion }}" == reduced ]]; then flags+=(--reduced); fi
-          node scripts/visual-matrix.mjs --site website --base http://127.0.0.1:4173 --device ${{ matrix.device }} --all --workers 4 --out review "${flags[@]}"
+          status=0
+          node scripts/lead-mode-review.mjs --base http://127.0.0.1:4173 --device ${{ matrix.device }} --out review "${flags[@]}" || status=1
+          node scripts/visual-matrix.mjs --site website --base http://127.0.0.1:4173 --device ${{ matrix.device }} --all --workers 4 --out review "${flags[@]}" || status=1
+          exit "$status"
+      - name: Exercise guided booking with the test backend
+        if: always() && matrix.motion == 'standard'
+        env:
+          GUIDED_E2E_PRODUCTION: '1'
+        run: npm run test:guided-booking:e2e -- guided-booking.spec.ts --project=${{ matrix.device }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:

@@ -107,3 +107,12 @@
   .controls button { transition: background-color .14s, color .14s; }
 }
 @keyframes settle { from { opacity: .8; transform: translateY(3px); } }
+.sources summary { min-height: 44px; padding-block: .75rem; cursor: pointer; font-size: 1rem; font-weight: 600; }
+.sources p { color: var(--text-supporting); line-height: 1.55; }
+.plot { position: relative; height: 4.5rem; background: linear-gradient(transparent 49%, var(--rule) 49% 53%, transparent 53%); }
+.plot span, .plot b { position: absolute; transform: translateX(-50%); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.plot span { top: 62%; }
+.plot b { top: 6%; color: var(--emphasis); }
+.plot span::before, .plot b::after { content: ''; display: block; position: absolute; left: 50%; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; transform: translate(-50%,-50%); }
+.plot span::before { top: -.5rem; }
+.plot b::after { top: 2.03rem; width: .75rem; height: .75rem; }

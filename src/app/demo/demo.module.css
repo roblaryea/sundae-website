@@ -53,8 +53,7 @@
 }
 
 .booking [data-guided-booking] {
-  --gb-accent: #ff7964;
-  --gb-on-accent: #191612;
+  scroll-margin-top: 5rem;
   --gb-shadow: 0 20px 50px -28px #160e0838;
   height: clamp(510px, calc(100svh - 232px), 720px);
 }

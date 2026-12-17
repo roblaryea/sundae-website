@@ -260,6 +260,26 @@ async function check(job) {
           }
         }
       }
+      if (path === '/product/pulse') {
+        const stops = page.locator('[data-shift-stops] button');
+        await expect(stops).toHaveCount(3);
+        for (const index of [1,2,0]) {
+          await stops.nth(index).click();
+          await expect(stops.nth(index)).toHaveAttribute('aria-pressed','true');
+          await shot('timeline-' + index);
+        }
+      }
+      if (path === '/diagnostic') {
+        const chat = page.locator('[data-guided-diagnostic]');
+        await expect(chat).toBeVisible();
+        await chat.locator('[data-lead-mode="classic"]').click();
+        const backToChat = page.locator('[data-lead-mode="guided"]');
+        await expect(backToChat).toBeVisible();
+        await shot('classic');
+        await backToChat.click();
+        await expect(chat).toBeVisible();
+        await shot('guided');
+      }
       const examples = page.locator('[data-operating-example]');
       row.exampleSteps = 0;
       for (const example of await examples.all()) {

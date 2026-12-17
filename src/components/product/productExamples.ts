@@ -18,6 +18,10 @@ export const productExamples = {
     ],
   },
   intelligence: {
+    sources: [
+      'Market · POS closed checks · Noon–3 pm. On 5 June, 100 covers × $25 = $2,500. On 12 June, 88 covers × $25 = $2,200.',
+      'Park · POS closed checks · Noon–3 pm. On 5 June, 100 covers × $25 = $2,500. On 12 June, 100 covers × $24 = $2,400.',
+    ],
     title: 'Why was lunch down on Friday?', context: 'Ask Sundae · Friday 12 June vs 5 June · Noon–3 pm',
     steps: [
       ['Market', '−$300', [['Prior lunch', '$2,500'], ['Latest lunch', '$2,200']], 'The average check held at $25. Market served 88 diners instead of 100. Check reservations before drawing a conclusion.'],
@@ -35,6 +39,7 @@ export const productExamples = {
     ],
   },
   benchmarking: {
+    percentiles: { step: 1, minutes: [9, 11, 14], observed: 12 },
     title: 'Is a 12-minute ticket time unusual?', context: 'Dinner · Comparable full-service restaurants',
     steps: [
       ['Peer set', '24 peers', [['Format', 'Casual dining'], ['Window', '6–9 pm']], 'Compare the same service window and restaurant format. Verify that the selected locations record ticket time consistently.'],

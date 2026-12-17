@@ -14,6 +14,7 @@ import {
   isPlausibleName,
   nextPosition,
   previousStep,
+  resumeFromForm,
   restore,
   serialize,
   start,
@@ -47,7 +48,7 @@ import {
   variantCookieString,
 } from '../src/lib/leadConversation/variant.ts';
 import { isPhoneRequiredForLead, isValidOptionalPhone } from '../src/lib/leadValidation.ts';
-import { composeFullPhone, isValidLeadEmail, LOCATION_BUCKETS, normalizePhoneForStorage } from '../src/lib/leadFields.ts';
+import { emptyLeadValues, composeFullPhone, isValidLeadEmail, LOCATION_BUCKETS, normalizePhoneForStorage } from '../src/lib/leadFields.ts';
 
 const NOW = 1_763_640_000_000;
 
@@ -450,9 +451,10 @@ test('package facts: agenda order and notes come from one constants file', () =>
 
 // ── experiment split (D4) ─────────────────────────────────────────────
 
-test('split configuration defaults to off and all surfaces', () => {
-  assert.equal(parseGuidedBookingMode(undefined), 'off');
-  assert.equal(parseGuidedBookingMode(''), 'off');
+test('booking defaults to chat on all surfaces and supports an explicit rollback', () => {
+  assert.equal(parseGuidedBookingMode(undefined), 'on');
+  assert.equal(parseGuidedBookingMode(''), 'on');
+  assert.equal(parseGuidedBookingMode('off'), 'off');
   assert.equal(parseGuidedBookingMode('ON'), 'on');
   assert.equal(parseGuidedBookingMode('split'), 'split');
   assert.equal(parseGuidedBookingMode('yes'), 'off');
@@ -578,4 +580,36 @@ test('booking overlay pause drops every event and replay, resumes after, and nev
     if (savedEnv.key === undefined) delete process.env.NEXT_PUBLIC_POSTHOG_KEY; else process.env.NEXT_PUBLIC_POSTHOG_KEY = savedEnv.key;
     if (savedEnv.mode === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = savedEnv.mode;
   }
+});
+
+test('classic edits resume all three conversations without submitting the phone or approving the brief', () => {
+  const fields = { ...emptyLeadValues(), name: 'Casey Lee', email: 'casey@example.com', company: 'Test Kitchen',
+    role: 'General manager', country: 'United Arab Emirates', countryCode: '+971', phone: '501234567',
+    primaryPOS: 'Test POS', numberOfLocations: '6-10', message: 'Check labour costs.' };
+  for (const mode of ['demo', 'contact', 'get-started']) {
+    const original = start(buildContext({ mode }), NOW);
+    const resumed = resumeFromForm(original, fields);
+    assert.equal(resumed.answers.name, fields.name);
+    assert.equal(resumed.answers.company.value, fields.company);
+    assert.equal(resumed.answers.country.iso, 'AE');
+    assert.equal(resumed.answers.role.label, fields.role);
+    assert.equal(resumed.answers.pos.value, fields.primaryPOS);
+    assert.equal(resumed.answers.locations.bucket, '6-10');
+    assert.equal(resumed.answers.brief, undefined);
+    assert.equal(resumed.answers.phone, undefined);
+    assert.equal(resumed.position, mode === 'contact' ? 'topic' : 'focus');
+    const cleared = resumeFromForm(resumed, { ...fields, email: 'unfinished' }, fields);
+    assert.equal(cleared.position, 'email');
+    assert.equal(cleared.answers.email, undefined);
+    assert.equal(cleared.answers.company.value, fields.company);
+  }
+});
+
+test('an unchanged form keeps the original estimate in the chat', () => {
+  const state = start(buildContext({ mode: 'demo', pricingIntent }), NOW);
+  const snapshot = toClassicValues(state);
+  const resumed = resumeFromForm(state, { ...emptyLeadValues(), ...snapshot, name: 'Ava Lee' }, snapshot);
+  assert.equal(resumed.position, 'email');
+  assert.equal(resumed.answers.locations.inferred, true);
+  assert.equal(resumed.context.pricing.packageLabel, state.context.pricing.packageLabel);
 });

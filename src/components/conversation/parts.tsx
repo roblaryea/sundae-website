@@ -89,7 +89,7 @@ export function ConversationHeader({
         <p className={styles.sub} style={{ margin: 0 }}>{sub}</p>
       </div>
       {classic && (
-        <button type="button" className={styles.classicLink} onClick={classic.onClick}>
+        <button type="button" data-lead-mode="classic" className={styles.classicLink} onClick={classic.onClick}>
           <span className={styles.classicFull}>{classic.full}</span>
           <span className={styles.classicShort}>{classic.short}</span>
         </button>

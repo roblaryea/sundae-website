@@ -5,8 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
 // cookie split is exercised; `?guided=1|0` forces a variant per test.
 //
 // GUIDED_E2E_PRODUCTION=1 runs `next start` on an existing `npm run build`
-// instead: the variable is then whatever the build had (unset = off, the
-// state merging ships), and `?guided=1` still opens guided booking. Use it for
+// instead. Its default is guided unless overridden at build time. Use it for
 // non-English locales and the screenshot matrix: a dev server bound to
 // 127.0.0.1 redirect-loops locale-prefixed paths (/ar/demo), and without the
 // bind its HMR socket is refused for 127.0.0.1, so pages never hydrate.

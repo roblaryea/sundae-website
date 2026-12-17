@@ -72,6 +72,7 @@ export function SolutionPageLayout({
   const secondaryHref = localizeWebsiteHref(secondaryCtaHref ?? '/results', locale);
   const secondaryLabel = secondaryCtaHref ? copy.secondaryCta : sharedBuyerCopy[locale as keyof typeof sharedBuyerCopy].proofLink;
   const labels = generatedUiLabels[locale as keyof typeof generatedUiLabels] ?? generatedUiLabels.en;
+  const crewDestination = audience === "hr-teams" ? "/crew/scheduling" : "/crew";
   const sections = [
     { label: copy.problemsEyebrow || copy.badge, title: copy.problemsTitle, description: copy.problemsDescription, rows: copy.challenges },
     { label: labels.howSundaeHelps, title: copy.howTitle, description: copy.howDescription, rows: copy.howSundaeHelps },
@@ -177,9 +178,9 @@ export function SolutionPageLayout({
                         <Button
                           variant="outline-light"
                           size="lg"
-                          href={localizeWebsiteHref(audience === "hr-teams" ? "/crew/scheduling" : "/crew", locale)}
+                          href={localizeWebsiteHref(crewDestination, locale)}
                           trackingLabel="solution_crew_crosslink"
-                          trackingMetadata={{ section: "crew_callout", destination: "/crew" }}
+                          trackingMetadata={{ section: "crew_callout", destination: crewDestination }}
                         >
                           {copy.crewCallout.ctaText} →
                         </Button>
