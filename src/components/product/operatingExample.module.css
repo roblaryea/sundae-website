@@ -94,7 +94,7 @@
 }
 .film svg { flex-shrink: 0; }
 .film span { text-decoration: underline; text-underline-offset: 4px; }
-.film bdi { font-size: .85rem; font-variant-numeric: tabular-nums; }
+.film bdi { flex: none; white-space: nowrap; font-size: .85rem; font-variant-numeric: tabular-nums; }
 .film:hover span { text-decoration-thickness: 2px; }
 .band { padding: 1rem 1rem clamp(2rem, 5vw, 4rem); max-width: 80rem; margin-inline: auto; }
 @container (max-width: 25rem) {

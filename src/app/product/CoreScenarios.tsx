@@ -38,7 +38,7 @@ function Pacing({stage}: {stage: number}) {
         <polyline points={path('actualY')} vectorEffect="non-scaling-stroke" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" fill="none" />
       </svg>
       <i style={{left:x(end.minute)+'%',top:end.actualY+'%'}}/>
-      <div><span>6 pm</span><span>6:30</span><span>7 pm</span><span>7:35</span></div>
+      <div><span>6 pm</span><span style={{left:x(30)+'%'}}>6:30</span><span style={{left:x(60)+'%'}}>7 pm</span><span>7:35</span></div>
     </div>
   </div>
 }
@@ -49,7 +49,7 @@ function Benchmarks({stage}: {stage:number}) {
     <span>Peer median</span>
     {peers.steps.map(([name, change, facts], i) => {
       const percent = 70 * parseInt(facts[0][1].replace(/[^0-9]/g, '')) / 5000
-      return <div key={name} data-current={i === stage}><span>{facts[0][0]}</span>
+      return <div key={name} data-current={i === stage} data-below={change.startsWith('−')}><span>{facts[0][0]}</span>
         <div><i style={{width:percent+'%'}} /></div><strong>{change}</strong>
       </div>
     })}
@@ -83,7 +83,7 @@ function Receipts({stage}: {stage:number}) {
   return <div className={s.receipt} aria-hidden>
     <span><ReceiptText size={18} /> Source · POS closed checks</span>
     <div><span>5 June</span><span>100 × $25</span><strong>$2,500</strong></div>
-    <div><span>12 June</span><span>{counts[0]} × ${counts[1]}</span><strong>{usd(counts[0]*counts[1])}</strong></div>
+    <div><span>12 June</span><span>{counts[0]} × {usd(counts[1])}</span><strong>{usd(counts[0]*counts[1])}</strong></div>
   </div>
 }
 function Staffing({stage}: {stage:number}) {

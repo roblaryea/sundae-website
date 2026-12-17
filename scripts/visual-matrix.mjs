@@ -493,6 +493,25 @@ async function crewModule(page, row, shot) {
     await selected(i);
     await center(phone);
     await shot('phone-' + (i + 1));
+    // All of these actions use isolated sample data. Confirm both the visible
+    // change and the return path, including controls below the phone fold.
+    const active = phone.locator('[role="group"]:not([inert]) > [data-crew-screen]');
+    await expect(active).toHaveCount(1);
+    const name = await active.getAttribute('data-crew-screen');
+    const toggles = {Scheduling: 1, SchedulingManager: 2, Timesheet: 1, TimeOff: 1};
+    if (Object.hasOwn(toggles,name)) {
+      const actions = active.locator('button[aria-pressed]');
+      await expect(actions).toHaveCount(toggles[name]);
+      const initial = await active.innerText();
+      for (const button of await actions.all()) {
+        await button.click();
+        await expect(button).toHaveAttribute('aria-pressed','true');
+      }
+      assert.notEqual(await active.innerText(),initial,'No visible change after ' + name);
+      await shot('action-' + name);
+      for (const button of await actions.all()) await button.click();
+      await expect.poll(() => active.innerText()).toBe(initial);
+    }
   }
   await page.locator('[data-phone-previous]').click();
   await selected(count - 2);

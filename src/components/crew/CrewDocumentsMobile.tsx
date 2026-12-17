@@ -46,7 +46,7 @@ function CheckIcon() {
   );
 }
 
-function SignRow({ title, due, dueTone, signLabel, first }: { title: string; due: string; dueTone: string; signLabel: string; first?: boolean }) {
+function SignRow({ title, due, dueTone, first }: { title: string; due: string; dueTone: string; first?: boolean }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', borderTop: first ? undefined : `1px solid ${T.bd}` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0, padding: '13px 15px' }}>
@@ -57,7 +57,6 @@ function SignRow({ title, due, dueTone, signLabel, first }: { title: string; due
           <div style={{ font: `600 14px ${FONT}`, color: T.tx }}>{title}</div>
           <div style={{ font: `500 12px ${FONT}`, color: dueTone, marginTop: 2 }}>{due}</div>
         </div>
-        <div style={{ background: T.infot, color: T.infok, border: 'none', borderRadius: 10, padding: '9px 15px', font: `700 12px ${FONT}`, flex: 'none' }}>{signLabel}</div>
       </div>
     </div>
   );
@@ -131,19 +130,19 @@ export function CrewDocumentsMobile() {
       {/* to sign */}
       <div style={{ font: `700 11px ${FONT}`, letterSpacing: '.065em', textTransform: 'uppercase', color: T.tx3, margin: '16px 2px 8px' }}>{t.sectionToSign} · 2</div>
       <div style={{ background: T.surf, border: `1px solid ${T.bd}`, borderRadius: 18 }}>
-        <SignRow title={t.docLeavePolicy} due={t.dueToday} dueTone={T.warnk} signLabel={t.signCta} first />
-        <SignRow title={t.docHealthSafety} due={`${t.due} 5 Apr`} dueTone={T.tx3} signLabel={t.signCta} />
+        <SignRow title={t.docLeavePolicy} due={t.dueToday} dueTone={T.warnk} first />
+        <SignRow title={t.docHealthSafety} due={`${t.due} 5 Apr`} dueTone={T.tx3} />
       </div>
 
       {/* onboarding checklist */}
       <div style={{ font: `700 11px ${FONT}`, letterSpacing: '.065em', textTransform: 'uppercase', color: T.tx3, margin: '18px 2px 8px' }}>{t.onboardingChecklist}</div>
       <div style={{ background: T.surf, border: `1px solid ${T.bd}`, borderRadius: 18, padding: '15px 16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-          <span style={{ font: `600 13px ${FONT}`, color: T.tx }}>3 {t.of} 5 {t.done}</span>
-          <span style={{ font: `600 11px ${FONT}`, color: T.posk }}>60%</span>
+          <span style={{ font: `600 13px ${FONT}`, color: T.tx }}>2 {t.of} 5 {t.done}</span>
+          <span style={{ font: `600 11px ${FONT}`, color: T.posk }}>40%</span>
         </div>
         <div style={{ height: 8, borderRadius: 99, background: T.trk, overflow: 'hidden' }}>
-          <span style={{ display: 'block', height: '100%', width: '60%', background: T.acc, borderRadius: 99 }} />
+          <span style={{ display: 'block', height: '100%', width: '40%', background: T.acc, borderRadius: 99 }} />
         </div>
       </div>
 
@@ -153,12 +152,6 @@ export function CrewDocumentsMobile() {
         <ChecklistRow title={t.taskBank} meta={t.addToGetPaid} metaTone={T.tx2} state="now" doneLabel={t.statusDone} nowLabel={t.statusNow} />
         <ChecklistRow title={t.taskUniform} meta={t.statusPending} metaTone={T.tx2} state="pending" doneLabel={t.statusDone} nowLabel={t.statusNow} />
         <ChecklistRow title={t.taskFirstShift} meta={t.statusPending} metaTone={T.tx2} state="pending" doneLabel={t.statusDone} nowLabel={t.statusNow} />
-      </div>
-
-      {/* thumb-zone action - single next step */}
-      <div style={{ width: '100%', minHeight: 48, marginTop: 18, border: 'none', borderRadius: 14, background: T.acc, color: T.acck, font: `700 14px ${FONT}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /></svg>
-        {t.addBankDetails}
       </div>
     </div>
   );

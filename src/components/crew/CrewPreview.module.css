@@ -96,3 +96,22 @@
   .clock:hover { filter: brightness(1.07); }
 }
 @keyframes reveal { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+
+.week, .receipt {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  color: var(--phone-mint);
+  font-size: 13px;
+}
+.week {
+  width: 100%;
+  background: var(--phone-surface);
+  border: 1px solid var(--phone-line);
+  border-radius: 14px;
+  padding: 14px;
+  font-weight: 650;
+}
+.week strong { margin-inline-start: auto; font-size: 16px; color: var(--phone-ink); }
+.week:dir(rtl) svg { transform: scaleX(-1); }

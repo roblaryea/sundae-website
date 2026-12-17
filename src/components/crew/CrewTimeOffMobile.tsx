@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { CrewAppBar, FONT, T } from './CrewPreviewMobile';
 import styles from './CrewPreview.module.css';
 import { useCrewScreen } from './crewI18n';
@@ -37,7 +38,10 @@ function Request({ dot, when, detail, status, tone, tonet }: { dot: string; when
 }
 
 export function CrewTimeOffMobile() {
-  const { t } = useCrewScreen(EN, LOC);
+  const [requested, setRequested] = useState(false);
+  const { t, locale } = useCrewScreen(EN, LOC);
+  const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+    .format(new Date('2026-05-12T00:00:00Z'));
   return (
     <div className={styles.screen} data-crew-screen="TimeOff">
       <CrewAppBar />
@@ -83,11 +87,16 @@ export function CrewTimeOffMobile() {
         <Request dot={T.warn} when="2 May" detail={`1 ${t.dayUnit} · ${t.annualLeave}`} status={t.pending} tone={T.warnk} tonet={T.warnt} />
       </div>
 
-      {/* thumb-zone action */}
-      <div style={{ marginTop: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 38, borderRadius: 12, background: T.acc, color: T.acck, font: `700 12px ${FONT}` }}>
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-        {t.requestCta}
-      </div>
+      <button
+        type="button"
+        className={styles.week}
+        aria-label={t.requestCta}
+        aria-pressed={requested}
+        onClick={() => setRequested(value => !value)}
+      >
+        <span aria-live="polite">{requested ? t.pending : t.requestCta}</span>
+        <strong>{day}</strong>
+      </button>
     </div>
   );
 }

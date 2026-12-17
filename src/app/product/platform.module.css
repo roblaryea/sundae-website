@@ -26,8 +26,15 @@
   align-items: center;
   gap: clamp(1.75rem,5vw,5.5rem);
 }
-.opening h1, .intro h2, .copy h3 { text-wrap: balance; color: var(--text-display); }
-.opening h1 { font-size: clamp(2.2rem,4.35vw,4.06rem); line-height: 1.067; }
+.opening h1, .intro h2, .heading h3 { text-wrap: balance; color: var(--text-display); }
+.opening h1 { font-size: clamp(2.2rem,3.68vw,3.5rem); line-height:1.08; }
+@media (min-width:62.01rem) {
+  .platform .opening { padding-block:clamp(1.25rem,2.75vw,2.75rem); }
+  .dinner .panel { --pad:clamp(1rem,1.85vw,1.45rem); }
+  .dinner .stats { margin-block:1rem; }
+  .dinner .floor { max-height:15.5rem; }
+  .feature .scenario { grid-column:2; grid-row:1 / 3; align-self:center; }
+}
 .kicker, .index {
   display: flex;
   align-items: center;
@@ -83,9 +90,9 @@
 .tabs button:hover, .switcher button:hover { color:var(--text-display); background:var(--surface-faint); }
 .tabs button[aria-pressed="true"] { color:var(--text-display); background:color-mix(in srgb,var(--amber) 6%, transparent); }
 .tabs button[aria-pressed="true"]::after { position:absolute; content:''; height:2px; inset:auto 0 -1px; background:var(--amber); }
-.feature { grid-template-columns:minmax(0,.71fr) minmax(0,1fr); gap:clamp(2rem,6vw,6rem); align-items:start; }
-.copy { margin-block:auto; padding-block:1.25rem; }
-.copy h3 { font:480 clamp(2.2rem,4.4vw,4.2rem)/1.06 var(--font-display), Georgia, serif; letter-spacing:-.035em; }
+.feature { grid-template-columns:minmax(0,.71fr) minmax(0,1fr); gap:0 clamp(2rem,6vw,6rem); align-items:start; }
+.heading { align-self:end; }
+.heading h3 { font:480 clamp(2.2rem,4.4vw,4.2rem)/1.06 var(--font-display), Georgia, serif; letter-spacing:-.035em; }
 .scope { font-size:.91rem; color:var(--text-supporting); line-height:1.55; margin-top:.8rem; }
 .copy details { border-block:1px solid var(--border-default); margin-top:1.5rem; }
 .copy summary {
@@ -190,7 +197,8 @@
 .plot { flex:1; position:relative; background:linear-gradient(to bottom,transparent calc(50% - .5px),var(--line) 50%,transparent calc(50% + .5px)); border-block:1px solid var(--line); }
 .plot svg { width:100%; height:100%; color:var(--jade); overflow:visible; }
 .plot i { position:absolute; width:.74rem; height:.74rem; background:var(--jade); border-radius:50%; transform:translate(-50%,-50%); box-shadow:0 0 0 5px color-mix(in srgb,var(--jade) 15%,transparent); }
-.plot > div { margin-top:.52rem; }
+.plot > div { position:relative; margin-top:.52rem; }
+.plot > div span:not(:first-child,:last-child) { position:absolute; transform:translateX(-50%); }
 .comparison { padding:1.35rem 0 .25rem; position:relative; }
 .comparison > span { position:absolute; top:0; color:var(--amber); left:calc(70% - 1.1rem); transform:translateX(-50%); font-size:.8rem; }
 .comparison > div { display:grid; grid-template-columns:4.35rem minmax(0,1fr) 3.7rem; align-items:center; min-height:2.7rem; gap:.5rem; color:var(--text-supporting); font-size:.93rem; }
@@ -198,6 +206,8 @@
 .comparison > div > div::after { content:""; position:absolute; inset:-1rem auto -1rem 70%; border-right:1px dashed var(--amber); }
 .comparison i { display:block; height:.82rem; background:var(--border-emphasis); border-radius:0 3px 3px 0; }
 .comparison > [data-current=true] i { background:var(--jade); }
+.comparison > [data-current=true][data-below=true] i { background:var(--service-accent); }
+.comparison > [data-current=true] { color:var(--text-display); font-weight:650; }
 .comparison strong { text-align:right; }
 .concert { height:11rem; position:relative; border-radius:.8rem; overflow:hidden; background:var(--inset); font-size:.89rem; }
 .concert > svg { position:absolute; width:100%; height:80%; color:var(--line); }
@@ -234,7 +244,9 @@
 @media (max-width:62rem) {
   .opening, .intro, .feature { grid-template-columns:minmax(0,1fr); gap:1.6rem; max-width:43rem; margin-inline:auto; }
   .opening h1 { font-size:clamp(2.15rem,6.3vw,3.4rem); }
-  .copy { padding:0; }
+  .feature { gap:1.05rem; }
+  .feature .body { margin:0; }
+  .heading .index { margin-bottom:.55rem; }
   .intro { gap:1rem; }
   .tabs { grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:1.5rem; }
   .tabs button { min-height:3.1rem; }
@@ -262,7 +274,9 @@
   .stats strong { font-size:clamp(1rem,5.5cqw,1.2rem); }
   .breakdown { font-size:.76rem; }
   .breakdown b { display:block; margin-bottom:.25rem; }
-  .stats b { display:none; }
+  .stats b { width:.4rem; height:.4rem; }
+  .stats b.gold { width:.62rem; }
+  .stats span { gap:.24rem; }
   .stats span { font-size:.79rem; }
   .chart { font-size:.77rem; gap:.5rem; }
   .note { gap:.45rem; }

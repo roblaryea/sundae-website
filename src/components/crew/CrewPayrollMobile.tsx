@@ -107,12 +107,6 @@ export function CrewPayrollMobile() {
           </div>
         ))}
       </div>
-
-      {/* thumb-zone action */}
-      <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 38, borderRadius: 12, background: T.acc, color: T.acck, font: `700 12px ${FONT}` }}>
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2v8m0 0l3-3m-3 3L5 7M3 13h10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        {t.downloadPayslip}
-      </div>
     </div>
   );
 }

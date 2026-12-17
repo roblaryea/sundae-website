@@ -47,7 +47,7 @@ function Avatar({ initials, bg }: { initials: string; bg: string }) {
         justifyContent: 'center',
         flex: 'none',
         border: `2px solid ${T.surf}`,
-        marginRight: -8,
+        marginInlineEnd: -4,
       }}
     >
       {initials}
@@ -76,35 +76,34 @@ function Day({ d, n, dot, active }: { d: string; n: string; dot?: string; active
   );
 }
 
+const confirmed: Record<string, string> = {
+  en: 'Confirmed', ar: 'تم التأكيد', fr: 'Confirmé', es: 'Confirmado', de: 'Bestätigt',
+  nl: 'Bevestigd', pt: 'Confirmado', hi: 'पुष्टि हुई', ur: 'تصدیق ہو گئی', it: 'Confermato',
+  pl: 'Potwierdzono', tr: 'Onaylandı', 'zh-Hans': '已确认', ja: '確認済み', ko: '확인됨',
+  id: 'Dikonfirmasi', vi: 'Đã xác nhận', ro: 'Confirmat', sv: 'Bekräftat', bn: 'নিশ্চিত হয়েছে',
+  th: 'ยืนยันแล้ว', ms: 'Disahkan',
+};
+
 export function CrewSchedulingMobile() {
   const [acknowledged, setAcknowledged] = useState(false);
-  const { t } = useCrewScreen(EN, LOC);
+  const { t, locale } = useCrewScreen(EN, LOC);
   return (
     <div className={styles.screen} data-crew-screen="Scheduling">
       <CrewAppBar initials="PS" />
 
-      {/* week nav */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '14px 2px 0' }}>
-        <span style={{ width: 30, height: 30, borderRadius: 9, background: T.surf, border: `1px solid ${T.bd}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <svg width="13" height="13" viewBox="0 0 15 15" fill="none"><path d="M9 3L5 7.5l4 4.5" stroke={T.tx2} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </span>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ font: `700 14px ${FONT}`, color: T.tx }}>Jun 22 - 28</div>
-          <div style={{ font: `500 11px ${FONT}`, color: T.tx3, marginTop: 1 }}>4 {t.shiftsLabel} · 30h</div>
-        </div>
-        <span style={{ width: 30, height: 30, borderRadius: 9, background: T.surf, border: `1px solid ${T.bd}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <svg width="13" height="13" viewBox="0 0 15 15" fill="none"><path d="M6 3l4 4.5L6 12" stroke={T.tx2} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </span>
+      <div className={styles.row} style={{ marginTop: 15 }}>
+        <strong style={{ fontSize: 17 }}>Jun 22 – 28</strong>
+        <span style={{ color: T.tx3 }}>4 {t.shiftsLabel} · 30h</span>
       </div>
 
       {/* week strip */}
       <div style={{ display: 'flex', gap: 3, marginTop: 11 }}>
-        <Day d={t.dayMon} n="22" dot={C.blue} />
+        <Day d={t.dayMon} n="22" dot={T.info} />
         <Day d={t.dayTue} n="23" />
         <Day d={t.dayWed} n="24" active />
         <Day d={t.dayThu} n="25" />
-        <Day d={t.dayFri} n="26" dot={C.amber} />
-        <Day d={t.daySat} n="27" dot={C.purple} />
+        <Day d={t.dayFri} n="26" dot={T.warn} />
+        <Day d={t.daySat} n="27" dot={T.acc} />
         <Day d={t.daySun} n="28" />
       </div>
 
@@ -128,7 +127,7 @@ export function CrewSchedulingMobile() {
         <div style={{ font: `700 20px ${FONT}`, letterSpacing: '-.01em', color: T.tx, marginTop: 8 }}>5:30 - 11:00 PM</div>
         <div style={{ font: `500 12px ${FONT}`, color: T.tx2, marginTop: 4 }}>Sundae - DIFC · {t.roleServer} · {t.section} 3</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between', marginTop: 13 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ display: 'flex' }}>
               <Avatar initials="LM" bg={C.purple} />
               <Avatar initials="AR" bg={C.blue} />
@@ -152,7 +151,7 @@ export function CrewSchedulingMobile() {
               padding: '0 14px',
             }}
           >
-            {acknowledged && <Check aria-hidden size={15} />} {t.acknowledge}
+            {acknowledged && <Check aria-hidden size={15} />} {acknowledged ? confirmed[locale as keyof typeof confirmed] : t.acknowledge}
           </button>
         </div>
       </div>
@@ -171,11 +170,7 @@ export function CrewSchedulingMobile() {
           </div>
           <div style={{ font: `500 11px ${FONT}`, color: T.tx2, marginTop: 4 }}>Sundae - DIFC · {t.roleServer}</div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 11px' }}>
-          <span style={{ width: 32, height: 32, borderRadius: 10, background: T.surf2, border: `1px solid ${T.bd}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: acknowledged ? T.pos : T.tx3 }}>
-            <svg width="15" height="15" viewBox="0 0 17 17" fill="none"><path d="M4 9l3 3 6-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </span>
-        </div>
+        {acknowledged && <Check size={17} style={{ margin: 'auto 10px', color: T.acc }} aria-hidden />}
       </div>
     </div>
   );

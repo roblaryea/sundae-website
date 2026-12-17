@@ -42,7 +42,6 @@ function RiskShift({
   risk,
   time,
   drivers,
-  ctaLabel,
 }: {
   initials: string;
   avatar: string;
@@ -51,7 +50,6 @@ function RiskShift({
   risk: string;
   time: string;
   drivers: string[];
-  ctaLabel: string;
 }) {
   return (
     <div style={{ marginTop: 12, background: T.surf, border: `1px solid ${T.bd}`, borderRadius: 18, padding: 15 }}>
@@ -113,20 +111,6 @@ function RiskShift({
           </span>
         ))}
       </div>
-      <div
-        style={{
-          width: '100%',
-          minHeight: 42,
-          marginTop: 13,
-          border: 'none',
-          borderRadius: 12,
-          background: T.acc,
-          color: T.acck,
-          font: `700 13px ${FONT}`,
-        }}
-      >
-        {ctaLabel}
-      </div>
     </div>
   );
 }
@@ -184,7 +168,6 @@ export function CrewNoShowRiskMobile() {
         risk={`68% ${t.riskSuffix}`}
         time="8:00 PM - 2:00 AM · JBR"
         drivers={[t.driverNoClockIn.replace('{n}', '2'), t.driverLateThisMonth.replace('{n}', '3')]}
-        ctaLabel={t.lineUpCover}
       />
 
       <RiskShift
@@ -195,28 +178,7 @@ export function CrewNoShowRiskMobile() {
         risk={`54% ${t.riskSuffix}`}
         time="6:00 PM - 12:00 AM · DIFC"
         drivers={[t.driverSwappedTwice, t.driverOpenRequest]}
-        ctaLabel={t.lineUpCover}
       />
-
-      {/* bottom CTA */}
-      <div
-        style={{
-          width: '100%',
-          minHeight: 48,
-          marginTop: 18,
-          border: 'none',
-          borderRadius: 14,
-          background: T.acc,
-          color: T.acck,
-          font: `700 14px ${FONT}`,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-        }}
-      >
-        {t.lineUpCoverTonight}
-      </div>
     </div>
   );
 }

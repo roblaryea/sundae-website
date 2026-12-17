@@ -115,7 +115,7 @@ export function CrewPayslipDetailMobile() {
             flex: 'none',
           }}
         >
-          March 2026 <span style={{ color: T.tx3 }}>▾</span>
+          March 2026
         </div>
       </div>
 
@@ -164,29 +164,6 @@ export function CrewPayslipDetailMobile() {
           <span style={{ font: `700 13px ${FONT}`, letterSpacing: '.04em', textTransform: 'uppercase', color: T.posk }}>{t.netPay}</span>
           <span style={{ font: `700 26px ${FONT}`, letterSpacing: '-.01em', color: T.posk }}>{fmtTotal(netC, 2498)}</span>
         </div>
-      </div>
-
-      {/* download action */}
-      <div
-        style={{
-          width: '100%',
-          minHeight: 48,
-          marginTop: 18,
-          border: 'none',
-          borderRadius: 14,
-          background: T.acc,
-          color: T.acck,
-          font: `700 14px ${FONT}`,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-        }}
-      >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        {t.downloadPdf}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { usePhoneScreen } from '../ui/PhoneCarousel';
 import { useState } from 'react';
 import { ArrowRight, Check, Clock3 } from 'lucide-react';
 import { CrewAppBar, FONT, T } from './CrewPreviewMobile';
@@ -34,6 +35,7 @@ const EN = {
 
 export function CrewClockInMobile() {
   const [logged, setLogged] = useState(false);
+  const showScreen = usePhoneScreen();
   const { t, locale } = useCrewScreen(EN, LOC);
 
   return (
@@ -74,22 +76,13 @@ export function CrewClockInMobile() {
           <div style={{ font: `700 19px ${FONT}`, color: T.tx, marginTop: 4 }}>{crewMoney(locale, 842, 2)}</div>
           <div style={{ font: `500 11px ${FONT}`, color: T.tx2, marginTop: 2 }}>{t.paid} {t.friday} · 4{t.dAgo}</div>
         </div>
-        <span style={{ marginInlineStart: 'auto', minHeight: 32, display: 'flex', alignItems: 'center', border: `1px solid ${T.bd}`, borderRadius: 11, background: 'transparent', color: T.tx2, font: `600 12px ${FONT}`, padding: '0 14px' }}>
-          {t.view}
-        </span>
       </div>
 
-      {/* hours this week */}
-      <div style={{ marginTop: 14, display: 'flex', gap: 10 }}>
-        <div style={{ flex: 1, background: T.surf, border: `1px solid ${T.bd}`, borderRadius: 14, padding: 13 }}>
-          <div style={{ font: `600 11px ${FONT}`, letterSpacing: '.08em', textTransform: 'uppercase', color: T.tx3 }}>{t.thisWeek}</div>
-          <div style={{ font: `700 17px ${FONT}`, color: T.tx, marginTop: 4 }}>28.5{t.hShort}</div>
-        </div>
-        <div style={{ flex: 1, background: T.surf, border: `1px solid ${T.bd}`, borderRadius: 14, padding: 13 }}>
-          <div style={{ font: `600 11px ${FONT}`, letterSpacing: '.08em', textTransform: 'uppercase', color: T.tx3 }}>{t.breakLabel}</div>
-          <div style={{ font: `700 17px ${FONT}`, color: T.acc, marginTop: 4 }}>{t.logged}</div>
-        </div>
-      </div>
+      <button type="button" className={styles.week} onClick={() => showScreen(1)}>
+        <span>{t.thisWeek}</span>
+        <strong>31.5{t.hShort}</strong>
+        <ArrowRight size={16} aria-hidden />
+      </button>
     </div>
   );
 }

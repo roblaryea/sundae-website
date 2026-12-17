@@ -34,7 +34,6 @@ const EN = {
 
 type Country = {
   id: string;
-  flag: string;
   /** Localized display-name key; omitted for proper-noun names (e.g. GCC). */
   nameKey?: keyof typeof EN;
   /** Verbatim proper-noun name (overrides nameKey), e.g. "GCC". */
@@ -53,11 +52,11 @@ type Country = {
 // "Total to pay" — so the converted per-country amounts always reconcile to the
 // converted grand total (derived below, never converted independently).
 const COUNTRIES: Country[] = [
-  { id: 'us', flag: '🇺🇸', nameKey: 'unitedStates', people: 38, gbp: 98000, status: 'Ready' },
-  { id: 'uk', flag: '🇬🇧', nameKey: 'unitedKingdom', people: 41, gbp: 158000, status: 'Ready' },
-  { id: 'eu', flag: '🇪🇺', nameKey: 'europeanUnion', people: 26, gbp: 96000, status: 'Ready' },
-  { id: 'ca', flag: '🇨🇦', nameKey: 'canada', people: 19, gbp: 60800, status: 'Ready' },
-  { id: 'gcc', flag: '🇦🇪', nameLiteral: 'GCC', people: null, subKey: 'needsReviewTax', subWarn: true, gbp: null, status: 'Review' },
+  { id: 'us', nameKey: 'unitedStates', people: 38, gbp: 98000, status: 'Ready' },
+  { id: 'uk', nameKey: 'unitedKingdom', people: 41, gbp: 158000, status: 'Ready' },
+  { id: 'eu', nameKey: 'europeanUnion', people: 26, gbp: 96000, status: 'Ready' },
+  { id: 'ca', nameKey: 'canada', people: 19, gbp: 60800, status: 'Ready' },
+  { id: 'gcc', nameLiteral: 'GCC', people: null, subKey: 'needsReviewTax', subWarn: true, gbp: null, status: 'Review' },
 ];
 
 export function CrewPayRunMobile() {
@@ -124,7 +123,7 @@ export function CrewPayRunMobile() {
               {crewFmt(locale, grandTotalConv, 0)}
             </span>
           </div>
-          <div style={{ font: `500 11px ${FONT}`, color: T.tx3, marginTop: 4 }}>142 {t.peopleSuffix}</div>
+          <div style={{ font: `500 11px ${FONT}`, color: T.tx3, marginTop: 4 }}>{COUNTRIES.reduce((sum, c) => sum + (c.people ?? 0), 0)} {t.peopleSuffix}</div>
         </div>
         <div style={{ background: T.surf, border: `1px solid ${T.bd}`, borderRadius: 16, padding: 14 }}>
           <div style={{ font: `500 11px ${FONT}`, color: T.tx3 }}>{t.nextPayDate}</div>
@@ -175,7 +174,7 @@ export function CrewPayRunMobile() {
                   padding: '13px 15px',
                 }}
               >
-                <span style={{ fontSize: 22, lineHeight: 1, flex: 'none' }}>{c.flag}</span>
+                <span aria-hidden style={{ fontSize: 11, fontWeight: 720, color: T.tx3, flex: 'none', width: 24 }}>{c.id.toUpperCase()}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ font: `600 14px ${FONT}`, color: T.tx }}>{name}</div>
                   <div style={{ font: `500 12px ${FONT}`, color: c.subWarn ? T.warnk : T.tx3, marginTop: 2 }}>
@@ -221,29 +220,6 @@ export function CrewPayRunMobile() {
         >
           {t.coverage}
         </span>
-      </div>
-
-      {/* thumb-zone action */}
-      <div
-        style={{
-          width: '100%',
-          minHeight: 48,
-          marginTop: 18,
-          border: 'none',
-          borderRadius: 14,
-          background: T.acc,
-          color: T.acck,
-          font: `700 14px ${FONT}`,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-        }}
-      >
-        {t.reviewGcc}
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path d="M5 3l5 5-5 5" stroke={T.acck} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
       </div>
     </div>
   );

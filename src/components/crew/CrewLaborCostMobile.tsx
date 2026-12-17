@@ -104,14 +104,6 @@ export function CrewLaborCostMobile() {
         <OutletBar name="Sundae - Marina" value="28.0%" width="93%" color={T.acc} />
         <OutletBar name="Sundae - JBR" value="31.2%" width="104%" color={T.warn} />
       </div>
-
-      {/* CTA */}
-      <div style={{ width: '100%', minHeight: 48, marginTop: 18, border: 'none', borderRadius: 14, background: T.acc, color: T.acck, font: `700 14px ${FONT}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path d="M5 3l5 5-5 5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        {t.cta}
-      </div>
     </div>
   );
 }

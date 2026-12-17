@@ -9,21 +9,21 @@ import type { CrewModuleCopy } from '@/components/crew/CrewModulePage';
 export const schedulingCopy: Record<'en', CrewModuleCopy> = {
   en: {
     badge: 'Crew · Scheduling',
-    heroLine1: 'Build the schedule',
-    heroLine2: 'in minutes, not hours.',
+    heroLine1: 'Get your team',
+    heroLine2: 'ready for the shift.',
     description:
       "Crew Scheduling turns demand into a schedule your team actually trusts. The AI Builder drafts it from your forecast, role mix and who's available; managers edit it across four views; staff see their next shift, acknowledge it, and swap - all from their phone.",
     primaryCta: 'Book a Crew walkthrough',
     secondaryCta: 'See Crew in action',
     heroProof: [
-      { value: 'Minutes', label: 'to build a full week' },
-      { value: 'AI-built', label: 'from your real demand' },
-      { value: 'Swap & cover', label: 'staff sort it themselves' },
-      { value: 'Any phone', label: 'nothing to install' },
+      { value: 'AI draft', label: 'review before publishing' },
+      { value: 'Availability', label: 'match roles to demand' },
+      { value: 'Shift swaps', label: 'staff can request cover' },
+      { value: 'Confirmation', label: 'see who has responded' },
     ],
 
     featuresEyebrow: "What's in Scheduling",
-    featuresTitle: 'Everything the schedule needs - in one place.',
+    featuresTitle: 'From the first draft to a confirmed shift.',
     featuresDescription:
       'Built for the daily floor, not a demo: demand in, a published schedule out, and every shift flowing back into your decisions.',
     features: [

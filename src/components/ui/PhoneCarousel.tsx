@@ -80,18 +80,18 @@ export function PhoneCarousel({
             ref.current?.focus({ preventScroll: true });
             go(index);
           }}>
-          {screens.map((s, i) => (
-            <div
-              key={i}
-              role="group"
-              aria-label={screenLabel(i)}
-              tabIndex={i === active ? 0 : -1}
-              inert={i !== active}
-              className={styles.slide}
-            >
-              {s}
-            </div>
-          ))}
+            {screens.map((s, i) => (
+              <div
+                key={i}
+                role="group"
+                aria-label={screenLabel(i)}
+                tabIndex={i === active ? 0 : -1}
+                inert={i !== active}
+                className={styles.slide}
+              >
+                {s}
+              </div>
+            ))}
           </ScreenNavigation.Provider>
         </div>
       </PhoneFrame>

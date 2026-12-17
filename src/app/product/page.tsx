@@ -327,18 +327,20 @@ export default function ProductPage() {
               ))}
             </div>
             <div className={styles.feature} id="capability">
-              <div className={styles.copy}>
+              <div className={styles.heading}>
                 <span className={styles.index} dir="ltr">Sundae Core <i/> 0{active + 1} / 06</span>
                 <h3>{current.name}</h3>
+              </div>
+              <CoreScenario key={active} index={active} />
+              <div className={styles.copy}>
                 <p className={styles.body}>{descriptions[active]}</p>
                 {capabilities[active].id === 'watchtower' && <p className={styles.scope}>{commercial.watchtowerEligibility}</p>}
                 <details key={active}>
                   <summary>{featureLabel[locale as keyof typeof featureLabel]}<Plus aria-hidden size={17}/></summary>
                   <ul>{current.features.map(f => <li key={f}>{f}</li>)}</ul>
                 </details>
-                <Link data-module-link href={getLocalizedPathname('/product/' + capabilities[active].id,locale)}>{current.name} <ArrowRight size={18} aria-hidden /></Link>
+                <Link data-module-link href={getLocalizedPathname('/product/' + capabilities[active].id,locale)}>{locale === 'en' ? 'Explore ' + current.name : current.name} <ArrowRight size={18} aria-hidden /></Link>
               </div>
-              <CoreScenario key={active} index={active} />
             </div>
           </div>
         </div>
