@@ -77,10 +77,16 @@
   transition: background-color 160ms ease;
 }
 
-.nav .demo { background: #ff7964; color: #191612; }
+.nav .demo { background: var(--sundae-coral, #ff7964); box-shadow: var(--sundae-lift); color: #191612; }
 .nav .demo:is(:hover, :focus-visible) { background: #ff917e; }
 .nav .signIn:hover { background: var(--surface-hover); }
 .nav .mobileActions .demo { padding-inline: clamp(10px, 3.5vw, 17px); font-size: 13px; }
+
+@media (max-width: 22rem) {
+  .row { padding-inline: 10px; gap: 6px; }
+  .nav .mobileActions .demo { padding-inline: 9px; font-size: 12px; }
+  .mobileActions { gap: 2px; }
+}
 
 .desktop { gap: clamp(0px, calc(4vw - 52px), 12px); }
 .desktop > a,

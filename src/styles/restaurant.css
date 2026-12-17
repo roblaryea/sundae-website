@@ -13,6 +13,8 @@
   --border-default: #ffffff26;
   --border-emphasis: #ffffff42;
   --service-accent: #ff927d;
+  --sundae-coral: linear-gradient(108deg, #ffad79 -14%, #ff8266 43%, #ff7466 95%);
+  --sundae-lift: inset 0 1px 0 #fff8e861, 0 2px 3px #3a1b1114, 0 10px 26px -14px #f7664366;
   --service-shadow: 0 15px 50px -22px #0009;
   --service-gutter: clamp(1.2rem, 5vw, 4.5rem);
 }
@@ -60,12 +62,12 @@ html.light {
 .restaurant-opening > div { padding-block: clamp(2rem, 5.5vw, 5rem); }
 #main-content:not(:has(> nav[aria-label="Breadcrumb"])) .restaurant-opening > div { padding-top: 8rem; }
 .sundae-action {
-  background: #ff7964;
+  background: var(--sundae-coral);
   color: #20140f;
   font-weight: 720;
   line-height: 1.35;
   min-height: 46px;
-  box-shadow: 0 1px 2px #2c140c15;
+  box-shadow: var(--sundae-lift);
   transition: background-color .18s, transform .18s;
 }
 .sundae-action:hover { background: #ff907d; }
@@ -124,8 +126,8 @@ html.light .service-intro { --service-paper: #faf5eb; --service-metal: #925519; 
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(var(--service-angle),var(--service-paper) 1%,color-mix(in srgb,var(--service-paper) 93%,transparent) 14%,transparent 50%),
-    linear-gradient(180deg,#120a049e,#160e063d 32%,#1a0f0752 58%,#100902d9 95%),
+    linear-gradient(var(--service-angle),var(--service-paper) 1%,color-mix(in srgb,var(--service-paper) 96%,transparent) 15%,transparent 39%),
+    linear-gradient(180deg,#120a049e,#160e0661 32%,#1a0f0766 58%,#100902d9 95%),
     radial-gradient(ellipse 46% 70% at 62% 61%,#120a053d,#13080355);
 }
 .service-lead, .service-directory {
@@ -166,8 +168,8 @@ html.light .service-intro { --service-paper: #faf5eb; --service-metal: #925519; 
 }
 #brand-signature {
   margin-block: 1.45rem 1.6rem;
-  font: 405 clamp(1.8rem, 10.05cqi, 4.45rem)/1.085 var(--font-display);
-  letter-spacing: -.038em;
+  font: 390 clamp(1.8rem, 10.72cqi, 4.7rem)/1.075 var(--font-display);
+  letter-spacing: -.032em;
   word-spacing: .032em;
   font-variation-settings: "opsz" 86, "SOFT" 20;
   color: var(--text-display);
@@ -279,9 +281,14 @@ html.light .service-overview-title em { color: #925519; }
 @media (max-width: 57.99rem) {
   .service-lead, .service-directory { grid-template-columns: minmax(0,1fr); max-width: 40rem; }
   .service-lead { padding-block: 6.25rem 2.25rem; gap: 3.3rem; min-height: 0; }
-  .service-scene { inset-block-start: auto; width: 100%; height: min(103vw,35rem); }
+  .service-visual { position: relative; }
+  .service-scene {
+    width: 100vw;
+    inset: -3.3rem auto -2.25rem 50%;
+    transform: translateX(-50%);
+  }
   .service-scene::after {
-    background: linear-gradient(180deg,var(--service-paper),transparent 25%,#130a031f 59%,#130a03dc 94%),#130a0359;
+    background: linear-gradient(180deg,var(--service-paper),transparent 5.4rem,#130a031f 59%,#130a03dc 94%),#130a0359;
   }
   #brand-signature { margin-block: 1rem 1.15rem; }
   .service-summary { max-width: none; }
@@ -297,18 +304,20 @@ html.light .service-overview-title em { color: #925519; }
   .service-watch { font-size: .872rem; gap: .4rem; }
   .service-eyebrow, .service-copy .service-eyebrow { font-size: .665rem; letter-spacing: .076em; }
   .service-copy .service-eyebrow::before { width: 1.6em; }
+  .service-copy .service-eyebrow { text-wrap: balance; }
   .service-overview { padding-inline: .875rem; }
   .service-overview-title { padding-inline: .4rem; }
-  .service-scene { height: calc(78vw + 9.5rem); }
+  .service-scene { inset-block: -3.5rem -2.4rem; }
 }
 @container (width < 360px) {
   .service-watch bdi { display: none; }
   .service-links { gap: .2rem .88rem; }
 }
 @container (width < 315px) {
-  .service-links .sundae-action { padding-inline: .8rem; }
+  .service-links .sundae-action { padding-inline: .66rem; font-size: .82rem; }
+  .service-links { column-gap: .65rem; }
   .service-links .sundae-action svg { display: none; }
-  .service-watch { font-size: .81rem; }
+  .service-watch { font-size: .78rem; gap: .28rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html, body { scroll-behavior: auto !important; }

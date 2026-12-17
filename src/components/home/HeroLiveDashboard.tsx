@@ -27,7 +27,7 @@ function subscribe(notify: () => void) {
   }
 }
 
-export function HeroLiveDashboard({ figure }: { figure?: RecoveryFigure } = {}) {
+export function HeroLiveDashboard({ figure, suspended = false }: { figure?: RecoveryFigure; suspended?: boolean } = {}) {
   const { locale } = useWebsiteI18n()
   const copy = heroDashboardCopy[locale as keyof typeof heroDashboardCopy]
   const notes = shiftCopy[locale as keyof typeof shiftCopy]
@@ -41,8 +41,9 @@ export function HeroLiveDashboard({ figure }: { figure?: RecoveryFigure } = {}) 
   const motion = useSyncExternalStore(subscribe, animationState, serverState)
   const [stage, select] = useState<PacingStage>(0)
   const [paused, pause] = useState(false)
+  const [minute, inspect] = useState<number | null>(null)
   const finished = stage === 2
-  const playing = !finished && !paused && visible && motion === 'ready'
+  const playing = !suspended && !finished && !paused && visible && motion === 'ready'
   const mode = finished ? 'replay' : paused ? 'play' : 'pause'
 
   useEffect(() => {
@@ -57,6 +58,11 @@ export function HeroLiveDashboard({ figure }: { figure?: RecoveryFigure } = {}) 
   const currency = figure?.currency ?? localCurrency.code
   const scale = figure ? figure.amount / 5120 : localCurrency.scale
   const data = pacingSeries(stage, scale)
+  // The plot extends its time window as service progresses. Values at the
+  // cursor always use recorded samples, including the four-minute handover.
+  const full = pacingSeries(2, scale)
+  const selected = minute === null ? data.end : data.points.reduce((closest, point) =>
+    Math.abs(point.minute - minute) < Math.abs(closest.minute - minute) ? point : closest)
   const intl = getWebsiteIntlLocale(locale)
   const money = new Intl.NumberFormat(intl, {
     currency, style: 'currency', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0,
@@ -66,6 +72,7 @@ export function HeroLiveDashboard({ figure }: { figure?: RecoveryFigure } = {}) 
   const time = (minute: number) => clock.format(Date.UTC(2026, 0, 1, 18, minute))
   const mark = (value: number) => money.format(value)
   const chartLabel = [time(data.now), sales, mark(data.end.actual), expected, mark(data.end.expected)].join(' · ')
+  const pointLabel = [time(selected.minute), sales, mark(selected.actual), expected, mark(selected.expected)].join(' · ')
   const actualValue = mark(data.end.actual)
   const expectedValue = mark(data.end.expected)
 
@@ -90,30 +97,62 @@ export function HeroLiveDashboard({ figure }: { figure?: RecoveryFigure } = {}) 
               <bdi className={styles.value} data-pacing-expected={data.end.expected}>{expectedValue}</bdi>
             </div>
           </div>
-          <div className={styles.chart} data-pacing-chart role="img" aria-label={chartLabel} dir="ltr">
+          <div className={styles.chart} data-pacing-chart role="group" aria-label={chartLabel} dir="ltr">
             <div className={styles.axis}>
               {data.ticks.map(tick => <span key={tick}>{short.format(tick)}</span>)}
             </div>
             <div className={styles.canvas}>
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-                <defs>
-                  <linearGradient id={id + '-mint'} x1="0" x2="0" y1="0" y2="1">
-                    <stop stopColor="currentColor" stopOpacity=".19" />
-                    <stop offset="1" stopColor="currentColor" stopOpacity=".01" />
-                  </linearGradient>
-                </defs>
-                {[0, 25, 50, 75, 100].map(y => (
-                  <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="#eee3d4"
-                    strokeOpacity={y % 50 ? '.065' : '.17'} vectorEffect="non-scaling-stroke" />
-                ))}
-                <polygon points={'0,100 ' + data.actualPath + ' 100,100'} fill={'url(#' + id + '-mint)'} />
-                <polyline points={data.expectedPath} stroke="var(--champagne)" fill="none"
-                  strokeWidth="2" strokeDasharray="5 5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-                <polyline points={data.actualPath} stroke="currentColor" fill="none"
-                  strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-              </svg>
+              <div className={styles.window}>
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden style={{ width: (100 * full.now / data.now) + '%' }}>
+                  <defs>
+                    <linearGradient id={id + '-mint'} x1="0" x2="0" y1="0" y2="1">
+                      <stop stopColor="currentColor" stopOpacity=".26" />
+                      <stop offset="1" stopColor="currentColor" stopOpacity=".01" />
+                    </linearGradient>
+                  </defs>
+                  {[0, 25, 50, 75, 100].map(y => (
+                    <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="var(--paper)"
+                      strokeOpacity={y % 50 ? '.065' : '.17'} vectorEffect="non-scaling-stroke" />
+                  ))}
+                  <polygon points={'0,100 ' + full.actualPath + ' 100,100'} fill={'url(#' + id + '-mint)'} />
+                  <polygon points={full.actualPath + ' ' + full.points.slice().reverse().map(p => p.x + ',' + p.expectedY).join(' ')}
+                    fill="var(--champagne)" opacity=".16" />
+                  <polyline points={full.expectedPath} stroke="var(--champagne)" fill="none"
+                    strokeWidth="2" strokeDasharray="5 5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                  <polyline points={full.actualPath} stroke="currentColor" fill="none"
+                    strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                </svg>
+              </div>
               <i className={styles.expectedDot} style={{ top: data.end.expectedY + '%' }} />
               <i className={styles.actualDot} style={{ top: data.end.actualY + '%' }} />
+              <input
+                type="range" min={0} max={data.now} value={selected.minute}
+                aria-label={copy.paceLabel} aria-valuetext={pointLabel}
+                className={styles.scrub}
+                onFocus={() => { pause(true); inspect(data.now) }}
+                onChange={event => inspect(+event.target.value)}
+                onBlur={() => inspect(null)}
+                onKeyDown={event => {
+                  if (event.key === 'Escape') event.currentTarget.blur()
+                  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
+                  event.preventDefault()
+                  const direction = ['ArrowRight', 'ArrowUp'].includes(event.key) ? 1 : -1
+                  const index = data.points.indexOf(selected) + direction
+                  if (data.points[index]) inspect(data.points[index].minute)
+                }}
+              />
+              {minute !== null && (
+                <>
+                  <span aria-hidden className={styles.crosshair} style={{ left: selected.x + '%' }}>
+                    <i style={{ top: selected.actualY + '%' }} />
+                  </span>
+                  <span aria-hidden data-pacing-readout className={styles.readout} dir="auto">
+                    <bdi>{time(selected.minute)}</bdi>
+                    <bdi>{mark(selected.actual)}</bdi>
+                    <bdi>{mark(selected.expected)}</bdi>
+                  </span>
+                </>
+              )}
               <div className={styles.hours}>
                 {[0, 30, 60, data.now].map(minute => (
                   <span key={minute} style={{ left: (100 * minute / data.now) + '%' }}>{time(minute)}</span>

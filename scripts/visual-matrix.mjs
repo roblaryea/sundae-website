@@ -234,7 +234,11 @@ async function stageSequence(page, row, shot, kind) {
     await expect(film).toHaveJSProperty('muted',true);
     await expect(film).toHaveAttribute('poster',/\S/);
     const box = await film.boundingBox();
-    assert(box && box.x <= 1 && box.x + box.width >= row.width - 1, 'Hero video does not cover the viewport width');
+    const figure = await root.locator('figure').boundingBox();
+    assert(box && figure && box.x <= figure.x && box.x + box.width >= figure.x + figure.width - 1,
+      'Dining room does not cover the recovery loop');
+    assert(box.width >= row.width * (row.width <= 768 ? .99 : .66) && box.x + box.width >= row.width - 1,
+      'Dining room is inset from the viewport edge');
     if (opts.reduced) await expect(film).toHaveJSProperty('paused',true);
     else {
       await expect.poll(() => film.evaluate(el => !el.paused && el.readyState >= 2),
@@ -282,6 +286,18 @@ async function stageSequence(page, row, shot, kind) {
     await expect(root).toHaveAttribute(attribute,String(stage));
   }
   if (!recovery) {
+    const plot = root.locator('[data-pacing-chart]');
+    const cursor = plot.getByRole('slider');
+    const value = plot.locator('[data-pacing-readout]');
+    await cursor.focus();
+    await cursor.press('Home');
+    await expect(value).toContainText('6:00 PM');
+    await cursor.press('ArrowRight');
+    await expect(value).toContainText('6:05 PM');
+    await cursor.press('End');
+    await expect(value).toContainText('7:15 PM');
+    await cursor.press('Escape');
+    await expect(value).toHaveCount(0);
     const [first, middle, last] = [...records].sort((a,b) => a.stage - b.stage);
     assert(first.goal === middle.goal && middle.goal === last.goal, 'Pulse goal changed');
     assert(first.actual < middle.actual && middle.actual < last.actual, 'Pulse cumulative sales did not advance');

@@ -52,12 +52,6 @@ export function SectionCinematicIntro({ recoveryFigure }: { recoveryFigure?: Rec
 
   return (
     <section ref={panel} className="service-intro" aria-labelledby="brand-signature" data-recovery-stage={step}>
-      <div className="service-scene" aria-hidden="true">
-        <video ref={film} aria-hidden muted loop playsInline preload="none" poster="/videos/closer-room-poster.jpg" disablePictureInPicture>
-          <source src="/videos/closer-room.webm" type="video/webm" />
-          <source src="/videos/closer-room.mp4" type="video/mp4" />
-        </video>
-      </div>
       <div className="service-lead">
         <div className="service-copy">
           <p className="service-eyebrow">{brand.eyebrow}</p>
@@ -74,10 +68,18 @@ export function SectionCinematicIntro({ recoveryFigure }: { recoveryFigure?: Rec
             <SalesWalkthrough onOpenChange={setWatching} className="service-watch" />
           </div>
         </div>
-        <RecoveryLoop playing={playing} figure={recoveryFigure} step={step} onSelect={index => {
-          pause(true);
-          select(index);
-        }} />
+        <div className="service-visual">
+          <div className="service-scene" aria-hidden="true">
+            <video ref={film} aria-hidden muted loop playsInline preload="none" poster="/videos/closer-room-poster.jpg" disablePictureInPicture>
+              <source src="/videos/closer-room.webm" type="video/webm" />
+              <source src="/videos/closer-room.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <RecoveryLoop playing={playing} figure={recoveryFigure} step={step} onSelect={index => {
+            pause(true);
+            select(index);
+          }} />
+        </div>
       </div>
       {enabled && (
         <button type="button" data-recovery-play aria-label={paused ? notes[4] : notes[3]} onClick={() => pause(current => !current)}>

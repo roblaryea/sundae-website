@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { SalesWalkthrough } from "@/components/home/SalesWalkthrough";
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
@@ -1125,6 +1126,7 @@ function ShiftCostMockup() {
 }
 
 export default function PulsePage() {
+  const [watching, setWatching] = useState(false);
   const cta = useCta();
   const { locale } = useWebsiteI18n();
   const sourceFeatureCopy = localizedPulseCopy[locale as keyof typeof localizedPulseCopy] ?? getGeneratedLocalCopy(localizedPulseCopy, generatedLocalCopy.localizedPulseCopy, locale) ?? localizedPulseCopy.en;
@@ -1161,11 +1163,11 @@ export default function PulsePage() {
               trackingLabel="book_demo_pulse_hero"
               trackingMetadata={{ page: "/product/pulse" }}
             />
-            <SalesWalkthrough className={styles.film} />
+            <SalesWalkthrough onOpenChange={setWatching} className={styles.film} />
           </div>
         </header>
         <div id="pulse-live" className={styles.board}>
-          <HeroLiveDashboard />
+          <HeroLiveDashboard suspended={watching} />
         </div>
         <details id="shift-comparison" className={styles.comparison}>
           <summary>{comparison}<Plus aria-hidden size={21} /></summary>

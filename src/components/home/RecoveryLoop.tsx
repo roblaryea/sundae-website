@@ -20,7 +20,7 @@ const captions = [
 function edge(fraction: number) {
   return Array.from({ length: 181 }, (_, i) => {
     const angle = i * Math.PI / 90;
-    const r = 157 + fraction * (6 + 4.6 * Math.sin(angle * 3 - .84));
+    const r = 157 + fraction * (4.1 + 3.05 * Math.sin(angle * 3 - .84));
     return (i ? 'L' : 'M') + (r * Math.sin(angle)).toFixed(2) + ' ' + (-r * Math.cos(angle)).toFixed(2);
   }).join('') + 'Z';
 }
@@ -86,7 +86,7 @@ export function RecoveryLoop({ figure, step, playing, onSelect }: LoopProps) {
         <div aria-hidden className={styles.shine} style={{ transform: 'matrix(' + [c,s,-Number(s),c,0,0].join(',') + ')' }} />
         <div className={styles.reading} dir="auto">
           <span>{copy.recoveredThisWeek}</span>
-          <bdi style={{ fontSize: Math.min(13, 83 / amount.length) + 'cqi' }}>{amount}</bdi>
+          <bdi style={{ fontSize: Math.min(12.5, 81 / amount.length) + 'cqi' }}>{amount}</bdi>
           <small>{copy.measuredVsBaseline}</small>
         </div>
         <div data-recovery-stops role="group" aria-label={copy.loopTitle} className={styles.stops}>
