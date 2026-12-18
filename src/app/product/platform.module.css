@@ -113,6 +113,7 @@
 .copy li::marker { color:var(--amber); }
 
 /* One caption per example, with the same physical materials as the home sales view. */
+.scenarioHead { display:flex; justify-content:space-between; align-items:flex-start; gap:.75rem; }
 .scenario, .dinner { display:flex; flex-direction:column; margin:0; min-width:0; font-family:var(--font-hanken),system-ui,sans-serif; }
 .platform figcaption { order:1; color:var(--text-muted); text-align:center; font-size:.79rem; line-height:1.4; margin-top:.9rem; }
 .panel {
@@ -127,6 +128,34 @@
   font-variant-numeric:tabular-nums;
   line-height:1.38;
   container-type:inline-size;
+}
+.dinnerHeader { display:grid; grid-template-columns:minmax(0,1fr) 40px; gap:.75rem; align-items:center; }
+.dinner .switcher { margin-block:.7rem 0; }
+.dinner .legend { margin-block-end:0; }
+.dinner .note { animation:none; }
+.openSignal, .sectionTrace { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .dinner[data-example-playing=true] .openSignal {
+    transform-box:fill-box;
+    transform-origin:center;
+    animation:locateTables 2.4s ease-out infinite;
+  }
+  .dinner[data-example-playing=true] .sectionTrace { animation:traceSection 2.4s ease-in-out infinite; }
+  .dinner[data-example-playing=true] .assignedTick {
+    stroke-dasharray:1;
+    animation:confirmCover .45s .18s ease-out both;
+  }
+  @keyframes locateTables {
+    0% { opacity:0; transform:scale(.9); }
+    18% { opacity:.8; }
+    65%,100% { opacity:0; transform:scale(1.12); }
+  }
+  @keyframes traceSection {
+    0% { opacity:0; stroke-dashoffset:.21; }
+    18%,62% { opacity:.9; }
+    88%,100% { opacity:0; stroke-dashoffset:-1; }
+  }
+  @keyframes confirmCover { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
 }
 .venue, .venue span, .legend, .legend span, .stats span, .note { display:flex; align-items:center; gap:.5rem; }
 .venue { justify-content:space-between; font-size:.93rem; flex-wrap:wrap; }
@@ -237,6 +266,7 @@
   .scenario .panel, .note { animation:appear .32s ease-out both; }
   .tabs button, .switcher button, .servers i, .comparison i { transition:color .22s,background-color .22s; }
   .breakdown i { transition:width .35s; }
+  .scenario .plot i { transition: left .5s ease, top .5s ease; }
   .plot polyline { animation:trace .65s ease-out both; }
   @keyframes appear { from { transform:translateY(5px); opacity:.75; } }
   @keyframes trace { from { clip-path:inset(-4% 100% -4% -4%); } to { clip-path:inset(-4%); } }

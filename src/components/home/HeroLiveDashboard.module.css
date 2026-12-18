@@ -267,7 +267,5 @@
   .canvas svg { transition: width .82s cubic-bezier(.28,.7,.22,1); }
   .actualDot, .expectedDot { transition: top .82s cubic-bezier(.28,.7,.22,1); }
   .hours span:not(:last-child) { transition: left .82s cubic-bezier(.28,.7,.22,1); }
-  .insight { animation: reveal .32s ease-out both; }
   .board button { transition: background-color .16s, color .16s; }
 }
-@keyframes reveal { from { opacity: .45; transform: translateY(4px); } }

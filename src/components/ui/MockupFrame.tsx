@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from 'react';
+import { useId } from 'react';
+import { CycleFrames, ExampleCycleControl, useExampleLoop } from '@/components/product/ExampleCycle';
 import { CircleAlert, CloudRain, Compass, Flag, Info, Store, TriangleAlert } from 'lucide-react';
 import { ApprovedMark } from './ApprovedMark';
 import styles from './MockupFrame.module.css';
@@ -329,15 +330,19 @@ const nearby = [
 ];
 
 export function WatchtowerMockup() {
-  const [selected, setSelected] = useState(0);
+  const cycle = useExampleLoop(nearby.length, { interval: 5600 });
+  const { ref, step: selected, choose, playing } = cycle;
   const blocks = useId();
   const region = useId();
   return (
     <MockupFrame label="Watchtower - Market intelligence">
-      <div className={styles.district} lang="en" dir="ltr">
-        <div className={styles.counts}>
-          <strong>14 active signals</strong>
-          <span>7 competitor changes · 3 local events</span>
+      <section ref={ref} className={styles.district} data-example-playing={playing} lang="en" dir="ltr">
+        <div className={styles.signalHeader}>
+          <div className={styles.counts}>
+            <strong>14 active signals</strong>
+            <span>7 competitor changes · 3 local events</span>
+          </div>
+          <ExampleCycleControl cycle={cycle} />
         </div>
         <div className={styles.map}>
           <svg viewBox="0 0 480 184" preserveAspectRatio="none" aria-hidden="true">
@@ -365,7 +370,7 @@ export function WatchtowerMockup() {
           </svg>
           {nearby.map(({ label, x, y, icon: Icon }, i) => (
             <button type="button" key={label} style={{ left: `${x}%`, top: `${y}%` }}
-              aria-label={label} aria-pressed={selected === i} onClick={() => setSelected(i)}
+              aria-label={label} aria-pressed={selected === i} onClick={() => choose(i)}
               aria-controls={region}>
               <Icon size={16} aria-hidden="true" />
             </button>
@@ -374,17 +379,19 @@ export function WatchtowerMockup() {
         <div className={styles.signals} data-market-signals>
           {nearby.map(({ label, impact, icon: Icon }, index) => (
             <button type="button" key={label} aria-pressed={index === selected}
-              aria-controls={region} onClick={() => setSelected(index)}>
+              aria-controls={region} onClick={() => choose(index)}>
               <Icon size={16} aria-hidden="true" />
               <span>{label}</span>
               <strong>{impact}</strong>
             </button>
           ))}
         </div>
-        <div id={region} aria-live="polite" aria-atomic="true" data-market-detail>
-          <MockupAlert type="coach">{nearby[selected].detail}</MockupAlert>
+        <div id={region} aria-live={playing ? 'off' : 'polite'} aria-atomic="true" data-market-detail>
+          <CycleFrames active={selected}>
+            {nearby.map(signal => <MockupAlert key={signal.label} type="coach">{signal.detail}</MockupAlert>)}
+          </CycleFrames>
         </div>
-      </div>
+      </section>
     </MockupFrame>
   );
 }

@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { ArrowRight, Clock3, UsersRound } from 'lucide-react'
 import { useWebsiteI18n } from '@/components/i18n/LocaleProvider'
 import { sample } from '@/components/product/OperatingExample'
+import { CycleFrames, ExampleCycleControl, type ExampleCycle } from '@/components/product/ExampleCycle'
 import type { Example } from '@/components/product/operatingExamples'
 import s from './platform.module.css'
 
@@ -22,6 +23,19 @@ function Table({ row, number }: { row: number; number: number }) {
   </g>
 }
 
+function SectionCover({ assigned }: { assigned: boolean }) {
+  return <g className={assigned ? s.seated : s.gold}>
+    <rect x="-41" y="29" width="82" height="232" rx="10" fill="currentColor" fillOpacity=".065"
+      stroke="currentColor" strokeDasharray={assigned ? undefined : '4 4'} />
+    <rect className={s.sectionTrace} x="-41" y="29" width="82" height="232" rx="10"
+      fill="none" stroke="currentColor" strokeWidth="2.5" pathLength="1" strokeDasharray=".21 .79" />
+    <circle cx="20" cy="40" r="7.5" fill="currentColor" fillOpacity={assigned ? 1 : 0}
+      stroke="currentColor" strokeDasharray={assigned ? undefined : '3 2'} />
+    {assigned && <path className={s.assignedTick} d="m16 40 3 3 5-6" pathLength="1" fill="none"
+      stroke="var(--inset)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />}
+  </g>
+}
+
 function Room({ step }: {step: number}) {
   return <svg viewBox="0 0 484 280" className={s.floor} aria-hidden="true">
     <path d="M13 37V10H175M305 10H471V37M13 219V268H170M314 268H471V219" fill="none" stroke="currentColor" opacity=".45" />
@@ -30,12 +44,13 @@ function Room({ step }: {step: number}) {
     {['A','B','C','D','E'].map((section, column) => {
       const short = column === 4
       return <g transform={`translate(${62 + column * 90} 0)`} key={section}>
-        {short && step > 0 && <rect x="-41" y="29" width="82" height="226" rx="10"
-          fill="currentColor" fillOpacity=".065" stroke="currentColor" strokeDasharray={step === 1 ? '4 4' : undefined}
-          style={{color:step === 1 ? 'var(--amber)' : 'var(--jade)'}} />}
+        {short && step > 0 && <SectionCover key={step} assigned={step === 2} />}
         <text y="44" fill="currentColor" textAnchor="middle" fontWeight="600" fontSize="12">{section}</text>
         {[0,1,2,3].map(row => <g key={row} transform={`translate(0 ${[73,125,184,236][row]})`}
           className={short && row > 1 ? s.empty : s.seated}>
+          {short && row > 1 && step === 0 && <rect className={s.openSignal} x="-33" y="-23"
+            width="66" height="46" rx="9" fill="none" stroke="currentColor" strokeWidth="2"
+            style={{ animationDelay: row === 2 ? '0s' : '.42s' }} />}
           <Table row={row} number={column * 4 + row + 1} />
         </g>)}
       </g>
@@ -44,25 +59,46 @@ function Room({ step }: {step: number}) {
   </svg>
 }
 
-export function DinnerPlan({ example, step, choose }: {example: Example; step: number; choose: (step: number) => void}) {
+export function DinnerPlan({ example, cycle }: { example: Example; cycle: ExampleCycle }) {
   const {locale} = useWebsiteI18n()
   const id = useId()
-  const [, value, facts, note] = example.steps[step]
-  return <figure className={s.dinner} data-operating-example>
+  const { ref, step, choose, playing } = cycle
+  return <figure ref={ref} className={s.dinner} data-operating-example data-example-playing={playing}>
     <figcaption>{sample[locale as keyof typeof sample]}</figcaption>
     <div className={s.panel} lang="en" dir="ltr">
-      <div className={s.venue}><span>Market <i>/</i> Main dining room</span><span><Clock3 size={14} aria-hidden /> Fri · {step === 2 ? '8:00' : '7:15'} pm</span></div>
+      <div className={s.dinnerHeader}>
+        <div className={s.venue}>
+          <span>Market <i>/</i> Main dining room</span>
+          <span><Clock3 size={14} aria-hidden /> Fri · {step === 2 ? '8:00' : '7:15'} pm</span>
+        </div>
+        <ExampleCycleControl cycle={cycle} />
+      </div>
       <div className={s.switcher} role="group" aria-label={example.title}>
         {example.steps.map(([name], index) => <button type="button" key={name} aria-controls={id} aria-pressed={step === index} onClick={() => choose(index)}>{name}</button>)}
       </div>
-      <div id={id} aria-live="polite" aria-atomic="true">
-        <div className={s.stats}>
-          <div><strong className={step === 2 ? s.seated : s.empty}>{value}</strong><span>{['vs cover plan','in section E','Cover arranged'][step]}</span></div>
-          {facts.map(([label, fact]) => <div key={label}><strong>{fact}</strong><span>{label}</span></div>)}
-        </div>
+      <div id={id} data-readout aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
+        <CycleFrames active={step}>
+          {example.steps.map(([name, value, facts], index) => (
+            <div className={s.stats} key={name}>
+              <div><strong className={index === 2 ? s.seated : s.empty}>{value}</strong><span>{['vs cover plan','in section E','Cover arranged'][index]}</span></div>
+              {facts.map(([label, fact]) => <div key={label}><strong>{fact}</strong><span>{label}</span></div>)}
+            </div>
+          ))}
+        </CycleFrames>
         <Room step={step} />
-        <div className={s.legend}><span><b className={s.seated} />Seated</span><span><b className={s.empty}/>Open</span><span><UsersRound size={15} aria-hidden />{step === 2 ? '5 assigned' : '4 on duty'}</span></div>
-        <div key={step} className={s.note}><ArrowRight aria-hidden size={18}/><p>{note}</p></div>
+        <div className={s.legend}>
+          <span><b className={s.seated} />Seated</span>
+          <span><b className={s.empty}/>Open</span>
+          <CycleFrames active={step === 2 ? 1 : 0}>
+            <span><UsersRound size={15} aria-hidden />4 on duty</span>
+            <span className={s.seated}><UsersRound size={15} aria-hidden />5 assigned</span>
+          </CycleFrames>
+        </div>
+        <CycleFrames active={step}>
+          {example.steps.map(([name, , , note]) => (
+            <div key={name} className={s.note}><ArrowRight aria-hidden size={18}/><p>{note}</p></div>
+          ))}
+        </CycleFrames>
       </div>
     </div>
   </figure>

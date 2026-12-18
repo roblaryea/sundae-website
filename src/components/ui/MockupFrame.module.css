@@ -245,7 +245,9 @@
 .snapshot dl { padding-block: .25rem .85rem; border-bottom: 1px solid var(--border-default); }
 
 .district { display: grid; gap: .9rem; }
+.signalHeader { display: flex; align-items: center; gap: .8rem; }
 .counts {
+  flex: 1;
   display: flex;
   flex-wrap: wrap;
   gap: .18rem .7rem;
@@ -338,6 +340,16 @@
   .table td > span { display: block; color: var(--text-muted); font-size: .76rem; margin-bottom: .2rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .district[data-example-playing=true] .map button[aria-pressed=true]::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 1.5px solid var(--example-warning);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: locate 2.8s ease-out infinite;
+  }
+  @keyframes locate { from { transform:scale(1); opacity:.85; } 80%, to { transform:scale(2.15); opacity:0; } }
   .map button { transition: box-shadow .28s ease, background-color .18s; }
   .curve path[stroke] { animation: draw .85s ease-out both; stroke-dasharray: 1; }
   .pace i { animation: extend .72s ease-out both; }

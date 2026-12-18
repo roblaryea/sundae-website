@@ -56,6 +56,9 @@ const { outputFiles } = await build({
       import Navbar from '@/components/Navbar'
       import Footer from '@/components/Footer'
       import { CookieConsent } from '@/components/CookieConsent'
+      import { CrewShiftStory } from '@/components/crew/CrewShiftStory'
+      import { OperatingExample } from '@/components/product/OperatingExample'
+      import { productExamples } from '@/components/product/productExamples'
       import { SectionCinematicIntro } from '@/components/home/SectionCinematicIntro'
       import { BlogIndex } from '@/app/blog/BlogIndex'
       import { BlogContent } from '@/app/blog/[slug]/BlogContent'
@@ -69,6 +72,8 @@ const { outputFiles } = await build({
       const posts = getLocalizedBlogPosts('en')
       const pages = {
         '/': () => <><Navbar/><SectionCinematicIntro recoveryFigure={window.recoveryFigure}/><Footer/><CookieConsent/></>,
+        '/crew/scheduling': () => <CrewShiftStory slug="scheduling"/>,
+        '/core': () => <OperatingExample example={productExamples.core} onSelection={index => {window.manualChoice = index}} />,
         '/blog': () => <BlogIndex localizedPosts={posts}/>,
         '/blog/restaurant-demand-forecasting-guide': () => <BlogContent locale="en" content={posts.find(p => p.slug === 'restaurant-demand-forecasting-guide').content}/>,
         '/resources': Resources,
@@ -128,7 +133,7 @@ async function visit(t, { mobile, theme, reduced = false, recoveryFigure, manual
       return Object.assign(new w.EventTarget(), { media: query, matches, addListener() {}, removeListener() {} })
     },
   })
-  // Drive the hero interval one tick at a time without replacing timers
+  // Drive the demonstration intervals one tick at a time without replacing timers
   // that React, focus handling or the test harness use for asynchronous work.
   const intervals = new Map()
   if (manualClock) {
@@ -210,7 +215,59 @@ async function visit(t, { mobile, theme, reduced = false, recoveryFigure, manual
   const text = selector => get(selector).textContent.trim()
   await wait(() => doc.cookie.includes('sundae_theme=' + theme))
   assert.equal(doc.documentElement.classList.contains('light'), theme === 'light')
-  return { w, doc, video, motion, find, all, get, wait, click, key, enter, text, tick }
+  return { w, doc, video, motion, find, all, get, wait, click, key, enter, text, tick, intervals }
+}
+
+for (const path of ['/crew/scheduling', '/core']) {
+  test(path + ' cycles while visible, respects manual choices and reduced motion', async t => {
+    const { w, doc, motion, wait, find, get, click, tick, intervals } = await visit(t, {
+      mobile: true, theme: 'dark', manualClock: true,
+    }, path)
+    const active = () => get('button[aria-pressed=true]').textContent.trim()
+    const names = Array.from(doc.querySelectorAll('button[aria-pressed]'), button => button.textContent.trim())
+    assert.equal(names.length, 3)
+    const start = () => wait(() => find('[data-example-playing=true]') && intervals.size === 1)
+    const hold = () => wait(() => find('[data-example-playing=false]') && intervals.size === 0)
+    await start()
+    assert.equal(get('[aria-atomic=true]').getAttribute('aria-live'), 'off')
+    for (const i of [1, 2, 0, 1]) {
+      await tick()
+      await wait(() => active() === names[i])
+    }
+    assert.equal(w.manualChoice, undefined)
+    await click('[data-cycle-toggle][aria-label=Pause]')
+    await hold()
+    await tick()
+    assert.equal(active(), names[1])
+    await click('[data-cycle-toggle][aria-label=Play]')
+    await start()
+    await tick()
+    await wait(() => active() === names[2])
+    await click('button[aria-pressed=false]')
+    await hold()
+    assert.equal(get('[aria-atomic=true]').getAttribute('aria-live'), 'polite')
+    await tick()
+    assert.equal(active(), names[0])
+    if (path === '/core') assert.equal(w.manualChoice, 0)
+    await click('[data-cycle-toggle]')
+    await start()
+    Object.defineProperty(doc, 'hidden', { configurable: true, value: true })
+    doc.dispatchEvent(new w.Event('visibilitychange'))
+    await hold()
+    await tick()
+    assert.equal(active(), names[0])
+    Object.defineProperty(doc, 'hidden', { configurable: true, value: false })
+    doc.dispatchEvent(new w.Event('visibilitychange'))
+    await start()
+    motion.matches = true
+    motion.dispatchEvent(new w.Event('change'))
+    await hold()
+    assert.equal(find('[data-cycle-toggle]'), null)
+    await tick()
+    assert.equal(active(), names[0])
+    await click('button[aria-pressed=false]')
+    assert.equal(active(), names[1])
+  })
 }
 
 for (const mobile of [true, false]) for (const theme of ['light', 'dark']) {

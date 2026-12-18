@@ -1,4 +1,5 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
+import { CycleFrames, ExampleCycleControl, useExampleLoop } from '@/components/product/ExampleCycle'
 import { ArrowRight, Music2, Footprints, Utensils, UsersRound, UserRound, ReceiptText } from 'lucide-react'
 import { useWebsiteI18n } from '@/components/i18n/LocaleProvider'
 import { sample } from '@/components/product/OperatingExample'
@@ -105,26 +106,37 @@ export const capabilities = [
 
 export function CoreScenario({index}:{index:number}) {
   const { locale } = useWebsiteI18n()
-  const [stage, select] = useState(0)
   const {story, result, Graphic, id} = capabilities[index]
-  const [,value,facts,detail] = story.steps[stage]
+  const cycle = useExampleLoop(story.steps.length, { interval: 5400 })
+  const { ref } = cycle
+  const stage = cycle.step
   const readout = useId()
-  return <figure className={s.scenario} data-scenario={id}>
+  return <figure ref={ref} data-example-playing={cycle.playing} className={s.scenario} data-scenario={id}>
     <figcaption>{sample[locale as keyof typeof sample]}</figcaption>
     <div className={s.panel} lang="en" dir="ltr">
-      <p className={s.place}>{story.context}</p>
-      <h4>{story.title}</h4>
-      <div className={s.switcher} role="group" aria-label={story.title}>
-        {story.steps.map(([name], i) => <button type="button" key={name} aria-pressed={i===stage} aria-controls={readout} onClick={()=>select(i)}>{name.replace(/^0\d · /,'')}</button>)}
+      <div className={s.scenarioHead}>
+        <div><p className={s.place}>{story.context}</p><h4>{story.title}</h4></div>
+        <ExampleCycleControl cycle={cycle} />
       </div>
-      <div id={readout} data-readout aria-live="polite" aria-atomic="true">
-        <div className={s.stats}>
-          <div><strong className={value.startsWith('−') ? s.empty : s.seated}>{value}</strong><span>{result}</span></div>
-          {facts.slice(0,2).map(([key,v], i) => <div key={key}><strong>{v}</strong>
-            <span>{index === 0 && <b className={i === 0 ? s.seated : s.gold}/>}{key}</span></div>)}
-        </div>
+      <div className={s.switcher} role="group" aria-label={story.title}>
+        {story.steps.map(([name], i) => <button type="button" key={name} aria-pressed={i===stage} aria-controls={readout} onClick={() => cycle.choose(i)}>{name.replace(/^0\d · /,'')}</button>)}
+      </div>
+      <div id={readout} data-readout aria-live={cycle.playing ? 'off' : 'polite'} aria-atomic="true">
+        <CycleFrames active={stage}>
+          {story.steps.map(([label, value, facts]) => (
+            <div className={s.stats} key={label}>
+              <div><strong className={value.startsWith('−') ? s.empty : s.seated}>{value}</strong><span>{result}</span></div>
+              {facts.slice(0,2).map(([key,v], i) => <div key={key}><strong>{v}</strong>
+                <span>{index === 0 && <b className={i === 0 ? s.seated : s.gold}/>}{key}</span></div>)}
+            </div>
+          ))}
+        </CycleFrames>
         <Graphic stage={stage}/>
-        <div key={stage} className={s.note}><ArrowRight aria-hidden size={18}/><p>{detail}</p></div>
+        <CycleFrames active={stage}>
+          {story.steps.map(([label, , , detail]) => (
+            <div key={label} className={s.note}><ArrowRight aria-hidden size={18}/><p>{detail}</p></div>
+          ))}
+        </CycleFrames>
       </div>
     </div>
   </figure>

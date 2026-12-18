@@ -1,6 +1,7 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId } from 'react'
+import { CycleFrames, ExampleCycleControl, useExampleLoop } from '@/components/product/ExampleCycle'
 import { CalendarDays, CheckCheck, Clock3 } from 'lucide-react'
 import { useWebsiteI18n } from '@/components/i18n/LocaleProvider'
 import { productExamples } from '@/components/product/productExamples'
@@ -22,25 +23,28 @@ const phases = [CalendarDays, Clock3, CheckCheck]
 
 export function ShiftTimeline() {
   const { locale } = useWebsiteI18n()
-  const [step, select] = useState(0)
   const panel = useId()
   const { steps, title } = productExamples.crew
-  const [label, value, facts, detail] = steps[step]
-  const final = step === 2
+  const cycle = useExampleLoop(steps.length)
+  const { ref } = cycle
+  const step = cycle.step
   return (
-    <figure id="crew-shift" data-operating-example data-crew-shift className={s.stage}>
+    <figure ref={ref} data-example-playing={cycle.playing} id="crew-shift" data-operating-example data-crew-shift className={s.stage}>
       <div className={s.sheet} dir="ltr" lang="en" data-stage={step}>
         <header className={s.heading}>
           <div>
             <p>Market · Friday dinner</p>
             <h2>{title}</h2>
           </div>
-          <div aria-hidden className={s.index}><b>0{step + 1}</b> / 03</div>
+          <div className={s.controls}>
+            <div aria-hidden className={s.index}><b>0{step + 1}</b> / 03</div>
+            <ExampleCycleControl cycle={cycle} />
+          </div>
         </header>
         <div role="group" aria-label={title} className={s.choices}>
           {steps.map(([name], i) => {
             const Icon = phases[i]
-            return <button type="button" key={name} onClick={() => select(i)}
+            return <button type="button" key={name} onClick={() => cycle.choose(i)}
               aria-pressed={step === i} aria-controls={panel}>
               <Icon size={16} aria-hidden />{name}
             </button>
@@ -67,12 +71,18 @@ export function ShiftTimeline() {
               )
             })}
           </div>
-          <div className={s.readout} aria-live="polite" aria-atomic="true">
-            <dl>
-              <div><dt>{label}</dt><dd>{value}</dd></div>
-              {facts.map(([key, fact]) => <div key={key}><dt>{key}</dt><dd>{fact}</dd></div>)}
-            </dl>
-            <p key={step}>{final && <CheckCheck size={18} aria-hidden />}{detail}</p>
+          <div className={s.readout} aria-live={cycle.playing ? 'off' : 'polite'} aria-atomic="true">
+            <CycleFrames active={step}>
+              {steps.map(([label, value, facts, detail], index) => (
+                <div key={label}>
+                  <dl>
+                    <div><dt>{label}</dt><dd>{value}</dd></div>
+                    {facts.map(([key, fact]) => <div key={key}><dt>{key}</dt><dd>{fact}</dd></div>)}
+                  </dl>
+                  <p>{index === 2 && <CheckCheck size={18} aria-hidden />}{detail}</p>
+                </div>
+              ))}
+            </CycleFrames>
           </div>
         </div>
       </div>

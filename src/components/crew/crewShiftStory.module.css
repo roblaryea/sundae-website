@@ -31,8 +31,9 @@
   background: radial-gradient(115% 92% at 100% 0%, #86ac8e13, transparent 64%), var(--sheet);
   box-shadow: var(--service-shadow), inset 0 1px 1px #fff1;
 }
-.surface header { display: flex; justify-content: space-between; gap: .75rem; }
-.surface header p, .surface header span {
+.surface header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .65rem; }
+.controls { display: flex; align-items: center; gap: .6rem; }
+.surface header p, .controls > span:first-child {
   font-weight: 650;
   font-size: .77rem;
   letter-spacing: .085em;
@@ -40,7 +41,6 @@
   line-height: 1.35;
   color: var(--text-supporting);
 }
-.surface header span { flex: none; }
 .surface header p { display: flex; gap: .5rem; align-items: center; }
 .surface header p::before { content: ''; width: 1.25rem; height: 2px; background: var(--mint); flex: none; }
 .surface h2 {
@@ -48,30 +48,49 @@
   text-wrap: balance;
   color: var(--text-display);
   letter-spacing: -.037em;
-  margin: .45rem 0 1rem;
+  grid-column: 1 / -1;
+  margin: .2rem 0 1rem;
 }
+.hours { white-space: nowrap; }
 .choices {
-  display: flex;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .25rem;
   padding: .25rem;
   border-radius: .9rem;
   background: var(--neutral);
 }
+/* Use the same grid tracks as the controls, including at narrow widths. */
+.choices::before {
+  content: '';
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--text-primary);
+  border-radius: .65rem;
+  box-shadow: 0 2px 5px -2px #0004;
+}
+.surface[data-stage='1'] .choices::before { transform: translateX(calc(100% + .25rem)); }
+.surface[data-stage='2'] .choices::before { transform: translateX(calc(200% + .5rem)); }
 .choices button {
-  flex: 1 1 auto;
   min-width: 0;
   min-height: 44px;
   padding: .4rem;
+  overflow-wrap: anywhere;
   font: 650 clamp(.8125rem, 2.85cqi, .95rem)/1.2 var(--font-hanken), sans-serif;
   color: var(--text-secondary);
   border-radius: .65rem;
   cursor: pointer;
 }
 .choices button:hover { background: var(--neutral); }
-.choices button[aria-pressed=true] {
-  background: var(--text-primary);
-  color: var(--navy-deep);
-  box-shadow: 0 2px 5px -2px #0004;
+.choices button:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.choices button[aria-pressed=true] { color: var(--navy-deep); }
+@media (forced-colors: active) {
+  .choices button[aria-pressed=true] { outline: 2px solid Highlight; }
 }
 .chart {
   min-height: 13.75rem;
@@ -84,12 +103,14 @@
 }
 .chart strong { color: var(--text-primary); font-weight: 650; }
 .readout {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
+  overflow-wrap: anywhere;
   border-top: 1px solid var(--rule);
   padding-block-start: 1rem;
 }
-.readout > div { flex: 1 auto; padding-right: .6rem; }
+.readout > div { padding-right: .6rem; }
 .readout > div + div { border-left: 1px solid var(--rule); padding-left: 3cqi; }
 .readout > div:last-child { padding-right: 0; }
 .readout dt { color: var(--text-supporting); font-size: .84rem; line-height: 1.25; }
@@ -101,6 +122,7 @@
   letter-spacing: -.02em;
 }
 .readout > div:first-child dd { color: var(--gold); }
+.surface[data-stage='2'] .readout > div:first-child dd { color: var(--mint); }
 .note { margin: 1rem 0 0; min-height: 3em; font-size: .975rem; line-height: 1.5; color: var(--text-secondary); }
 
 /* Schedule and workforce exceptions share a calendar scale. */
@@ -119,7 +141,7 @@
   border-radius: .36rem;
 }
 .rosterRow:first-child, .week:first-child { color: var(--text-supporting); font-weight: 550; }
-.rosterRow:first-child span:last-child, .week:first-child span:nth-child(6) { color: var(--gold); }
+.week:first-child span:nth-child(6) { color: var(--gold); }
 .rosterRow [data-assigned='false'] { background: var(--neutral); }
 .rosterRow [data-assigned='true'], .week [data-gap='false'] { color: var(--mint); background: var(--mint-soft); }
 .rosterRow [data-open='true'], .week [data-gap='true'] {
@@ -127,14 +149,23 @@
   font-weight: 700;
   background: repeating-linear-gradient(-45deg,var(--gold-soft) 0 3px,transparent 3px 6px),var(--gold-soft);
 }
-.rosterRow:last-of-type [data-assigned='true'], .week [data-focus='true'] { box-shadow: inset 0 0 0 1px currentColor; }
+.roster { --status: var(--gold); }
+.roster[data-shift='confirmed'] { --status: var(--mint); }
+.rosterRow:first-child span:last-child,
+.rosterRow[data-cover=true] span:is(:first-child, :last-child) {
+  color: var(--status);
+  font-weight: 650;
+}
+.roster [data-cover=true] span:last-child, .week [data-focus='true'] { box-shadow: inset 0 0 0 1px currentColor; }
+.roster[data-shift='pending'] [data-cover=true] span:last-child { background: var(--gold-soft); }
 .roster p, .coverage p { text-align: end; margin-top: .28rem; color: var(--text-supporting); }
+.roster p { color: var(--status); font-weight: 580; }
 
 /* The open interval only closes once a manager confirms the end time. */
 .clock { --line: var(--mint); --tint: var(--mint-soft); }
 .clock[data-open=true] { --line: var(--gold); --tint: var(--gold-soft); }
 .clock > div { display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
-.clock > div:first-child span { color: var(--line); }
+.clock > div:first-child span { color: var(--line); display: flex; align-items: center; gap: .4rem; }
 .interval {
   margin-top: 1.45rem;
   padding: .84rem .65rem;
@@ -180,13 +211,20 @@
   padding: .7rem;
   border-radius: .5rem;
 }
-.access > div:first-child { padding-inline: 0; border-radius: 0; border-bottom: 1px solid var(--rule); }
+.access > div:first-child {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 4.5em;
+  padding-inline: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--rule);
+}
 .access > div[data-focus=true] { background: var(--mint-soft); }
 .access > div[data-focus=true] :is(svg, strong, span) { color: var(--mint); }
 .access span { margin-left: auto; text-align: right; }
 @container (width < 360px) {
+  .controls > span:first-child { display: none; }
   .choices button { padding-inline: .15rem; }
-  .readout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+  .readout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
   .readout > div:first-child { grid-column: span 2; display: flex; align-items: center; justify-content: space-between; }
   .readout > div:nth-child(2) { border-left: 0; padding-left: 0; }
   .readout > div:first-child dd { margin-top: 0; font-size: 1.25rem; }
@@ -194,10 +232,49 @@
   .access > div { padding-inline: .35rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .choices button, .access > div, .interval, .chart [data-assigned], .chart [data-focus] {
-    transition: background-color .25s, color .25s, box-shadow .25s;
+  .choices::before { transition: transform .34s cubic-bezier(.32, .72, .24, 1); }
+  .choices button { transition: color .18s, background-color .18s; }
+  .access > div, .interval, .chart [data-assigned], .chart [data-focus], .payslips i {
+    transition: background-color .28s, color .28s, box-shadow .28s;
   }
-  .dial circle { transition: stroke-dasharray .45s ease-out; }
-  .note { animation: reveal .32s ease-out; }
-  @keyframes reveal { from { opacity: .55; transform: translateY(4px); } }
+  /* Trace the Friday column down to the missing server. The Friday cell
+     keeps its amber clock until Alex actually confirms the published shift. */
+  .story[data-example-playing=true] .roster[data-shift=open] [data-cover=false] span:last-child,
+  .story[data-example-playing=true] .week [data-focus=true],
+  .surface[data-stage='1'] .week [data-gap=true] {
+    animation: trace .72s ease-in-out var(--delay, 0s) both;
+  }
+  .rosterRow:nth-child(3), .week:nth-child(3) { --delay: .11s; }
+  .rosterRow:nth-child(4), .week:nth-child(4) { --delay: .22s; }
+  .rosterRow:nth-child(5), .week:nth-child(5) { --delay: .33s; }
+  .story[data-example-playing=true] .roster [data-open=true],
+  .story[data-example-playing=true] .clock[data-open=true] .interval {
+    animation: stripes 2.2s linear infinite;
+  }
+  .story[data-example-playing=true] .roster[data-shift=pending] [data-cover=true] span:last-child svg,
+  .story[data-example-playing=true] .payslips [data-held=true] {
+    animation: pending 1.8s ease-in-out infinite;
+  }
+  .roster[data-shift=confirmed] [data-cover=true] span:last-child svg,
+  .payslips i:last-child[data-held=false], .access > div[data-focus=true] svg, .clock svg {
+    animation: arrive .52s cubic-bezier(.2,.75,.3,1.3) both;
+  }
+  .dial circle { transition: stroke-dasharray .65s ease-out; }
+  .surface[data-stage='1'] .clock .interval, .access > div[data-focus=true] {
+    position: relative;
+    overflow: hidden;
+  }
+  .surface[data-stage='1'] .clock .interval::after, .access > div[data-focus=true]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--mint-soft), transparent);
+    animation: sweep .95s ease-out both;
+  }
+  @keyframes trace { 45% { background-color: color-mix(in srgb, currentColor 32%, transparent); } }
+  /* Four 6px stripes or three 8px stripes, projected along the 45° diagonal. */
+  @keyframes stripes { to { background-position: 33.94px 0; } }
+  @keyframes pending { 50% { opacity: .62; transform: scale(.88); } }
+  @keyframes arrive { from { opacity: .4; transform: scale(.66); } }
+  @keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 }

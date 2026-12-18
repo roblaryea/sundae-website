@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, Plus } from 'lucide-react';
 import { DinnerPlan } from './DinnerPlan';
+import { useExampleLoop } from '@/components/product/ExampleCycle';
 import { capabilities, CoreScenario } from './CoreScenarios';
 import styles from './platform.module.css';
 import { encodePricingIntent, type PricingIntent } from '@/lib/pricingIntent';
@@ -264,7 +265,9 @@ export default function ProductPage() {
     setActive(index);
     window.history.replaceState(window.history.state, '', '#' + capabilities[index].id);
   }
+  // The demo can move on its own. Only an explicit choice changes the pricing link.
   const [selection, setSelection] = useState(0);
+  const dinner = useExampleLoop(dinnerExample.steps.length, { onChoice: setSelection });
   const cta = useCta();
   const { locale, messages } = useWebsiteI18n();
   const pricingHref = selectedPricing(productLayers[selection], locale);
@@ -296,7 +299,7 @@ export default function ProductPage() {
               <Link href={getLocalizedPathname('/crew', locale)}>Sundae Crew <ArrowRight size={16} aria-hidden /></Link>
             </div>
           </div>
-          <DinnerPlan example={dinnerExample} step={selection} choose={setSelection} />
+          <DinnerPlan example={dinnerExample} cycle={dinner} />
         </div>
       </section>
 
