@@ -35,7 +35,8 @@ export function PhoneCarousel({
   const { locale } = useWebsiteI18n();
   const labels = accessibilityLabels[locale as keyof typeof accessibilityLabels];
   const reduceMotion = useReducedMotion();
-  const number = (value: number) => new Intl.NumberFormat(locale).format(value);
+  // WebKit and the server can choose different default digits for Bengali.
+  const number = new Intl.NumberFormat(locale === 'bn' ? 'bn-u-nu-beng' : locale).format;
   const screenLabel = (index: number) => `${labels.screen} ${number(index + 1)} / ${number(screens.length)}`;
   const resolvedHint =
     hint ??
