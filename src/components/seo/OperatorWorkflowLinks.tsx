@@ -32,7 +32,7 @@ export function OperatorWorkflowLinks() {
         <nav aria-label={copy.eyebrow} className="divide-y divide-[var(--border-default)] border-y border-[var(--border-default)]">
           {destinations.map(([key, path]) => (
             <Link key={path} href={getLocalizedPathname(path, locale)} className="group flex! w-full min-h-16 items-center justify-between gap-6 px-0! py-5! text-lg font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--warm-coral)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--warm-coral)]">
-              <span>{copy[key]}</span>
+              <span>{copy[key]}{key === 'comparison' && ' · Restaurant365'}</span>
               <ArrowUpRight aria-hidden className="h-5 w-5 shrink-0 text-[var(--accent-warm)] transition-transform group-hover:-translate-y-0.5 rtl:-scale-x-100" />
             </Link>
           ))}

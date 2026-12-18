@@ -138,7 +138,7 @@ export default function WhySundaePage() {
       </section>
       <OperatingCTA title={opening.demoTitle} description={commercial.sampleWalkthrough}>
         <BookDemoButton variant="cta" size="lg" href={href('/demo')} trackingLabel="why_sundae_closing_walkthrough" />
-        <Button variant="outline-ink" size="lg" href={href('/restaurant365-alternative')}>{workflow.links.comparison}</Button>
+        <Button variant="outline-ink" size="lg" href={href('/restaurant365-alternative')}>{workflow.links.comparison} · Restaurant365</Button>
       </OperatingCTA>
     </div>
   )
