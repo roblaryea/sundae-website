@@ -12,7 +12,7 @@ import { ArrowDown, Plus } from 'lucide-react'
 import { HeroLiveDashboard } from '@/components/home/HeroLiveDashboard'
 import { heroDashboardCopy } from '@/components/home/heroDashboardCopy'
 import { shiftComparisonLabel } from './pulseOpening'
-import { salesSnapshot, snapshot } from './pulsePacing'
+import { pulseNumberLocale, salesSnapshot, snapshot } from './pulsePacing'
 import styles from './pulse.module.css'
 
 import { Button } from "@/components/ui/Button";
@@ -871,7 +871,7 @@ function SalesPacingMockup() {
         <p className="text-xs text-[var(--text-supporting)]">{copy.updatedAt}</p>
         <PulseSnapshot detail />
         <MockupBarChart data={snapshot.byHour.map((value, i) => ({
-          label: hours[i].toLocaleString(locale), value,
+          label: hours[i].toLocaleString(pulseNumberLocale(locale)), value,
         }))} />
       </div>
     </MockupFrame>

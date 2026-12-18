@@ -588,5 +588,6 @@ test('nav-regression resizing an open drawer returns focus to visible desktop na
  desktop.matches = true;
  desktop.dispatchEvent(new w.Event('change'));
  await wait(() => opener.getAttribute('aria-expanded') === 'false');
- assert.equal(doc.activeElement, get('[data-site-navigation=desktop] button'));
+ // Wait for the drawer effect's focus restoration after the DOM commit.
+ await wait(() => doc.activeElement === get('[data-site-navigation=desktop] button'));
 });

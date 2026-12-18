@@ -5,7 +5,7 @@ import { CircleAlert, CloudRain, Compass, Flag, Info, Store, TriangleAlert } fro
 import { ApprovedMark } from './ApprovedMark';
 import styles from './MockupFrame.module.css';
 import { heroDashboardCopy } from '@/components/home/heroDashboardCopy';
-import { salesSnapshot, snapshot } from '@/app/product/pulse/pulsePacing';
+import { pulseNumberLocale, salesSnapshot, snapshot } from '@/app/product/pulse/pulsePacing';
 import exampleCopy from '@/content/buyer-proof-labels/examples.json';
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
 
@@ -81,7 +81,7 @@ interface MockupPaceBarProps {
 
 export function MockupPaceBar({ label, current, target, unit = "", format }: MockupPaceBarProps) {
   const { locale } = useWebsiteI18n();
-  const display = format ?? ((value: number) => unit + value.toLocaleString(locale));
+  const display = format ?? ((value: number) => unit + value.toLocaleString(pulseNumberLocale(locale)));
   const pct = target > 0 ? Math.max(0, Math.min((current / target) * 100, 100)) : 0;
   return (
     <div className={styles.pace}>
@@ -102,15 +102,15 @@ interface MockupBarChartProps {
 export function MockupBarChart({ data, maxHeight = 80 }: MockupBarChartProps) {
   const { locale } = useWebsiteI18n();
   const max = Math.max(1, ...data.map(d => d.value));
-  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
+  const compact = new Intl.NumberFormat(pulseNumberLocale(locale), { notation: "compact", maximumFractionDigits: 1 });
   return (
     <ol className={styles.chart} style={{ gridTemplateColumns: `repeat(${data.length}, minmax(0,1fr))` }}>
       {data.map(({ label, value, color }, index) => (
-        <li key={index} title={`${label} · ${value.toLocaleString(locale)}`}>
+        <li key={index} title={`${label} · ${value.toLocaleString(pulseNumberLocale(locale))}`}>
           <span>{label}</span>
           <div style={{ height: `${maxHeight + 26}px` }}>
             <bdi aria-hidden="true">{compact.format(value)}</bdi>
-            <span className="sr-only">{value.toLocaleString(locale)}</span>
+            <span className="sr-only">{value.toLocaleString(pulseNumberLocale(locale))}</span>
             <i style={{
               height: Math.max(0, value / max) * maxHeight,
               color: color ? tone(color) : value === max ? "var(--example-positive)" : "var(--example-warning)",

@@ -41,19 +41,26 @@ const labels: Record<WebsiteLocale, Labels> = {
   bn: ['এখন পর্যন্ত প্রত্যাশিত', 'দিনের লক্ষ্য', 'প্রতি অতিথি', 'বর্তমান দলকে হলেই রাখুন।'],
 }
 
+// WebKit may default to Latin digits for Bengali even when the server uses
+// Bengali digits. Specify the numbering system for every part of the chart.
+export function pulseNumberLocale(locale: WebsiteLocale) {
+  return locale === 'bn' ? 'bn-u-nu-beng' : locale
+}
+
 export function salesSnapshot(locale: WebsiteLocale) {
+  const numberLocale = pulseNumberLocale(locale)
   const [expectedNow, goal, perCover, keepTeam] = labels[locale as keyof typeof labels]
-  const usd = (amount: number, decimals = 0) => new Intl.NumberFormat(locale, {
+  const usd = (amount: number, decimals = 0) => new Intl.NumberFormat(numberLocale, {
     style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol',
     minimumFractionDigits: decimals, maximumFractionDigits: decimals,
   }).format(amount)
-  const percent = (value: number, signed = false) => new Intl.NumberFormat(locale, {
+  const percent = (value: number, signed = false) => new Intl.NumberFormat(numberLocale, {
     style: 'percent', maximumFractionDigits: 1, signDisplay: signed ? 'exceptZero' : 'auto',
   }).format(value)
   return {
     expectedNow, goal, perCover, keepTeam, formatMoney: usd,
     revenue: usd(actual), planned: usd(expected), goalValue: usd(dayGoal),
-    spend: usd(snapshot.perCover, 2), guests: covers.toLocaleString(locale),
+    spend: usd(snapshot.perCover, 2), guests: covers.toLocaleString(numberLocale),
     paceChange: percent(snapshot.relativeVariance, true), goalShare: percent(snapshot.progress),
     gap: usd(snapshot.variance),
   }
