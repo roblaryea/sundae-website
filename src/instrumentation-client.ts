@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
-import { getSentryClientReplayPolicy } from "./src/lib/observability/sentry-runtime-policy.mjs";
-import { containsBookingData, isBookingUrl } from './src/lib/booking/privacy';
+import { getSentryClientReplayPolicy } from "./lib/observability/sentry-runtime-policy.mjs";
+import { containsBookingData, isBookingUrl } from './lib/booking/privacy';
 
 let privateSession = isBookingUrl(window.location.href);
 function privateVisit() {
@@ -35,3 +35,8 @@ Sentry.init({
         ]
       : [],
 });
+
+export const onRouterTransitionStart: typeof Sentry.captureRouterTransitionStart = (url, ...args) => {
+  privateSession ||= isBookingUrl(url);
+  if (!privateVisit()) Sentry.captureRouterTransitionStart(url, ...args);
+};
