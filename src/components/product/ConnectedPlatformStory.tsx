@@ -12,7 +12,7 @@ import styles from './ConnectedPlatformStory.module.css';
  * The surrounding story is localized; the sample product interface is English. */
 export function ConnectedPlatformStory({ id }: { id?: string }) {
   const { locale } = useWebsiteI18n();
-  const [title, ...explanations] = dinnerStory[locale];
+  const [title, ...explanations] = dinnerStory[locale as keyof typeof dinnerStory];
   const heading = useId();
   const [step, setStep] = useState(0);
 

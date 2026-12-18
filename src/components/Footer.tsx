@@ -107,7 +107,7 @@ const Footer = () => {
     { name: videoCopy[locale as keyof typeof videoCopy].label, href: '/resources/product-walkthroughs' },
     ...nav.resourcesList.map(item => ({ ...item, tracked: item.href === '/tools' })),
     ...footer.extraResources,
-    { name: `${operatorNavigationCopy[locale].links.comparison} · Restaurant365`, href: '/restaurant365-alternative' },
+    { name: `${operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].links.comparison} · Restaurant365`, href: '/restaurant365-alternative' },
   ];
 
   const companyLinks: ReadonlyArray<FooterLink> = [{ name: proofCopy[locale as keyof typeof proofCopy].whySundae, href: '/why-sundae' }, ...footer.companyLinks.filter(item => item.href !== '/why-sundae')];
