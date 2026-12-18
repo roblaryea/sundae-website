@@ -85,7 +85,8 @@ function Disclosure({ id, title, active, onChange, children }: {
       }}
       onPointerLeave={event => {
         cancelHover();
-        if (event.pointerType === 'mouse' && open && !links.current?.contains(document.activeElement)) onChange(null);
+        // Pointer movement must not dismiss a disclosure being used by keyboard.
+        if (event.pointerType === 'mouse' && open && !event.currentTarget.contains(document.activeElement)) onChange(null);
       }}
       onBlur={event => {
         if (open && !event.currentTarget.contains(event.relatedTarget)) onChange(null);
@@ -261,6 +262,7 @@ const Navbar = () => {
   useEffect(() => {
     if (!isMenuOpen) return;
     const previousFocus = mobileOpener.current;
+    const desktopControls = desktopNav.current;
     const frame = requestAnimationFrame(() => mobileCloseRef.current?.focus({ preventScroll: true }));
     const handleTab = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return;
@@ -284,7 +286,12 @@ const Navbar = () => {
       cancelAnimationFrame(frame);
       document.removeEventListener('keydown', handleTab, true);
       desktop.removeEventListener('change', closeOnDesktop);
-      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+      // The mobile opener is hidden after resizing to desktop. Restore focus to
+      // a visible desktop control instead of leaving it inside the closed drawer.
+      const returnFocus = desktop.matches
+        ? desktopControls?.querySelector<HTMLElement>('button, a')
+        : previousFocus;
+      if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
     };
   }, [isMenuOpen]);
 
@@ -342,7 +349,13 @@ const Navbar = () => {
 
   const solutionsRoles: ReadonlyArray<NavbarLink> = nav.solutionsRoles;
 
-  const resources: ReadonlyArray<NavbarLink> = [{ name: videoCopy[locale as keyof typeof videoCopy].label, href: '/resources/product-walkthroughs' }, { name: nav.about, href: '/about' }, ...nav.resourcesList.filter(item => item.href !== '/about')];
+  const securityLink = messages.footer.companyLinks.find(item => item.href === '/security');
+  const resources: ReadonlyArray<NavbarLink> = [...new Map<string, NavbarLink>([
+    { name: videoCopy[locale as keyof typeof videoCopy].label, href: '/resources/product-walkthroughs' },
+    { name: nav.about, href: '/about' },
+    ...nav.resourcesList,
+    ...(securityLink ? [securityLink] : []),
+  ].map(item => [item.href, item])).values()];
   const localizeHref = (href: string) => localizeWebsiteHref(href, locale);
 
   const groups: { id: string; name: string; role: string; links: readonly NavbarLink[] }[] = [

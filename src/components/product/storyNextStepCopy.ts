@@ -1,0 +1,26 @@
+import type { WebsiteLocale } from '@/lib/i18n';
+
+export const storyNextStepHeading = {
+  en: 'Choose your next step.',
+  ar: 'اختر خطوتك التالية.',
+  fr: 'Choisissez la suite.',
+  es: 'Elige tu siguiente paso.',
+  de: 'Wählen Sie Ihren nächsten Schritt.',
+  nl: 'Kies je volgende stap.',
+  pt: 'Escolha seu próximo passo.',
+  hi: 'अपना अगला कदम चुनें।',
+  ur: 'اپنا اگلا قدم منتخب کریں۔',
+  it: 'Scegli il prossimo passo.',
+  pl: 'Wybierz kolejny krok.',
+  tr: 'Sonraki adımınızı seçin.',
+  'zh-Hans': '选择下一步。',
+  ja: '次のステップを選ぶ。',
+  ko: '다음 단계를 선택하세요.',
+  id: 'Pilih langkah berikutnya.',
+  vi: 'Chọn bước tiếp theo.',
+  ro: 'Alegeți următorul pas.',
+  sv: 'Välj nästa steg.',
+  bn: 'আপনার পরবর্তী পদক্ষেপ বেছে নিন।',
+  th: 'เลือกขั้นตอนถัดไป',
+  ms: 'Pilih langkah seterusnya.',
+} satisfies Record<WebsiteLocale, string>;

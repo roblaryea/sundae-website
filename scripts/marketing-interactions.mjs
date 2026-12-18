@@ -561,3 +561,32 @@ for (const mobile of [true, false]) for (const theme of ['light', 'dark']) {
     assert.equal(text(live), initial)
   })
 }
+
+test('nav-regression focused desktop disclosure survives pointer leave', async t => {
+ const { w, doc, get, click } = await visit(t, { mobile: false, theme: 'dark' }, '/');
+ const button = get('button[aria-controls=nav-resources]');
+ button.focus();
+ await click(button);
+ assert.equal(button.getAttribute('aria-expanded'), 'true');
+ const event = new w.Event('pointerout', { bubbles: true });
+ Object.defineProperties(event, { pointerType: { value: 'mouse' }, relatedTarget: { value: doc.body } });
+ get('[data-menu=resources]').dispatchEvent(event);
+ await delay(0);
+ assert.equal(button.getAttribute('aria-expanded'), 'true');
+ assert.equal(doc.activeElement, button);
+});
+
+test('nav-regression resizing an open drawer returns focus to visible desktop navigation', async t => {
+ const { w, doc, get, click, wait } = await visit(t, { mobile: true, theme: 'dark' }, '/');
+ const desktop = Object.assign(new w.EventTarget(), { matches: false });
+ const original = w.matchMedia.bind(w);
+ w.matchMedia = query => query === '(min-width: 80rem)' ? desktop : original(query);
+ const opener = get('button[aria-controls=mobile-menu]');
+ opener.focus();
+ await click(opener);
+ await wait(() => doc.activeElement === get('#mobile-menu button'));
+ desktop.matches = true;
+ desktop.dispatchEvent(new w.Event('change'));
+ await wait(() => opener.getAttribute('aria-expanded') === 'false');
+ assert.equal(doc.activeElement, get('[data-site-navigation=desktop] button'));
+});

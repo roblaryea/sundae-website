@@ -13,6 +13,8 @@ import { HeroLiveDashboard } from "./HeroLiveDashboard";
 import { SectionEcosystemStrip } from "./sections/SectionEcosystemStrip";
 import { homeClosingCopy } from "./closerCopy";
 import { SectionCrewSubstrate } from "./sections/SectionCrewSubstrate";
+import { ConnectedPlatformStory } from '@/components/product/ConnectedPlatformStory';
+import { CrewWorkflowOverview } from '@/components/product/CrewWorkflowOverview';
 import { getHomeAboutAlignment } from '@/lib/homeAboutAlignment';
 import { getCoreNavigation } from '@/lib/coreNavigation';
 import { getCommercialCopy } from '@/lib/pricing/commercialCopy';
@@ -45,6 +47,10 @@ export default function HomeContent({ recoveryFigure }: { recoveryFigure: Recove
 
   return (
     <>
+      <div id="chapter-crew" className="scroll-mt-24">
+        <SectionCrewSubstrate compact />
+      </div>
+      <ConnectedPlatformStory id="chapter-connected" />
       <section id="chapter-overview" className="service-overview" aria-labelledby="pulse-title">
         <div className="service-overview-title">
           <a className="service-pulse-link" href={getLocalizedPathname('/product/pulse', locale)}>
@@ -59,9 +65,6 @@ export default function HomeContent({ recoveryFigure }: { recoveryFigure: Recove
           <HeroLiveDashboard figure={recoveryFigure} />
         </div>
       </section>
-      <div id="chapter-crew" className="scroll-mt-24">
-        <SectionCrewSubstrate />
-      </div>
       <section id="chapter-platform" aria-labelledby="platform-heading" className="service-directory">
         <header>
           <p className="eyebrow mb-4">{deeper.platformEyebrow}</p>
@@ -70,10 +73,7 @@ export default function HomeContent({ recoveryFigure }: { recoveryFigure: Recove
           <div className="mt-8 border-t border-[var(--border-default)] pt-7">
             <h3 className="font-display text-2xl leading-tight text-[var(--text-primary)]">{deeper.workTitle}</h3>
             <p className="mt-3 leading-relaxed text-[var(--text-secondary)]">{deeper.workDescription}</p>
-            <a className="mt-3 inline-flex min-h-11 items-center gap-2 font-medium text-[var(--service-accent)] underline-offset-4 hover:underline"
-              href={getLocalizedPathname('/integrations', locale)}>
-              {opening.compatibility}<ArrowUpRight className="shrink-0 rtl:-scale-x-100" aria-hidden size={18} />
-            </a>
+            <p className="mt-3 text-sm leading-relaxed text-[var(--text-supporting)]">{opening.compatibility}</p>
           </div>
         </header>
         <div>
@@ -93,6 +93,7 @@ export default function HomeContent({ recoveryFigure }: { recoveryFigure: Recove
           ))}
         </div>
       </section>
+      <CrewWorkflowOverview id="chapter-crew-workflow" />
       <div id="chapter-moats" className="scroll-mt-24"><SectionPersonaSwitcher /></div>
       <div id="chapter-proof" className="scroll-mt-24">
         <SectionEcosystemStrip />

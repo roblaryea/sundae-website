@@ -107,7 +107,7 @@ const Footer = () => {
     { name: videoCopy[locale as keyof typeof videoCopy].label, href: '/resources/product-walkthroughs' },
     ...nav.resourcesList.map(item => ({ ...item, tracked: item.href === '/tools' })),
     ...footer.extraResources,
-    { name: operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].links.comparison, href: '/restaurant365-alternative' },
+    { name: `${operatorNavigationCopy[locale].links.comparison} · Restaurant365`, href: '/restaurant365-alternative' },
   ];
 
   const companyLinks: ReadonlyArray<FooterLink> = [{ name: proofCopy[locale as keyof typeof proofCopy].whySundae, href: '/why-sundae' }, ...footer.companyLinks.filter(item => item.href !== '/why-sundae')];
@@ -170,10 +170,12 @@ const Footer = () => {
 
       <div className={styles.inner}>
         <div className={styles.signature}>
-          <Link href={localizeHref('/')} aria-label={brand.title}>
-            <SundaeLogotype />
-          </Link>
-          <p>{brand.homeHeadline} {brand.homeTagline} <em>{brand.homeOutcome}</em></p>
+          <div className={styles.signatureBrand}>
+            <Link href={localizeHref('/')} aria-label={brand.title}>
+              <SundaeLogotype />
+            </Link>
+            <p><span>{brand.homeHeadline}</span>{' '}<span>{brand.homeTagline}</span>{' '}<em>{brand.homeOutcome}</em></p>
+          </div>
           <div className={styles.social}>
               <a
                 href="https://x.com/sundae_io"

@@ -36,6 +36,10 @@ html.light {
 }
 #main-content { overflow-x: clip; }
 #main-content :is(h1,h2,h3,p,li) { overflow-wrap: anywhere; }
+.site-container {
+  width: min(80rem, calc(100% - var(--service-gutter) * 2));
+  margin-inline: auto;
+}
 #main-content > nav[aria-label="Breadcrumb"] {
   padding-top: 5.5rem;
   padding-bottom: .5rem;
@@ -48,6 +52,8 @@ html.light {
 #main-content > nav[aria-label="Breadcrumb"] a {
   display: inline-block;
   padding-block: 5px;
+  padding-inline: 0;
+  min-width: 44px;
   text-underline-offset: 4px;
 }
 #main-content > nav[aria-label="Breadcrumb"] a:hover { text-decoration: underline; }

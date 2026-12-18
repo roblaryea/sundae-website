@@ -208,6 +208,7 @@ async function walkthrough(page, row, shot, backdrop) {
   await expect(modal).toBeHidden();
   await expect(movie).toHaveCount(0);
   await expect(trigger).toBeFocused();
+  await page.mouse.move(1, 1);
   await expect(backdrop).toHaveJSProperty('paused',!!opts.reduced);
 }
 
@@ -224,6 +225,9 @@ async function stageSequence(page, row, shot, kind) {
   await expect(root).toBeVisible();
   await expect(buttons).toHaveCount(stages.length);
   await center(root);
+  // A pointer left over from a menu interaction may now sit over the example.
+  // Test automatic play only after the visitor has moved away from its controls.
+  await page.mouse.move(1, 1);
   if (opts.reduced) {
     await expect(playback).toBeHidden();
     await expect(root).toHaveAttribute(attribute,'0');
@@ -245,8 +249,21 @@ async function stageSequence(page, row, shot, kind) {
     else {
       await expect.poll(() => film.evaluate(el => !el.paused && el.readyState >= 2),
         {timeout:15000, message:'Hero film did not start in view'}).toBe(true);
+      if (row.width >= 1280) {
+        await root.locator('.service-visual').hover();
+        await expect(film).toHaveJSProperty('paused',true);
+        await page.mouse.move(1,1);
+        await expect(film).toHaveJSProperty('paused',false);
+      }
     }
     await walkthrough(page,row,shot,film);
+    if (!opts.reduced) {
+      await buttons.first().focus();
+      await expect(film).toHaveJSProperty('paused',true);
+      await playback.click();
+      await page.mouse.move(1,1);
+      await expect(film).toHaveJSProperty('paused',false);
+    }
   }
   for (const stage of stages) {
     const choice = buttons.nth(stage);
@@ -637,10 +654,13 @@ async function check(job) {
       }
       const examples = page.locator('[data-operating-example]');
       const crew = !pricing && (path === '/crew' || crewModules.includes(path));
-      const shift = crew || (!pricing && path === '/product');
-      if (shift) await expect(examples).toHaveCount(1);
+      const pairedStory = !pricing && (path === '/' || path === '/product');
+      const shift = crew || pairedStory;
+      if (shift) await expect(examples).toHaveCount(pairedStory ? 2 : 1);
       row.exampleSteps = 0;
-      for (const example of await examples.all()) {
+      for (const [exampleIndex, example] of (await examples.all()).entries()) {
+        const controlsPricing = !pricing && path === '/product'
+          && await example.evaluate(element => Boolean(element.closest('.restaurant-opening')));
         const display = example.locator('[aria-live="polite"][aria-atomic="true"]');
         const source = example.locator('details');
         const sources = new Set();
@@ -655,7 +675,7 @@ async function check(job) {
           const content = await display.innerText();
           assert(content.trim() && !seen.has(content), 'No change in the example');
           seen.add(content);
-          if (!pricing && path === '/product') {
+          if (controlsPricing) {
             const pricingLink = page.locator('.restaurant-opening a[href*="/simulator?"]');
             await expect(pricingLink).toContainText((await choice.innerText()).trim());
             const target = new URL(await pricingLink.getAttribute('href'),base);
@@ -666,7 +686,7 @@ async function check(job) {
             await center(display);
             await fitsViewport(display);
             await fitsViewport(choice);
-            await shot('shift-' + seen.size);
+            await shot('shift-' + (exampleIndex + 1) + '-' + seen.size);
           }
           if (await source.count()) {
             const detail = source.locator('p');

@@ -158,7 +158,11 @@ export function CookieConsent({
   // SSR HTML and the first client render agree: a returning visitor who already
   // accepted/declined never sees a flash of the banner. After hydration it reads
   // the real localStorage value, and re-reads when accept/decline fires our event.
-  const consent = useSyncExternalStore(subscribeConsent, getConsentStatus, () => initialConsent);
+  // Render the notice at its final size, but wait for the client to be able to
+  // record a choice before offering either action on a first visit.
+  const consent = useSyncExternalStore<ConsentStatus | "pending">(
+    subscribeConsent, getConsentStatus, () => initialConsent ?? "pending",
+  );
 
   useEffect(() => {
     if (bookingPage || isBookingUrl(document.referrer)) {
@@ -201,7 +205,7 @@ export function CookieConsent({
 
   // Booking routes use only essential scheduling state and suppress analytics;
   // a marketing consent prompt is irrelevant and can obscure mobile actions.
-  if (bookingPage || consent !== null || pathname === "/tiktok-review") return null;
+  if (bookingPage || (consent !== null && consent !== "pending") || pathname === "/tiktok-review") return null;
 
   return (
     <div
@@ -220,8 +224,8 @@ export function CookieConsent({
           >
             {copy.privacy}
           </Link>
-          <button type="button" onClick={() => choose('declined')}>{copy.decline}</button>
-          <button type="button" onClick={() => choose('accepted')}>{copy.accept}</button>
+          <button type="button" disabled={consent === "pending"} onClick={() => choose('declined')}>{copy.decline}</button>
+          <button type="button" disabled={consent === "pending"} onClick={() => choose('accepted')}>{copy.accept}</button>
         </div>
       </div>
     </div>

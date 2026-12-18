@@ -21,7 +21,7 @@ import { MessagingFeature } from '@/components/seo/MessagingFeature';
 import { Button } from "@/components/ui/Button";
 import { SundaeIcon, type SundaeIconName } from "@/components/icons";
 import { useCta } from "@/lib/cta";
-import { PageHero, PageCTA, FadeUp, StaggerContainer, StaggerItem } from "@/components/ui/PageAnimations";
+import { PageHero, PageCTA, FadeUp } from "@/components/ui/PageAnimations";
 import { ThemedShot } from "@/components/ui/ThemedShot";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
 import { SectionProductGallery } from "@/components/home/sections/SectionProductGallery";
@@ -32,6 +32,7 @@ import { CorePackageCoverage } from '@/components/seo/CorePackageCoverage'
 import { generatedLocalCopy } from '@/generated-locales/app_core_page'
 import { CreamBreak } from "@/components/ui/CreamBreak";
 import { coreCreamCopy } from "./coreCreamCopy";
+import styles from './core.module.css';
 
 const localizedCoreCopy = {
   en: {
@@ -725,19 +726,15 @@ export default function CoreProductPage() {
             </div>
           </FadeUp>
 
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
-            {ui.realTime.cards.map((item) => (
-              <StaggerItem key={item.title}>
-                <div className="text-center p-6 bg-[var(--surface-subtle)] rounded-xl border border-[var(--border-default)]">
-                  <div className={`w-12 h-12 bg-gradient-to-br ${item.color} rounded-full flex items-center justify-center mx-auto mb-3`}>
-                    <SundaeIcon name={item.icon} size="lg" className="text-white" />
-                  </div>
-                  <h3 className="font-semibold text-[var(--text-primary)] mb-2">{item.title}</h3>
-                  <p className="text-sm text-[var(--text-supporting)]">{item.desc}</p>
-                </div>
-              </StaggerItem>
+          <ol className={styles.principles}>
+            {ui.realTime.cards.map((item, index) => (
+              <li key={item.title} className={styles.principle}>
+                <span className={styles.ordinal} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </li>
             ))}
-          </StaggerContainer>
+          </ol>
         </div>
       </section>
 
@@ -752,20 +749,18 @@ export default function CoreProductPage() {
             </div>
           </FadeUp>
 
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {ui.proof.items.map((item) => (
-              <StaggerItem key={item.title}>
-                <div className="h-full flex flex-col p-7 bg-[var(--surface-raised)] rounded-2xl border border-[var(--border-default)] shadow-sm">
-                  <div className={`w-11 h-11 bg-gradient-to-br ${item.color} rounded-xl flex items-center justify-center mb-5`}>
-                    <SundaeIcon name={item.icon} size="md" className="text-white" />
-                  </div>
-                  <h3 className="card-title text-[var(--text-primary)] mb-2">{item.question}</h3>
+          <ol className={styles.proofList}>
+            {ui.proof.items.map((item, index) => (
+              <li key={item.title} className={styles.proofItem}>
+                <span className={styles.ordinal} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <div>
                   <p className="eyebrow mb-3">{item.title}</p>
-                  <p className="text-sm text-[var(--text-supporting)] leading-relaxed">{item.desc}</p>
+                  <h3>{item.question}</h3>
                 </div>
-              </StaggerItem>
+                <p className={styles.proofDescription}>{item.desc}</p>
+              </li>
             ))}
-          </StaggerContainer>
+          </ol>
 
           <FadeUp>
             <p className="mt-10 text-center body-sm text-[var(--text-muted)] max-w-3xl mx-auto italic">
@@ -794,23 +789,16 @@ export default function CoreProductPage() {
               <p className="body-xl text-[var(--text-supporting)] max-w-3xl mx-auto">{ui.solves.description}</p>
             </div>
           </FadeUp>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className={styles.coverageList}>
             {ui.solves.areas.map((area, index) => (
-              <FadeUp key={area.title} delay={index * 0.05}>
-                <div className="h-full rounded-2xl border border-[var(--border-default)] bg-[var(--surface-subtle)] p-6">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#FF7E6F] to-[#FF5C4D] flex items-center justify-center flex-shrink-0">
-                      <SundaeIcon name={area.icon} size="md" className="text-white" />
-                    </div>
-                    <h3 className="section-h3 text-[var(--text-display)]">{area.title}</h3>
-                  </div>
-                  <p className="body-base text-[var(--text-supporting)] mb-4">{area.loss}</p>
-                  <p className="body-sm text-[var(--text-muted)]">
-                    <span className="font-semibold text-[var(--text-primary)]">Core covers it with </span>
-                    {area.covered}
-                  </p>
+              <article key={area.title} className={styles.coverageItem}>
+                <span className={styles.ordinal} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3>{area.title}</h3>
+                  <p className={styles.loss}>{area.loss}</p>
+                  <p className={styles.covered}>{area.covered}</p>
                 </div>
-              </FadeUp>
+              </article>
             ))}
           </div>
         </div>
@@ -833,21 +821,17 @@ export default function CoreProductPage() {
 
           <ProductFilm id="sales" />
 
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          <ul className={styles.featureList}>
             {ui.pulse.features.map((feature) => (
-              <StaggerItem key={feature.name}>
-                <div className="flex items-start gap-3 p-4 bg-[var(--surface-subtle)] rounded-xl border border-[var(--border-default)] h-full">
-                  <div className="w-10 h-10 bg-gradient-to-br from-[#F2B45C] to-[#C2410C] rounded-lg flex items-center justify-center flex-shrink-0">
-                    <SundaeIcon name={feature.icon} size="md" className="text-white" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-[var(--text-primary)] text-sm mb-1">{feature.name}</h3>
-                    <p className="text-xs text-[var(--text-supporting)] leading-relaxed">{feature.description}</p>
-                  </div>
+              <li key={feature.name} className={styles.feature}>
+                <SundaeIcon name={feature.icon} size="md" className={styles.featureIcon} />
+                <div>
+                  <h3>{feature.name}</h3>
+                  <p>{feature.description}</p>
                 </div>
-              </StaggerItem>
+              </li>
             ))}
-          </StaggerContainer>
+          </ul>
         </div>
       </section>
 
@@ -861,21 +845,14 @@ export default function CoreProductPage() {
             </div>
           </FadeUp>
 
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <dl className={styles.systemList}>
             {integrations.map((integration) => (
-              <StaggerItem key={integration.category}>
-                <div className="p-6 bg-[var(--surface-subtle)] rounded-xl border border-[var(--border-default)]">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-br from-[#FF7E6F] to-purple-600 rounded-lg flex items-center justify-center">
-                      <SundaeIcon name={integration.icon} size="md" className="text-white" />
-                    </div>
-                    <h3 className="font-semibold text-[var(--text-primary)]">{integration.category}</h3>
-                  </div>
-                  <p className="text-sm text-[var(--text-supporting)]">{integration.examples}</p>
-                </div>
-              </StaggerItem>
+              <div key={integration.category} className={styles.system}>
+                <dt>{integration.category}</dt>
+                <dd>{integration.examples}</dd>
+              </div>
             ))}
-          </StaggerContainer>
+          </dl>
         </div>
       </section>
 

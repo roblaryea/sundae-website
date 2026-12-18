@@ -8,7 +8,8 @@ import { capabilities, CoreScenario } from './CoreScenarios';
 import styles from './platform.module.css';
 import { encodePricingIntent, type PricingIntent } from '@/lib/pricingIntent';
 import { buildPricingEntryUrl } from '@/lib/pricingNavigation';
-import type { Example } from '@/components/product/operatingExamples';
+import { dinnerExample } from '@/components/product/dinnerExample';
+import { CrewWorkflowOverview } from '@/components/product/CrewWorkflowOverview';
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 import bodyCopy from '@/content/buyer-clarity/product.json';
 import depthCopy from '@/content/operator-depth.json';
@@ -224,15 +225,6 @@ const localizedPillars: Record<'en' | 'ar' | 'fr' | 'es', Pillar[]> = {
 };
 
 const productLayers = ['core', 'crew', 'both'] as const;
-const dinnerExample: Example = {
-  title: 'How would you handle a busy dinner shift?',
-  context: 'Market · Friday dinner · One server short',
-  steps: [
-    ['Core', '−12%', [['Planned covers', '100'], ['Seated', '88']], 'Core flags the gap during dinner. Noor checks the floor and sees a wait at the door despite empty tables.'],
-    ['Crew', '1 gap', [['Planned servers', '5'], ['On the floor', '4']], 'Noor checks staff availability in Crew and agrees a change with a colleague who can cover the last seating.'],
-    ['Core + Crew', '8 pm', [['Server added', '1'], ['Cover gap', '12']], 'Noor records the staffing change in Crew, then checks the next hour of covers in Core to see whether the gap narrowed.'],
-  ],
-};
 
 function selectedPricing(layer: PricingIntent['layer'], locale: string) {
   const target = new URL(layer === 'both' ? '/simulator' : buildPricingEntryUrl(layer), PRICING_URL);
@@ -346,6 +338,7 @@ export default function ProductPage() {
         </div>
       </section>
 
+      <CrewWorkflowOverview id="crew-workflow" />
       <PlatformOfferings showIntro={false} />
       <MessagingFeature locale={locale} compact />
 

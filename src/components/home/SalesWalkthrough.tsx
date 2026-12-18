@@ -126,7 +126,7 @@ export function SalesWalkthrough({ className, onOpenChange }: { className?: stri
               controls
               playsInline
               tabIndex={0}
-              onError={() => setFailed(true)}
+              onError={event => { event.currentTarget.pause(); setFailed(true); }}
             >
               <track kind="captions" src={film.captions} srcLang="en" label="English" default />
               <a href={film.source}>{copy.watch}</a>

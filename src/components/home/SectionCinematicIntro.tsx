@@ -37,7 +37,8 @@ export function SectionCinematicIntro({ recoveryFigure }: { recoveryFigure?: Rec
   const visible = useInView(panel, { amount: 0.18 });
   const enabled = useSyncExternalStore(subscribe, canAnimate, onServer);
   const [watching, setWatching] = useState(false);
-  const playing = enabled && !paused && visible && !watching;
+  const [hoveringExample, setHoveringExample] = useState(false);
+  const playing = enabled && !paused && visible && !watching && !hoveringExample;
   useEffect(() => {
     if (!playing) return;
     const video = film.current;
@@ -51,7 +52,12 @@ export function SectionCinematicIntro({ recoveryFigure }: { recoveryFigure?: Rec
   }, [playing]);
 
   return (
-    <section ref={panel} className="service-intro" aria-labelledby="brand-signature" data-recovery-stage={step}>
+    <section ref={panel} className="service-intro" aria-labelledby="brand-signature" data-recovery-stage={step}
+      onFocusCapture={event => {
+        // Keep a stage steady while its controls have keyboard focus. Opening
+        // and closing the walkthrough preserves the prior background play state.
+        if ((event.target as HTMLElement).closest('.service-visual')) pause(true);
+      }}>
       <div className="service-lead">
         <div className="service-copy">
           <p className="service-eyebrow">{brand.eyebrow}</p>
@@ -68,7 +74,9 @@ export function SectionCinematicIntro({ recoveryFigure }: { recoveryFigure?: Rec
             <SalesWalkthrough onOpenChange={setWatching} className="service-watch" />
           </div>
         </div>
-        <div className="service-visual">
+        <div className="service-visual"
+          onPointerEnter={event => { if (event.pointerType === 'mouse') setHoveringExample(true); }}
+          onPointerLeave={() => setHoveringExample(false)}>
           <div className="service-scene" aria-hidden="true">
             <video ref={film} aria-hidden muted loop playsInline preload="none" poster="/videos/closer-room-poster.jpg" disablePictureInPicture>
               <source src="/videos/closer-room.webm" type="video/webm" />
