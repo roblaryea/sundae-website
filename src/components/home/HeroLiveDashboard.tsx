@@ -11,7 +11,8 @@ import { recoveryLoopCopy } from './recoveryLoopCopy'
 import { shiftCopy } from './shiftCopy'
 import { shiftControls } from './sections/shiftControls'
 import { pacingLabels } from './pacingLabels'
-import { pacingSeries, stops, type PacingStage } from './pacingSeries'
+import { usePacingFormat } from './PacingFormat'
+import { formatPacingSeries, pacingSeries, stops, type PacingStage } from './pacingSeries'
 import styles from './HeroLiveDashboard.module.css'
 
 const motionQuery = '(prefers-reduced-motion: reduce)'
@@ -64,13 +65,10 @@ export function HeroLiveDashboard({ figure, suspended = false }: { figure?: Reco
   const selected = minute === null ? data.end : data.points.reduce((closest, point) =>
     Math.abs(point.minute - minute) < Math.abs(closest.minute - minute) ? point : closest)
   const intl = getWebsiteIntlLocale(locale)
-  const money = new Intl.NumberFormat(intl, {
-    currency, style: 'currency', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0,
-  })
-  const short = new Intl.NumberFormat(intl, { notation: 'compact', maximumFractionDigits: 1 })
-  const clock = new Intl.DateTimeFormat(intl, { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' })
-  const time = (minute: number) => clock.format(Date.UTC(2026, 0, 1, 18, minute))
-  const mark = (value: number) => money.format(value)
+  const initial = usePacingFormat(intl, currency)
+  const display = initial?.scale === scale ? initial : formatPacingSeries(intl, currency, scale)
+  const time = (minute: number) => display.times[minute]
+  const mark = (value: number) => display.amounts[value]
   const chartLabel = [time(data.now), sales, mark(data.end.actual), expected, mark(data.end.expected)].join(' · ')
   const pointLabel = [time(selected.minute), sales, mark(selected.actual), expected, mark(selected.expected)].join(' · ')
   const actualValue = mark(data.end.actual)
@@ -99,7 +97,7 @@ export function HeroLiveDashboard({ figure, suspended = false }: { figure?: Reco
           </div>
           <div className={styles.chart} data-pacing-chart role="group" aria-label={chartLabel} dir="ltr">
             <div className={styles.axis}>
-              {data.ticks.map(tick => <span key={tick}>{short.format(tick)}</span>)}
+              {data.ticks.map(tick => <span key={tick}>{display.ticks[tick]}</span>)}
             </div>
             <div className={styles.canvas}>
               <div className={styles.window}>

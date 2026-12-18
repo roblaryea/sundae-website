@@ -36,3 +36,28 @@ export function pacingSeries(stage: PacingStage, scale: number) {
     expectedPath: points.map(p => p.x + ',' + p.expectedY).join(' '),
   }
 }
+
+// Serialize the fixed demo's text together with its scale. Browsers and Node
+// can use different ICU data for the same locale (digits, day periods, spacing
+// and currency grouping). Keep the first render and all later steps identical.
+export function formatPacingSeries(intl: string, currency: string, scale: number, recovery?: number) {
+  const money = new Intl.NumberFormat(intl, {
+    currency, style: 'currency', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0,
+  })
+  const short = new Intl.NumberFormat(intl, { notation: 'compact', maximumFractionDigits: 1 })
+  const clock = new Intl.DateTimeFormat(intl, { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' })
+  const times: Record<number, string> = {}
+  const amounts: Record<number, string> = {}
+  const ticks: Record<number, string> = {}
+  const full = pacingSeries(2, scale)
+  for (const point of full.points) {
+    times[point.minute] = clock.format(Date.UTC(2026, 0, 1, 18, point.minute))
+    amounts[point.actual] = money.format(point.actual)
+    amounts[point.expected] = money.format(point.expected)
+    const delta = point.actual - point.expected
+    amounts[delta] = money.format(delta)
+  }
+  amounts[full.goal] = money.format(full.goal)
+  for (const tick of full.ticks) ticks[tick] = short.format(tick)
+  return { intl, currency, scale, times, amounts, ticks, recovery: recovery === undefined ? null : money.format(recovery) }
+}

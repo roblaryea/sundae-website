@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { pacingSeries, stops } from '../src/components/home/pacingSeries.ts'
+import { formatPacingSeries, pacingSeries, stops } from '../src/components/home/pacingSeries.ts'
 import { pacingLabels } from '../src/components/home/pacingLabels.ts'
 import { shiftCopy } from '../src/components/home/shiftCopy.ts'
 import { currencyByLocale } from '../src/components/home/heroDashboardCopy.ts'
@@ -36,4 +36,29 @@ test('all localized examples reconcile displayed sales and deltas after rounding
       }
     }
   }
+})
+
+test('the server supplies every localized Pulse label, including all slider points and recovery', () => {
+  for (const [locale, { code, scale }] of Object.entries(currencyByLocale)) {
+    const sample = Math.round(5120 * scale)
+    const display = JSON.parse(JSON.stringify(formatPacingSeries(locale, code, scale, sample)))
+    const money = new Intl.NumberFormat(locale, {
+      style: 'currency', currency: code, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0,
+    })
+    assert.equal(display.recovery, money.format(sample))
+    for (let stage = 0; stage < stops.length; stage++) {
+      const data = pacingSeries(stage, scale)
+      for (const tick of data.ticks) assert.ok(display.ticks[tick])
+      for (const minute of [0, 30, 60, ...stops]) assert.ok(display.times[minute])
+      for (const point of data.points) {
+        assert.ok(display.times[point.minute])
+        for (const value of [point.actual, point.expected, data.delta, data.goal]) {
+          assert.equal(display.amounts[value], money.format(value))
+        }
+      }
+    }
+  }
+  const ar = formatPacingSeries('ar-AE', 'AED', 18800 / 5120, 18800)
+  assert.ok(ar.times[75].includes('م'))
+  assert.equal(formatPacingSeries('en-US', 'USD', 1).recovery, null)
 })

@@ -3,6 +3,7 @@
 import { memo, useId } from 'react';
 import { useWebsiteI18n } from '@/components/i18n/LocaleProvider';
 import { resolveRecoveryFigure, type RecoveryFigure } from '@/lib/recovery-figure';
+import { usePacingFormat } from './PacingFormat';
 import { recoveryStory } from './recoveryStory';
 import { operatorNavigationCopy } from '@/content/operator-workflows/navigation';
 import { recoveryLoopCopy } from './recoveryLoopCopy';
@@ -30,7 +31,8 @@ export function RecoveryLoop({ figure, step, playing, onSelect }: LoopProps) {
   const copy = recoveryLoopCopy[locale as keyof typeof recoveryLoopCopy] ?? recoveryLoopCopy.en;
   const { names, captions } = recoveryStory[locale as keyof typeof recoveryStory];
   const fig = figure ?? resolveRecoveryFigure(locale);
-  const amount = new Intl.NumberFormat(fig.intlLocale, {
+  const display = usePacingFormat(fig.intlLocale, fig.currency);
+  const amount = display?.recovery ?? new Intl.NumberFormat(fig.intlLocale, {
     style: 'currency', currency: fig.currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0,
   }).format(fig.amount);
   const note = useId();
