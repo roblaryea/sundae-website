@@ -50,7 +50,8 @@ html.light {
 }
 #main-content > nav[aria-label="Breadcrumb"] li { min-width: 0; }
 #main-content > nav[aria-label="Breadcrumb"] a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   padding-block: 5px;
   padding-inline: 0;
   min-width: 44px;
