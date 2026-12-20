@@ -87,22 +87,22 @@ const fixtures = [
   {
     name: '1 café, 8 staff, schedules only -> Crew Starter',
     answers: { concepts: ['cafe_bakery'], locations: '1', team_size: 'up_to_15', paper_processes: ['schedules'] },
-    core: 'core_foundation', crew: ['crew_starter'], total: 1195 + 99,
+    core: 'core_foundation', crew: ['crew_starter'], total: 595 + 99,
   },
   {
     name: '3 outlets, payroll + tasks -> Crew Operating',
     answers: { locations: '3', paper_processes: ['payroll_prep', 'checklists'], team_costs: ['none'], payroll_countries: ['AE'] },
-    core: 'core_foundation', crew: ['crew_operating'], total: 1195 + 2 * 175 + 499 + 2 * 99,
+    core: 'core_foundation', crew: ['crew_operating'], total: 595 + 2 * 375 + 499 + 2 * 99,
   },
   {
     name: '12 outlets, food cost + guests -> Core Performance',
     answers: { locations: '12', money_leaks: ['food_cost', 'guest_retention'] },
-    core: 'core_performance', crew: [], total: 2980 + 9 * 409 + 2 * 348,
+    core: 'core_performance', crew: [], total: 1500 + 2 * 890 + 2 * 668 + 5 * 409 + 2 * 348,
   },
   {
     name: '40 outlets, competitors with Growth -> Watchtower scoped',
     answers: { locations: '40', money_leaks: ['guest_retention', 'competitors'] },
-    core: 'core_growth', crew: [], watchtower: 'scoped', total: 1925 + 9 * 260 + 15 * 225 + 15 * 190,
+    core: 'core_growth', crew: [], watchtower: 'scoped', total: 985 + 2 * 565 + 2 * 425 + 5 * 260 + 15 * 225 + 15 * 190,
   },
   {
     name: '300 outlets -> quoted',
@@ -132,7 +132,7 @@ const fixtures = [
   {
     name: 'planning with Foundation -> Foresight & Action optional, priced separately',
     answers: { locations: '5', money_leaks: ['labor_vs_demand', 'planning'] },
-    core: 'core_foundation', crew: [], foresight: 'optional', total: 1195 + 4 * 175,
+    core: 'core_foundation', crew: [], foresight: 'optional', total: 595 + 2 * 375 + 2 * 275,
   },
   {
     name: 'planning with Performance -> Foresight included',
@@ -147,12 +147,12 @@ const fixtures = [
   {
     name: 'training alone -> Crew Manage + Crew People, cheaper than Crew Complete',
     answers: { locations: '1', paper_processes: ['training', 'schedules'], team_costs: ['none'] },
-    core: 'core_foundation', crew: ['crew_manage', 'crew_people'], total: 1195 + 399 + 249,
+    core: 'core_foundation', crew: ['crew_manage', 'crew_people'], total: 595 + 399 + 249,
   },
   {
     name: 'training + payroll -> Crew Complete',
     answers: { locations: '6', paper_processes: ['training', 'payroll_prep'], team_costs: ['none'], payroll_countries: ['AE'] },
-    core: 'core_foundation', crew: ['crew_complete'], total: 1195 + 5 * 175 + 699 + 5 * 129,
+    core: 'core_foundation', crew: ['crew_complete'], total: 595 + 2 * 375 + 2 * 275 + 175 + 699 + 5 * 129,
   },
   {
     name: 'tips only -> Crew Operating (payroll needs Crew Manage)',
@@ -162,7 +162,7 @@ const fixtures = [
   {
     name: 'checklists only -> Crew Manage, the lowest list price that covers it',
     answers: { locations: '1', paper_processes: ['checklists'], team_costs: ['none'] },
-    core: 'core_foundation', crew: ['crew_manage'], total: 1195 + 399,
+    core: 'core_foundation', crew: ['crew_manage'], total: 595 + 399,
   },
   {
     name: 'schedules only at 6 locations -> Crew Schedule (Starter caps exceeded)',
@@ -250,7 +250,7 @@ test('rules: Foresight & Action above its published bands is quoted, not extrapo
 test('rules: concept modules are listed but never priced in the headline', () => {
   const { report, recommendation } = run({ concepts: ['hotel_fb', 'franchise', 'catering', 'central_kitchen', 'cloud_kitchen'], locations: '4' });
   assert.deepEqual(new Set(report.startingPackage.concepts), new Set(['Hotel F&B', 'Franchise', 'Catering', 'Production', 'Cloud Kitchen']));
-  assert.equal(recommendation.price.total, 1195 + 3 * 175);
+  assert.equal(recommendation.price.total, 595 + 2 * 375 + 275);
   const intent = decodePricingIntent(new URL(report.startingPackage.calculatorUrl).searchParams.get('cfg'));
   assert.deepEqual(intent.addOns, []);
   assert.deepEqual(new Set(intent.operatingModels), new Set(['hotel_fb', 'franchise', 'catering', 'production', 'cloud_kitchen']));

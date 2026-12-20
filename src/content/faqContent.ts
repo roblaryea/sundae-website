@@ -57,9 +57,10 @@ const DOMAIN_MODULE_LINES = CORE_DOMAIN_MODULES.map(
  */
 const EXAMPLE_PACKAGE = CORE_PACKAGES_BY_ID.core_foundation
 const EXAMPLE_LOCATIONS = 5
-const EXAMPLE_MARGINAL = EXAMPLE_PACKAGE.bands[0].monthlyPerUnit
+const EXAMPLE_BANDS = EXAMPLE_PACKAGE.bands.filter(b => b.fromUnit <= EXAMPLE_LOCATIONS)
+  .map(b => `${Math.min(b.toUnit, EXAMPLE_LOCATIONS) - b.fromUnit + 1} × ${usd(b.monthlyPerUnit)}`).join(' + ')
 const EXAMPLE_TOTAL = bandedMonthlyTotal(EXAMPLE_PACKAGE, EXAMPLE_LOCATIONS).monthlyTotal
-const EXAMPLE_SUM = `${usd(EXAMPLE_PACKAGE.firstUnitMonthly)} + ${EXAMPLE_LOCATIONS - 1} × ${usd(EXAMPLE_MARGINAL)} = ${usd(EXAMPLE_TOTAL)}`
+const EXAMPLE_SUM = `${usd(EXAMPLE_PACKAGE.firstUnitMonthly)} + ${EXAMPLE_BANDS} = ${usd(EXAMPLE_TOTAL)}`
 
 const WORKED_EXAMPLE = `Example: ${EXAMPLE_LOCATIONS} ${EXAMPLE_PACKAGE.name} locations = ${EXAMPLE_SUM}/mo. Crossing a band never reprices the locations below it.`
 const WORKED_EXAMPLE_AR = `مثال: ${EXAMPLE_LOCATIONS} مواقع ${EXAMPLE_PACKAGE.name} = ${EXAMPLE_SUM} شهريًا. وعبور نطاق لا يعيد تسعير المواقع التي تحته.`

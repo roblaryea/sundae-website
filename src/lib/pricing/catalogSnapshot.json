@@ -1,17 +1,25 @@
 {
-  "versionName": "v1.8.2-policy-20261009",
+  "versionName": "v1.8.2-policy-20261009-launch-20261220",
   "publishedAt": "2026-10-09T14:18:32.997+00:00",
   "isAuthoritative": true,
-  "verifiedOn": "2026-11-17",
+  "verifiedOn": "2026-12-20",
   "tiers": [
     {
       "id": "foundation",
       "name": "Core Foundation",
-      "basePrice": 1195,
+      "basePrice": 595,
       "locationBands": [
         [
           1,
-          1195
+          595
+        ],
+        [
+          3,
+          375
+        ],
+        [
+          5,
+          275
         ],
         [
           10,
@@ -54,11 +62,19 @@
     {
       "id": "margin",
       "name": "Core Margin",
-      "basePrice": 1650,
+      "basePrice": 850,
       "locationBands": [
         [
           1,
-          1650
+          850
+        ],
+        [
+          3,
+          510
+        ],
+        [
+          5,
+          380
         ],
         [
           10,
@@ -104,11 +120,19 @@
     {
       "id": "growth",
       "name": "Core Growth",
-      "basePrice": 1925,
+      "basePrice": 985,
       "locationBands": [
         [
           1,
-          1925
+          985
+        ],
+        [
+          3,
+          565
+        ],
+        [
+          5,
+          425
         ],
         [
           10,
@@ -156,11 +180,19 @@
     {
       "id": "performance",
       "name": "Core Performance",
-      "basePrice": 2980,
+      "basePrice": 1500,
       "locationBands": [
         [
           1,
-          2980
+          1500
+        ],
+        [
+          3,
+          890
+        ],
+        [
+          5,
+          668
         ],
         [
           10,
@@ -216,7 +248,7 @@
       "locationBands": [
         [
           1,
-          495
+          295
         ],
         [
           10,
@@ -238,7 +270,7 @@
     },
     {
       "id": "crew_lite",
-      "name": "Crew \u2014 Lite",
+      "name": "Crew — Lite",
       "locationBands": [
         [
           1,
@@ -252,7 +284,7 @@
     },
     {
       "id": "crew_scheduling",
-      "name": "Crew \u2014 Scheduling",
+      "name": "Crew — Scheduling",
       "locationBands": [
         [
           1,
@@ -290,7 +322,7 @@
     },
     {
       "id": "crew_operations",
-      "name": "Crew \u2014 Operations",
+      "name": "Crew — Operations",
       "locationBands": [
         [
           1,
@@ -328,7 +360,7 @@
     },
     {
       "id": "crew_tna",
-      "name": "Crew \u2014 Time & Attendance",
+      "name": "Crew — Time & Attendance",
       "locationBands": [
         [
           1,
@@ -362,7 +394,7 @@
     },
     {
       "id": "crew_payroll",
-      "name": "Crew \u2014 Payroll",
+      "name": "Crew — Payroll",
       "locationBands": [
         [
           1,
@@ -400,7 +432,7 @@
     },
     {
       "id": "crew_people_intelligence",
-      "name": "Crew \u2014 People Intelligence",
+      "name": "Crew — People Intelligence",
       "locationBands": [
         [
           1,
@@ -438,11 +470,11 @@
     },
     {
       "id": "crew_catering",
-      "name": "Crew \u2014 Catering & Events",
+      "name": "Crew — Catering & Events",
       "locationBands": [
         [
           1,
-          349
+          249
         ],
         [
           10,
@@ -460,11 +492,11 @@
     },
     {
       "id": "crew_production",
-      "name": "Crew \u2014 Production",
+      "name": "Crew — Production",
       "locationBands": [
         [
           1,
-          595
+          449
         ],
         [
           10,
@@ -490,7 +522,7 @@
       "locationBands": [
         [
           1,
-          395
+          295
         ],
         [
           10,
@@ -516,7 +548,7 @@
       "locationBands": [
         [
           1,
-          595
+          395
         ],
         [
           10,
@@ -542,7 +574,7 @@
       "locationBands": [
         [
           1,
-          395
+          249
         ],
         [
           10,
@@ -568,7 +600,7 @@
       "locationBands": [
         [
           1,
-          395
+          295
         ],
         [
           10,

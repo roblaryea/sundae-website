@@ -18,3 +18,25 @@ for (const [name, mutate] of [
 ]) test(`catalogue parity still rejects changed ${name}`, () => {
   assert.throws(() => assert.deepEqual(changed(mutate), expected))
 })
+
+import { publicEstimates } from '../src/lib/pricing/publicEstimates.mjs'
+const release = JSON.parse(fs.readFileSync('src/lib/pricing/newAgreementRates.json', 'utf8'))
+test('new estimates use the approved release once and yield to the next Admin publication', () => {
+  const source = {version:{id:release.sourceId,versionName:release.sourceVersion,isAuthoritative:true,commercialPolicy:{watchtowerBundle:{}}}}
+  for (const [path, patch] of Object.entries(release.catalogChanges)) {
+    const [group,id] = path.split('/')
+    source[group] ??= []
+    source[group].push({id,basePrice:patch.old,orgLicense:patch.old,pricingByTier:patch.oldCoreRates})
+  }
+  const offer = publicEstimates(source,release)
+  assert.deepEqual(offer.tiers.map(t => t.basePrice), [595,850,985,1500])
+  assert.equal(offer.version.commercialPolicy.launchOffer.coreSetup.foundation,495)
+  assert.equal(offer.version.commercialPolicy.watchtowerBundle.basePrice,649)
+  assert.equal(offer.addons[0].pricingByTier.foundation,129)
+  assert.equal(source.tiers[0].basePrice,1195)
+  assert.equal(publicEstimates(offer,release),offer)
+  source.tiers[0].basePrice=777
+  assert.throws(()=>publicEstimates(source,release), /Changed catalogue/)
+  source.version.id='next'
+  assert.equal(publicEstimates(source,release),source)
+})

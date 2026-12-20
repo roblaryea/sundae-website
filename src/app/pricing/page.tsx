@@ -101,7 +101,7 @@ const enCopy: PricingPageCopy = {
   bandsBody:
     'Your first location carries the package anchor. Every location after it is charged at the marginal rate for the band it falls in, and the rate steps down as you grow. Crossing into a cheaper band does not reprice the locations below it, so your bill only ever moves in one direction per location added.',
   bandsExample:
-    'Five locations on Core Foundation: $1,195 for the first, plus four at $175 = $1,895 per month. That works out to a $379 blended average per location - an average of the total, not a rate you can multiply.',
+    'Five locations on Core Foundation: $595 for the first, plus two at $375 and two at $275 = $1,895 per month. That works out to a $379 blended average per location - an average of the total, not a rate you can multiply.',
   modulesTitle: 'The eleven domain modules come with the package',
   modulesBody:
     'They are not sold separately and they do not carry a per-module price. Choosing a Core package is how you get all of them.',
@@ -217,7 +217,7 @@ const pricingPageCopy: Partial<Record<Exclude<WebsiteLocale, 'en'>, PricingPageC
     bandsBody:
       'يحمل موقعك الأول سعر الباقة الأساسي. ويُحتسب كل موقع بعده بالسعر الحدي للشريحة التي يقع فيها، وينخفض السعر كلما نميت. الانتقال إلى شريحة أرخص لا يعيد تسعير المواقع السابقة.',
     bandsExample:
-      'خمسة مواقع على Core Foundation: 1,195$ للأول، وأربعة بسعر 175$ = 1,895$ شهريًا. أي متوسط مُرجّح 379$ لكل موقع - وهو متوسط للإجمالي وليس سعرًا قابلاً للضرب.',
+      'خمسة مواقع على Core Foundation: 595$ للأول، واثنان بسعر 375$ واثنان بسعر 275$ = 1,895$ شهريًا. أي متوسط مُرجّح 379$ لكل موقع - وهو متوسط للإجمالي وليس سعرًا قابلاً للضرب.',
     modulesTitle: 'الوحدات الإحدى عشرة مضمّنة في الباقة',
     modulesBody: 'لا تُباع منفردة ولا تحمل سعرًا لكل وحدة. اختيار باقة Core هو طريقة الحصول عليها جميعًا.',
     foresightTitle: 'Foresight & Action',

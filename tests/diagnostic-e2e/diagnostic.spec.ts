@@ -151,8 +151,8 @@ test('Crew-heavy operator: payroll branch, Crew Operating and the shared notes',
   await expect(page.locator('#diagnostic-report').getByText('Crew Operating', { exact: true }).first()).toBeVisible();
   await expect(page.getByText(en.facts.notes.payroll)).toBeVisible();
   await expect(page.getByText(en.facts.notes.tips)).toBeVisible();
-  // Core Foundation 1195 + 2 x 175, Crew Operating 499 + 2 x 99.
-  await expect(page.getByText('$2,242 / month')).toBeVisible();
+  // Core Foundation 595 + 2 x 375, Crew Operating 499 + 2 x 99.
+  await expect(page.getByText('$2,042 / month')).toBeVisible();
   const lead = await deliveredLead(email);
   expect(lead.metadata.report.tierFit).toBe('Core Foundation + Crew Operating');
 });
