@@ -412,6 +412,156 @@
         "growth": 129,
         "performance": 129
       }
+    },
+    "addons/custom_kpi_builder": {
+      "oldCoreRates": {
+        "foundation": 99,
+        "margin": 99,
+        "growth": 99,
+        "performance": 99
+      },
+      "pricing_by_tier": {
+        "foundation": 59,
+        "margin": 59,
+        "growth": 59,
+        "performance": 59
+      }
+    },
+    "addons/multi_market_analysis": {
+      "oldCoreRates": {
+        "foundation": null,
+        "margin": null,
+        "growth": 299,
+        "performance": 299
+      },
+      "pricing_by_tier": {
+        "growth": 199,
+        "performance": 199
+      }
+    },
+    "addons/collaboration_suite": {
+      "oldCoreRates": {
+        "foundation": 79,
+        "margin": 79,
+        "growth": 79,
+        "performance": 79
+      },
+      "pricing_by_tier": {
+        "foundation": 49,
+        "margin": 49,
+        "growth": 49,
+        "performance": 49
+      }
+    },
+    "addons/external_sharing_portal": {
+      "oldCoreRates": {
+        "foundation": null,
+        "margin": null,
+        "growth": 149,
+        "performance": 149
+      },
+      "pricing_by_tier": {
+        "growth": 99,
+        "performance": 99
+      }
+    },
+    "addons/advanced_audit_logs": {
+      "oldCoreRates": {
+        "foundation": 79,
+        "margin": 79,
+        "growth": 79,
+        "performance": 79
+      },
+      "pricing_by_tier": {
+        "foundation": 49,
+        "margin": 49,
+        "growth": 49,
+        "performance": 49
+      }
+    },
+    "addons/ip_whitelisting": {
+      "oldCoreRates": {
+        "foundation": 49,
+        "margin": 49,
+        "growth": 49,
+        "performance": 49
+      },
+      "pricing_by_tier": {
+        "foundation": 29,
+        "margin": 29,
+        "growth": 29,
+        "performance": 29
+      }
+    },
+    "addons/custom_report_builder": {
+      "oldCoreRates": {
+        "foundation": 129,
+        "margin": 129,
+        "growth": 99,
+        "performance": 99
+      },
+      "pricing_by_tier": {
+        "foundation": 79,
+        "margin": 79,
+        "growth": 79,
+        "performance": 79
+      }
+    },
+    "addons/scheduled_reports": {
+      "oldCoreRates": {
+        "foundation": 39,
+        "margin": 39,
+        "growth": 29,
+        "performance": 29
+      },
+      "pricing_by_tier": {
+        "foundation": 19,
+        "margin": 19,
+        "growth": 19,
+        "performance": 19
+      }
+    },
+    "addons/advanced_data_export": {
+      "oldCoreRates": {
+        "foundation": 49,
+        "margin": 49,
+        "growth": 39,
+        "performance": 39
+      },
+      "pricing_by_tier": {
+        "foundation": 29,
+        "margin": 29,
+        "growth": 29,
+        "performance": 29
+      }
+    },
+    "addons/anomaly_detection_ai": {
+      "oldCoreRates": {
+        "foundation": 179,
+        "margin": 179,
+        "growth": 149,
+        "performance": 149
+      },
+      "pricing_by_tier": {
+        "foundation": 119,
+        "margin": 119,
+        "growth": 119,
+        "performance": 119
+      }
+    },
+    "addons/offline_mode": {
+      "oldCoreRates": {
+        "foundation": 49,
+        "margin": 49,
+        "growth": 39,
+        "performance": 39
+      },
+      "pricing_by_tier": {
+        "foundation": 29,
+        "margin": 29,
+        "growth": 29,
+        "performance": 29
+      }
     }
   },
   "policyExtensionRequired": {
