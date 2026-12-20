@@ -11,13 +11,17 @@ export function publicEstimates(source, release) {
     const [section, id] = path.split('/')
     const row = result[section]?.find(item => item.id === id)
     if (!row) throw Error('Missing catalogue entry ' + path)
+    // A new estimate has no published Stripe price yet. Never attach the
+    // existing contract's price records or retired tier overrides to it.
+    delete row.prices
     if (change.pricing_by_tier) {
       for (const [tier, old] of Object.entries(change.oldCoreRates)) {
         if (row.pricingByTier?.[tier] !== old) throw Error('Changed catalogue entry ' + path)
       }
-      Object.assign(row.pricingByTier, change.pricing_by_tier)
+      row.pricingByTier = structuredClone(change.pricing_by_tier)
       continue
     }
+    if (section === 'modules') delete row.pricingByTier
     const anchor = section === 'modules' ? 'orgLicense' : 'basePrice'
     if (row[anchor] !== change.old) throw Error('Changed catalogue entry ' + path)
     row[anchor] = change.basePrice
