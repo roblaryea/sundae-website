@@ -16,9 +16,16 @@ export function publicEstimates(source, release) {
     delete row.prices
     if (change.pricing_by_tier) {
       for (const [tier, old] of Object.entries(change.oldCoreRates)) {
-        if (row.pricingByTier?.[tier] !== old) throw Error('Changed catalogue entry ' + path)
+        if ((row.pricingByTier?.[tier] ?? null) !== old) throw Error('Changed catalogue entry ' + path)
       }
       row.pricingByTier = structuredClone(change.pricing_by_tier)
+      for (const rule of row.rules ?? []) {
+        if (rule.ruleKey === 'pricing_by_tier') {
+          const rates = structuredClone(row.pricingByTier)
+          if (rule.ruleValue?.value) rule.ruleValue.value = rates
+          else rule.ruleValue = rates
+        }
+      }
       continue
     }
     if (section === 'modules') delete row.pricingByTier

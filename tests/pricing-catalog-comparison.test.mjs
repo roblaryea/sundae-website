@@ -26,7 +26,7 @@ test('new estimates use the approved release once and yield to the next Admin pu
   for (const [path, patch] of Object.entries(release.catalogChanges)) {
     const [group,id] = path.split('/')
     source[group] ??= []
-    source[group].push({id,basePrice:patch.old,orgLicense:patch.old,pricingByTier:{...patch.oldCoreRates,core_lite:999},prices:[{basePrice:patch.old,stripePriceId:"old"}]})
+    source[group].push({id,rules:[{ruleKey:"pricing_by_tier",ruleValue:patch.oldCoreRates}],basePrice:patch.old,orgLicense:patch.old,pricingByTier:{...patch.oldCoreRates,core_lite:999},prices:[{basePrice:patch.old,stripePriceId:"old"}]})
   }
   const original = structuredClone(source)
   const offer = publicEstimates(source,release)
@@ -37,7 +37,14 @@ test('new estimates use the approved release once and yield to the next Admin pu
     assert.equal(row.prices, undefined, path)
     if (group === 'modules') assert.equal(row.pricingByTier, undefined, path)
   }
-  assert.deepEqual(offer.addons[0].pricingByTier,release.catalogChanges['addons/cross_intelligence_pro'].pricing_by_tier)
+  assert.equal(offer.addons.length,12)
+  for (const row of offer.addons) {
+    const expected = release.catalogChanges['addons/' + row.id].pricing_by_tier
+    assert.deepEqual(row.pricingByTier,expected)
+    assert.deepEqual(row.rules[0].ruleValue,expected)
+  }
+  const limited = offer.addons.find(a=>a.id === 'multi_market_analysis')
+  assert.deepEqual(limited.pricingByTier,{growth:199,performance:199})
   assert.deepEqual(offer.tiers.map(t => t.basePrice), [595,850,985,1500])
   assert.equal(offer.version.commercialPolicy.launchOffer.coreSetup.foundation,495)
   assert.equal(offer.version.commercialPolicy.watchtowerBundle.basePrice,649)
