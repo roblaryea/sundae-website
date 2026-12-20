@@ -26,9 +26,18 @@ test('new estimates use the approved release once and yield to the next Admin pu
   for (const [path, patch] of Object.entries(release.catalogChanges)) {
     const [group,id] = path.split('/')
     source[group] ??= []
-    source[group].push({id,basePrice:patch.old,orgLicense:patch.old,pricingByTier:patch.oldCoreRates})
+    source[group].push({id,basePrice:patch.old,orgLicense:patch.old,pricingByTier:{...patch.oldCoreRates,core_lite:999},prices:[{basePrice:patch.old,stripePriceId:"old"}]})
   }
+  const original = structuredClone(source)
   const offer = publicEstimates(source,release)
+  assert.deepEqual(source, original)
+  for (const path of Object.keys(release.catalogChanges)) {
+    const [group,id] = path.split('/')
+    const row = offer[group].find(item => item.id === id)
+    assert.equal(row.prices, undefined, path)
+    if (group === 'modules') assert.equal(row.pricingByTier, undefined, path)
+  }
+  assert.deepEqual(offer.addons[0].pricingByTier,release.catalogChanges['addons/cross_intelligence_pro'].pricing_by_tier)
   assert.deepEqual(offer.tiers.map(t => t.basePrice), [595,850,985,1500])
   assert.equal(offer.version.commercialPolicy.launchOffer.coreSetup.foundation,495)
   assert.equal(offer.version.commercialPolicy.watchtowerBundle.basePrice,649)
