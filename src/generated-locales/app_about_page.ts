@@ -124,18 +124,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "Erste Implementierungen",
-          "description": "Partnerschaften mit Multi-Brand-Restaurantgruppen in den VAE. Echte Daten, echte Betreiber, echte Entscheidungen von Anfang an."
+          "title": "Erste Pilotprojekte",
+          "description": "Restaurantteams in den VAE testeten Sundae im Alltag."
         },
         {
           "year": "2026",
-          "title": "Volle operative Abdeckung live",
-          "description": "Umsatz, Personal, Inventar, Lieferung, Reservierungen, Einkauf, Marketing und Gewinnintelligenz - alles vereint über 12 operative Bereiche."
+          "title": "Entwicklung der Plattform",
+          "description": "Wir verknüpften Umsatz, Personal und Warenbestand, um Margenänderungen zu erklären."
         },
         {
-          "year": "2026",
-          "title": "GCC & Nordamerika",
-          "description": "Unternehmensgastronomiegruppen übernehmen die Sundae-Plattform in den VAE, KSA, Katar und Nordamerika."
+          "year": "Q1 2027",
+          "title": "Start von Sundae",
+          "description": "Wir planen den Start von Sundae für Gastronomie und Hotellerie in der Golfregion und Nordamerika."
         },
         {
           "year": "2027+",
@@ -337,23 +337,23 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "Premiers Déploiements",
-          "description": "Partenariat avec des groupes de restaurants multi-marques aux Émirats Arabes Unis. Données réelles, opérateurs réels, décisions réelles dès le premier jour."
+          "title": "Premiers essais",
+          "description": "Des équipes de restauration aux Émirats arabes unis ont testé Sundae dans leurs activités quotidiennes."
         },
         {
           "year": "2026",
-          "title": "Couverture opérationnelle complète en production",
-          "description": "Revenus, main-d'œuvre, inventaire, livraison, réservations, achats, marketing et intelligence des profits - tous unifiés à travers 12 domaines opérationnels."
+          "title": "Développement de la plateforme",
+          "description": "Nous avons réuni les données de ventes, de personnel et de stocks pour expliquer les variations de marge entre établissements."
         },
         {
-          "year": "2026",
-          "title": "GCC & Amérique du Nord",
-          "description": "Groupes hôteliers d'entreprise adoptant la plateforme Sundae à l'échelle des Émirats, d'Arabie Saoudite, du Qatar et de l'Amérique du Nord."
+          "year": "T1 2027",
+          "title": "Lancement de Sundae",
+          "description": "Nous prévoyons de lancer Sundae auprès des groupes de restauration et d’hôtellerie du Golfe et d’Amérique du Nord."
         },
         {
           "year": "2027+",
-          "title": "Expansion Mondiale",
-          "description": "Expansion en Europe et dans la région Asie-Pacifique. Intelligence d'entreprise pour les groupes hôteliers et de restauration multi-pays."
+          "title": "Expansion internationale",
+          "description": "Nous prévoyons ensuite de desservir l’Europe et l’Asie-Pacifique."
         }
       ],
       "values": [
@@ -550,23 +550,23 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "Primeras Implementaciones",
-          "description": "Asociados con grupos de restaurantes de múltiples marcas en los EAU. Datos reales, operadores reales, decisiones reales desde el primer día."
+          "title": "Primeras pruebas",
+          "description": "Equipos de restaurantes en los Emiratos Árabes Unidos probaron Sundae en sus operaciones diarias."
         },
         {
           "year": "2026",
-          "title": "Cobertura operativa completa en vivo",
-          "description": "Inteligencia de ingresos, mano de obra, inventario, entrega, reservas, compras, marketing y beneficios - todo unificado en 12 dominios operativos."
+          "title": "Desarrollo de la plataforma",
+          "description": "Unimos los datos de ventas, personal e inventario para explicar los cambios de margen en cada local."
         },
         {
-          "year": "2026",
-          "title": "GCC y América del Norte",
-          "description": "Grupos de hospitalidad empresarial adoptando la plataforma Sundae en los EAU, KSA, Qatar y América del Norte."
+          "year": "T1 2027",
+          "title": "Lanzamiento de Sundae",
+          "description": "Prevemos lanzar Sundae para grupos de restauración y hostelería del Golfo y Norteamérica."
         },
         {
           "year": "2027+",
-          "title": "Expansión Global",
-          "description": "Escalando hacia Europa y Asia-Pacífico. Inteligencia empresarial para grupos de hostelería en múltiples países."
+          "title": "Expansión internacional",
+          "description": "Después, prevemos llegar a Europa y Asia-Pacífico."
         }
       ],
       "values": [
@@ -763,23 +763,23 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "أول عمليات نشر",
-          "description": "شراكة مع مجموعات مطاعم متعددة العلامات التجارية عبر الإمارات. بيانات حقيقية، مشغلون حقيقيون، قرارات حقيقية من اليوم الأول."
+          "title": "التجارب الأولى",
+          "description": "اختبرت فرق المطاعم في الإمارات منصة Sundae في سياق قراراتها اليومية."
         },
         {
           "year": "2026",
-          "title": "تغطية تشغيلية كاملة قيد التشغيل",
-          "description": "الإيرادات، العمالة، المخزون، التوصيل، الحجوزات، الشراء، التسويق، وذكاء الأرباح - جميعها موحدة عبر 12 مجالاً تشغيلياً."
+          "title": "بناء المنصة",
+          "description": "جمعنا بيانات المبيعات والعمالة والمخزون لفهم التغيّرات في هوامش الربح عبر الفروع."
         },
         {
-          "year": "2026",
-          "title": "مجلس التعاون الخليجي وأمريكا الشمالية",
-          "description": "مجموعات الضيافة الكبرى تتبنى منصة Sundae على نطاق واسع عبر الإمارات، السعودية، قطر، وأمريكا الشمالية."
+          "year": "الربع الأول من 2027",
+          "title": "إطلاق Sundae",
+          "description": "نخطط لإطلاق Sundae لمجموعات المطاعم والضيافة في الخليج وأمريكا الشمالية."
         },
         {
           "year": "2027+",
           "title": "التوسع العالمي",
-          "description": "التوسع إلى أوروبا وآسيا والمحيط الهادئ. ذكاء المؤسسات لمجموعات الضيافة متعددة البلدان."
+          "description": "نخطط لاحقًا لخدمة أوروبا وآسيا والمحيط الهادئ."
         }
       ],
       "values": [
@@ -993,18 +993,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "Eerste Implementaties",
-          "description": "Partnerschappen met multi-merk restaurantgroepen in de VAE. Echte data, echte operators, echte beslissingen vanaf dag één."
+          "title": "Eerste pilots",
+          "description": "Restaurantteams in de VAE testten Sundae in de praktijk."
         },
         {
           "year": "2026",
-          "title": "Volledige operationele dekking live",
-          "description": "Omzet, arbeid, voorraad, levering, reserveringen, inkoop, marketing en winstintelligentie - allemaal verenigd over 12 operationele domeinen."
+          "title": "Ontwikkeling van het platform",
+          "description": "We koppelden omzet, personeel en voorraad om veranderingen in de marge te verklaren."
         },
         {
-          "year": "2026",
-          "title": "GCC & Noord-Amerika",
-          "description": "Enterprise hospitalitygroepen adopteren het Sundae-platform breed in de VAE, KSA, Qatar en Noord-Amerika."
+          "year": "Q1 2027",
+          "title": "Lancering van Sundae",
+          "description": "We willen Sundae lanceren voor horecaondernemingen in de Golfregio en Noord-Amerika."
         },
         {
           "year": "2027+",
@@ -1223,18 +1223,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "Primeiros Lançamentos",
-          "description": "Parceria com grupos de restaurantes de múltiplas marcas nos Emirados Árabes Unidos. Dados reais, operadores reais, decisões reais desde o primeiro dia."
+          "title": "Primeiros testes",
+          "description": "Equipas de restaurantes nos Emirados Árabes Unidos testaram a Sundae no dia a dia."
         },
         {
           "year": "2026",
-          "title": "Cobertura operacional completa no ar",
-          "description": "Receita, mão de obra, inventário, entrega, reservas, compras, marketing e inteligência de lucro - tudo unificado em 12 domínios operacionais."
+          "title": "Desenvolvimento da plataforma",
+          "description": "Reunimos dados de vendas, pessoal e inventário para explicar variações nas margens."
         },
         {
-          "year": "2026",
-          "title": "GCC e América do Norte",
-          "description": "Grupos de hospitalidade empresarial adotando a plataforma Sundae em toda a UAE, KSA, Qatar e América do Norte."
+          "year": "Q1 2027",
+          "title": "Lançamento da Sundae",
+          "description": "Planeamos lançar a Sundae para grupos de restauração e hotelaria no Golfo e na América do Norte."
         },
         {
           "year": "2027+",
@@ -1453,18 +1453,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "پہلی تعیناتیاں",
-          "description": "متحدہ عرب امارات میں ملٹی برانڈ ریستوراں گروپوں کے ساتھ شراکت داری۔ حقیقی ڈیٹا، حقیقی آپریٹرز، پہلے دن سے حقیقی فیصلے۔"
+          "title": "ابتدائی آزمائش",
+          "description": "متحدہ عرب امارات میں ریستورانوں کی ٹیموں نے روزمرہ کام میں Sundae کو آزمایا۔"
         },
         {
           "year": "2026",
-          "title": "مکمل آپریشنل کوریج لائیو",
-          "description": "آمدنی، مزدوری، انوینٹری، ترسیل، ریزرویشن، خریداری، مارکیٹنگ، اور منافع کی ذہانت - 12 عملیاتی ڈومینز میں سب متحد۔"
+          "title": "پلیٹ فارم کی تیاری",
+          "description": "ہم نے منافع میں تبدیلی کو سمجھنے کے لیے فروخت، عملے اور اسٹاک کے اعداد و شمار یکجا کیے۔"
         },
         {
-          "year": "2026",
-          "title": "جی سی سی اور شمالی امریکہ",
-          "description": "انٹرپرائز مہمان نوازی کے گروپوں نے متحدہ عرب امارات، سعودی عرب، قطر، اور شمالی امریکہ میں Sundae پلیٹ فارم کو اپنایا۔"
+          "year": "Q1 2027",
+          "title": "Sundae کا آغاز",
+          "description": "ہم خلیج اور شمالی امریکا میں ریستورانوں اور ہوٹلوں کے لیے Sundae متعارف کرانے کا ارادہ رکھتے ہیں۔"
         },
         {
           "year": "2027+",
@@ -1683,18 +1683,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "पहली तैनाती",
-          "description": "यूएई में बहु-ब्रांड रेस्तरां समूहों के साथ साझेदारी। वास्तविक डेटा, वास्तविक ऑपरेटर, पहले दिन से वास्तविक निर्णय।"
+          "title": "शुरुआती परीक्षण",
+          "description": "यूएई में रेस्तरां की टीमों ने अपने रोज़ाना के काम में Sundae को आज़माया।"
         },
         {
           "year": "2026",
-          "title": "पूर्ण परिचालन कवरेज लाइव",
-          "description": "राजस्व, श्रम, इन्वेंटरी, डिलीवरी, आरक्षण, खरीदारी, मार्केटिंग, और लाभ बुद्धिमत्ता - सभी 12 परिचालन क्षेत्रों में एकीकृत।"
+          "title": "प्लैटफ़ॉर्म का विकास",
+          "description": "मार्जिन में बदलाव समझने के लिए हमने बिक्री, कर्मचारियों और स्टॉक के आँकड़े जोड़े।"
         },
         {
-          "year": "2026",
-          "title": "जीसीसी और उत्तरी अमेरिका",
-          "description": "उद्यम आतिथ्य समूहों ने यूएई, KSA, कतर, और उत्तरी अमेरिका में Sundae प्लेटफ़ॉर्म को अपनाया।"
+          "year": "Q1 2027",
+          "title": "Sundae का लॉन्च",
+          "description": "खाड़ी क्षेत्र और उत्तरी अमेरिका के रेस्तरां और होटल समूहों के लिए Sundae लॉन्च करने की योजना है।"
         },
         {
           "year": "2027+",
@@ -1913,18 +1913,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "Prime Implementazioni",
-          "description": "Collaborato con gruppi di ristoranti multi-brand negli Emirati Arabi Uniti. Dati reali, operatori reali, decisioni reali fin dal primo giorno."
+          "title": "Primi test",
+          "description": "I team dei ristoranti negli Emirati Arabi Uniti hanno provato Sundae nel lavoro quotidiano."
         },
         {
           "year": "2026",
-          "title": "Copertura operativa completa in produzione",
-          "description": "Intelligence su ricavi, manodopera, inventario, consegne, prenotazioni, acquisti, marketing e profitti - tutto unificato in 12 domini operativi."
+          "title": "Sviluppo della piattaforma",
+          "description": "Abbiamo integrato vendite, personale e scorte per spiegare le variazioni dei margini."
         },
         {
-          "year": "2026",
-          "title": "GCC e Nord America",
-          "description": "Gruppi di ospitalità enterprise che adottano la piattaforma Sundae in tutto il UAE, KSA, Qatar e Nord America."
+          "year": "Q1 2027",
+          "title": "Lancio di Sundae",
+          "description": "Prevediamo di lanciare Sundae per gruppi alberghieri e della ristorazione nel Golfo e in Nord America."
         },
         {
           "year": "2027+",
@@ -2143,18 +2143,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "Pierwsze wdrożenia",
-          "description": "Współpraca z grupami restauracyjnymi wielobrandowymi w ZEA. Prawdziwe dane, prawdziwi operatorzy, prawdziwe decyzje od pierwszego dnia."
+          "title": "Pierwsze pilotaże",
+          "description": "Zespoły restauracji w ZEA testowały Sundae w codziennej pracy."
         },
         {
           "year": "2026",
-          "title": "Pełne pokrycie operacyjne na żywo",
-          "description": "Przychody, praca, zapasy, dostawy, rezerwacje, zakupy, marketing i inteligencja zysków - wszystko zintegrowane w 12 obszarach operacyjnych."
+          "title": "Rozwój platformy",
+          "description": "Połączyliśmy dane o sprzedaży, personelu i zapasach, aby wyjaśnić zmiany marży."
         },
         {
-          "year": "2026",
-          "title": "GCC i Ameryka Północna",
-          "description": "Grupy hotelarskie na poziomie enterprise przyjmujące platformę Sundae w ZEA, KSA, Katarze i Ameryce Północnej."
+          "year": "Q1 2027",
+          "title": "Premiera Sundae",
+          "description": "Planujemy udostępnić Sundae sieciom restauracji i hoteli w regionie Zatoki Perskiej i w Ameryce Północnej."
         },
         {
           "year": "2027+",
@@ -2373,18 +2373,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "İlk Dağıtımlar",
-          "description": "BAE'deki çok markalı restoran gruplarıyla ortaklık kuruldu. Gerçek veriler, gerçek işletmeciler, ilk günden itibaren gerçek kararlar."
+          "title": "İlk pilot çalışmalar",
+          "description": "BAE’deki restoran ekipleri günlük işlerinde Sundae platformunu denedi."
         },
         {
           "year": "2026",
-          "title": "Tam operasyonel kapsam yayında",
-          "description": "Gelir, iş gücü, envanter, teslimat, rezervasyonlar, satın alma, pazarlama ve kâr zekası - 12 operasyonel alan boyunca birleştirildi."
+          "title": "Platformun geliştirilmesi",
+          "description": "Kâr marjındaki değişimleri açıklamak için satış, personel ve stok verilerini birleştirdik."
         },
         {
-          "year": "2026",
-          "title": "GCC & Kuzey Amerika",
-          "description": "Kurumsal misafirperverlik grupları, UAE, KSA, Katar ve Kuzey Amerika genelinde Sundae platformunu benimsemekte."
+          "year": "Q1 2027",
+          "title": "Sundae lansmanı",
+          "description": "Sundae platformunu Körfez bölgesi ve Kuzey Amerika’daki restoran ve otel gruplarına sunmayı planlıyoruz."
         },
         {
           "year": "2027+",
@@ -2603,18 +2603,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "首次部署",
-          "description": "与阿联酋的多品牌餐饮集团合作。从第一天起，真实数据、真实运营商、真实决策。"
+          "title": "首次试点",
+          "description": "阿联酋的餐厅团队在日常运营中试用了 Sundae。"
         },
         {
           "year": "2026",
-          "title": "全面运营覆盖上线",
-          "description": "收入、劳动力、库存、配送、预订、采购、营销和利润智能 - 在12个运营领域中统一。"
+          "title": "平台开发",
+          "description": "我们整合了销售、用工和库存数据，以分析各门店利润率变化的原因。"
         },
         {
-          "year": "2026",
-          "title": "海湾合作委员会及北美",
-          "description": "企业酒店集团在阿联酋、沙特阿拉伯、卡塔尔和北美全面采用Sundae平台。"
+          "year": "Q1 2027",
+          "title": "Sundae 正式推出",
+          "description": "我们计划面向海湾地区和北美的餐饮及酒店集团推出 Sundae。"
         },
         {
           "year": "2027+",
@@ -2833,18 +2833,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "初の展開",
-          "description": "UAEのマルチブランドレストラングループと提携。初日から実データ、実オペレーター、実際の意思決定。"
+          "title": "初期の試験導入",
+          "description": "アラブ首長国連邦のレストランで Sundae を日々の業務に試験導入しました。"
         },
         {
           "year": "2026",
-          "title": "業務全域のカバレッジが稼働",
-          "description": "収益、労働、在庫、配送、予約、購買、マーケティング、利益インテリジェンス - 12の運用ドメイン全体で統合。"
+          "title": "プラットフォームの開発",
+          "description": "売上、人員、在庫のデータを統合し、利益率の変動要因を分析できるようにしました。"
         },
         {
-          "year": "2026",
-          "title": "GCCおよび北米",
-          "description": "UAE、KSA、カタール、北米全体でSundaeプラットフォームを採用する企業ホスピタリティグループ。"
+          "year": "Q1 2027",
+          "title": "Sundae の提供開始",
+          "description": "湾岸地域と北米の飲食・ホテルグループ向けに Sundae の提供を開始する予定です。"
         },
         {
           "year": "2027+",
@@ -3063,18 +3063,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "Penerapan Pertama",
-          "description": "Bermitra dengan kelompok restoran multi-merek di UAE. Data nyata, operator nyata, keputusan nyata sejak hari pertama."
+          "title": "Uji coba awal",
+          "description": "Tim restoran di UEA menguji Sundae dalam kegiatan sehari-hari."
         },
         {
           "year": "2026",
-          "title": "Cakupan operasional penuh aktif",
-          "description": "Pendapatan, tenaga kerja, inventaris, pengiriman, reservasi, pembelian, pemasaran, dan intelijen keuntungan - semuanya terintegrasi di 12 domain operasional."
+          "title": "Pengembangan platform",
+          "description": "Kami menggabungkan data penjualan, tenaga kerja, dan stok untuk menjelaskan perubahan margin."
         },
         {
-          "year": "2026",
-          "title": "GCC & Amerika Utara",
-          "description": "Kelompok perhotelan perusahaan mengadopsi platform Sundae secara luas di UAE, KSA, Qatar, dan Amerika Utara."
+          "year": "Q1 2027",
+          "title": "Peluncuran Sundae",
+          "description": "Kami berencana meluncurkan Sundae bagi grup restoran dan hotel di kawasan Teluk dan Amerika Utara."
         },
         {
           "year": "2027+",
@@ -3293,18 +3293,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "Triển Khai Đầu Tiên",
-          "description": "Hợp tác với các nhóm nhà hàng đa thương hiệu trên khắp UAE. Dữ liệu thực, nhà điều hành thực, quyết định thực ngay từ ngày đầu."
+          "title": "Thử nghiệm đầu tiên",
+          "description": "Các nhóm nhà hàng tại UAE đã thử nghiệm Sundae trong hoạt động hằng ngày."
         },
         {
           "year": "2026",
-          "title": "Phủ toàn bộ vận hành đi vào hoạt động",
-          "description": "Doanh thu, lao động, tồn kho, giao hàng, đặt chỗ, mua sắm, tiếp thị và trí tuệ lợi nhuận - tất cả được thống nhất trên 12 lĩnh vực hoạt động."
+          "title": "Phát triển nền tảng",
+          "description": "Chúng tôi kết hợp dữ liệu bán hàng, nhân sự và tồn kho để giải thích biến động biên lợi nhuận."
         },
         {
-          "year": "2026",
-          "title": "GCC & Bắc Mỹ",
-          "description": "Các nhóm khách sạn doanh nghiệp áp dụng nền tảng Sundae trên toàn UAE, KSA, Qatar và Bắc Mỹ."
+          "year": "Q1 2027",
+          "title": "Ra mắt Sundae",
+          "description": "Chúng tôi dự kiến ra mắt Sundae cho các tập đoàn nhà hàng và khách sạn tại vùng Vịnh và Bắc Mỹ."
         },
         {
           "year": "2027+",
@@ -3523,18 +3523,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "첫 배포",
-          "description": "UAE의 다중 브랜드 레스토랑 그룹과 파트너십을 맺었습니다. 첫날부터 실제 데이터, 실제 운영자, 실제 결정을 제공합니다."
+          "title": "초기 시범 운영",
+          "description": "아랍에미리트의 레스토랑 팀이 일상 업무에서 Sundae를 시험했습니다."
         },
         {
           "year": "2026",
-          "title": "전체 운영 범위 가동",
-          "description": "수익, 인력, 재고, 배달, 예약, 구매, 마케팅 및 이익 인텔리전스 - 12개의 운영 도메인 전반에 걸쳐 통합되었습니다."
+          "title": "플랫폼 개발",
+          "description": "매출, 인력, 재고 데이터를 통합해 수익률 변동의 원인을 분석했습니다."
         },
         {
-          "year": "2026",
-          "title": "GCC 및 북미",
-          "description": "UAE, KSA, 카타르 및 북미 전역에서 Sundae 플랫폼을 채택하는 기업 호스피탈리티 그룹."
+          "year": "Q1 2027",
+          "title": "Sundae 출시",
+          "description": "걸프 지역과 북미의 외식 및 호텔 그룹을 대상으로 Sundae를 출시할 예정입니다."
         },
         {
           "year": "2027+",
@@ -3753,18 +3753,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "Primele Implementări",
-          "description": "Parteneriate cu grupuri de restaurante multi-brand din UAE. Date reale, operatori reali, decizii reale încă din prima zi."
+          "title": "Primele teste",
+          "description": "Echipele restaurantelor din EAU au testat Sundae în activitatea zilnică."
         },
         {
           "year": "2026",
-          "title": "Acoperire operațională completă în producție",
-          "description": "Venituri, forță de muncă, inventar, livrare, rezervări, achiziții, marketing și inteligență a profitului - toate unificate în 12 domenii operaționale."
+          "title": "Dezvoltarea platformei",
+          "description": "Am integrat date despre vânzări, personal și stocuri pentru a explica variațiile marjelor."
         },
         {
-          "year": "2026",
-          "title": "GCC & America de Nord",
-          "description": "Grupuri de ospitalitate de tip enterprise adoptând platforma Sundae pe scară largă în UAE, KSA, Qatar și America de Nord."
+          "year": "Q1 2027",
+          "title": "Lansarea Sundae",
+          "description": "Plănuim să lansăm Sundae pentru grupuri de restaurante și hoteluri din regiunea Golfului și America de Nord."
         },
         {
           "year": "2027+",
@@ -3983,18 +3983,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "Första Implementeringar",
-          "description": "Samarbetade med fler-märkes restauranggrupper i UAE. Verkliga data, verkliga operatörer, verkliga beslut från dag ett."
+          "title": "Första pilottesterna",
+          "description": "Restaurangteam i Förenade Arabemiraten testade Sundae i det dagliga arbetet."
         },
         {
           "year": "2026",
-          "title": "Full verksamhetstäckning i drift",
-          "description": "Intäkter, arbetskraft, lager, leverans, reservationer, inköp, marknadsföring och vinstintelligens - allt enat över 12 operativa domäner."
+          "title": "Plattformsutveckling",
+          "description": "Vi samlade uppgifter om försäljning, personal och lager för att förklara förändringar i marginalerna."
         },
         {
-          "year": "2026",
-          "title": "GCC & Nordamerika",
-          "description": "Företagsgästfrihetsgrupper som antar Sundae plattformen över hela UAE, KSA, Qatar och Nordamerika."
+          "year": "Q1 2027",
+          "title": "Lansering av Sundae",
+          "description": "Vi planerar att lansera Sundae för restaurang- och hotellgrupper i Gulfregionen och Nordamerika."
         },
         {
           "year": "2027+",
@@ -4213,18 +4213,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "প্রথম স্থাপনাগুলি",
-          "description": "UAE-এর বহু ব্র্যান্ড রেস্তোরাঁ গ্রুপের সাথে অংশীদারিত্ব। বাস্তব তথ্য, বাস্তব অপারেটর, প্রথম দিন থেকেই বাস্তব সিদ্ধান্ত।"
+          "title": "প্রাথমিক পরীক্ষা",
+          "description": "সংযুক্ত আরব আমিরাতের রেস্তোরাঁর দলগুলো দৈনন্দিন কাজে Sundae পরীক্ষা করেছে।"
         },
         {
           "year": "2026",
-          "title": "সম্পূর্ণ পরিচালন কভারেজ চালু",
-          "description": "রাজস্ব, শ্রম, ইনভেন্টরি, ডেলিভারি, রিজার্ভেশন, ক্রয়, বিপণন এবং লাভের বুদ্ধিমত্তা - 12টি অপারেশনাল ডোমেইনের মধ্যে সবকিছু একত্রিত।"
+          "title": "প্ল্যাটফর্ম তৈরি",
+          "description": "মুনাফার হার কেন বদলায় তা বুঝতে আমরা বিক্রয়, কর্মী ও মজুতের তথ্য একত্র করেছি।"
         },
         {
-          "year": "2026",
-          "title": "GCC ও উত্তর আমেরিকা",
-          "description": "এন্টারপ্রাইজ হসপিটালিটি গ্রুপগুলি UAE, KSA, কাতার এবং উত্তর আমেরিকা জুড়ে Sundae প্ল্যাটফর্ম গ্রহণ করছে।"
+          "year": "Q1 2027",
+          "title": "Sundae উদ্বোধন",
+          "description": "উপসাগরীয় অঞ্চল ও উত্তর আমেরিকার রেস্তোরাঁ ও হোটেল গোষ্ঠীর জন্য Sundae চালু করার পরিকল্পনা রয়েছে।"
         },
         {
           "year": "2027+",
@@ -4443,18 +4443,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "การใช้งานครั้งแรก",
-          "description": "ร่วมมือกับกลุ่มร้านอาหารหลายแบรนด์ใน UAE ข้อมูลจริง ผู้ประกอบการจริง การตัดสินใจจริงตั้งแต่วันแรก."
+          "title": "การทดลองใช้ครั้งแรก",
+          "description": "ทีมร้านอาหารในสหรัฐอาหรับเอมิเรตส์ทดลองใช้ Sundae ในงานประจำวัน"
         },
         {
           "year": "2026",
-          "title": "ครอบคลุมการดำเนินงานเต็มรูปแบบแล้ว",
-          "description": "ข้อมูลรายได้ แรงงาน สินค้าคงคลัง การจัดส่ง การจอง การซื้อ การตลาด และข้อมูลกำไร - รวมกันใน 12 ด้านการดำเนินงาน."
+          "title": "การพัฒนาแพลตฟอร์ม",
+          "description": "เรารวมข้อมูลยอดขาย พนักงาน และสินค้าคงคลังเพื่ออธิบายการเปลี่ยนแปลงของอัตรากำไร"
         },
         {
-          "year": "2026",
-          "title": "GCC & อเมริกาเหนือ",
-          "description": "กลุ่มการบริการระดับองค์กรนำแพลตฟอร์ม Sundae ไปใช้ทั่ว UAE, KSA, กาตาร์ และอเมริกาเหนือ."
+          "year": "Q1 2027",
+          "title": "การเปิดตัว Sundae",
+          "description": "เราวางแผนเปิดตัว Sundae สำหรับกลุ่มร้านอาหารและโรงแรมในภูมิภาคอ่าวอาหรับและอเมริกาเหนือ"
         },
         {
           "year": "2027+",
@@ -4673,18 +4673,18 @@ export const generatedLocalCopy = {
         },
         {
           "year": "2025",
-          "title": "Penghantaran Pertama",
-          "description": "Berkongsi dengan kumpulan restoran pelbagai jenama di UAE. Data sebenar, pengendali sebenar, keputusan sebenar dari hari pertama."
+          "title": "Ujian awal",
+          "description": "Pasukan restoran di UAE menguji Sundae dalam operasi harian."
         },
         {
           "year": "2026",
-          "title": "Liputan operasi penuh beroperasi",
-          "description": "Pendapatan, buruh, inventori, penghantaran, tempahan, pembelian, pemasaran, dan kecerdasan keuntungan - semua disatukan merentasi 12 domain operasi."
+          "title": "Pembangunan platform",
+          "description": "Kami menggabungkan data jualan, tenaga kerja dan inventori untuk menjelaskan perubahan margin."
         },
         {
-          "year": "2026",
-          "title": "GCC & Amerika Utara",
-          "description": "Kumpulan hospitaliti perusahaan mengadopsi platform Sundae secara menyeluruh di UAE, KSA, Qatar, dan Amerika Utara."
+          "year": "Q1 2027",
+          "title": "Pelancaran Sundae",
+          "description": "Kami merancang untuk melancarkan Sundae bagi kumpulan restoran dan hotel di rantau Teluk dan Amerika Utara."
         },
         {
           "year": "2027+",

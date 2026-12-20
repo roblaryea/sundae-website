@@ -11,8 +11,8 @@ import type { CrewModuleCopy } from './CrewModulePage';
 export const timeAttendanceCopy: Record<'en', CrewModuleCopy> = {
   en: {
     badge: 'Crew · Time & Attendance',
-    heroLine1: 'Hours you can',
-    heroLine2: 'actually trust.',
+    heroLine1: 'Check hours',
+    heroLine2: 'before payroll.',
     description:
       "Crew Time & Attendance turns any phone into the time clock. Staff clock in only when they are at the restaurant, confirm it with a quick face check, and log their breaks - so the hours that reach payroll are clean and easy to stand behind.",
     primaryCta: 'Book a Crew walkthrough',
@@ -21,7 +21,7 @@ export const timeAttendanceCopy: Record<'en', CrewModuleCopy> = {
       { value: 'Tap to clock in', label: 'no punch clock to buy' },
       { value: 'On-site only', label: 'no clocking in from home' },
       { value: 'Face check', label: 'the right person, every time' },
-      { value: 'Clean hours', label: 'straight into payroll' },
+      { value: 'Approved hours', label: 'ready for payroll review' },
     ],
     featuresEyebrow: "What's in Time & Attendance",
     featuresTitle: 'Every hour, provable.',
@@ -110,8 +110,8 @@ export const payrollCopy: Record<'en', CrewModuleCopy> = {
 export const peopleCopy: Record<'en', CrewModuleCopy> = {
   en: {
     badge: 'Crew · People & HR',
-    heroLine1: 'Hire to exit,',
-    heroLine2: 'one record.',
+    heroLine1: 'One employee record,',
+    heroLine2: 'from hire to exit.',
     description:
       'Crew People runs the whole journey of every employee - hiring, onboarding, documents, reviews, time off and offboarding - on one record per person that feeds Sundae, instead of sitting in a separate HR tool no one opens.',
     primaryCta: 'Book a Crew walkthrough',
@@ -120,7 +120,7 @@ export const peopleCopy: Record<'en', CrewModuleCopy> = {
       { value: 'Hire to exit', label: 'one record per person' },
       { value: 'Paperless', label: 'sign documents in-app' },
       { value: 'Every employee', label: 'their own free login' },
-      { value: 'For managers too', label: 'not just HR' },
+      { value: 'Role access', label: 'control what managers see' },
     ],
     featuresEyebrow: "What's in People & HR",
     featuresTitle: 'The whole employee journey, in one place.',
@@ -160,8 +160,8 @@ export const peopleCopy: Record<'en', CrewModuleCopy> = {
 export const peopleIntelligenceCopy: Record<'en', CrewModuleCopy> = {
   en: {
     badge: 'Crew · People Intelligence',
-    heroLine1: 'Your workforce,',
-    heroLine2: 'finally clear.',
+    heroLine1: 'See where your team',
+    heroLine2: 'needs support.',
     description:
       'Crew People Intelligence turns everyday workforce activity into decisions you can act on - who might leave, which shifts are at risk, what labor really costs - shown right next to your sales, so people and performance finally live in one place.',
     primaryCta: 'Book a Crew walkthrough',
@@ -169,16 +169,16 @@ export const peopleIntelligenceCopy: Record<'en', CrewModuleCopy> = {
     heroProof: [
       { value: 'Spot risk early', label: 'turnover & no-shows' },
       { value: 'Real labor cost', label: 'to the dollar' },
-      { value: 'One view', label: 'people + sales together' },
+      { value: 'Staffing levels', label: 'compare hours with sales' },
       { value: 'Every call logged', label: 'who, what and why' },
     ],
     featuresEyebrow: "What's in People Intelligence",
-    featuresTitle: 'People analytics that sees the floor.',
+    featuresTitle: 'Where do staffing gaps keep happening?',
     featuresDescription:
       'Not a bolt-on dashboard - your everyday Crew activity, shown next to sales and demand, so workforce decisions sit where the rest of the business does.',
     features: [
       { title: 'Workforce at a glance', body: "Headcount, who's scheduled, open shifts and how trustworthy the hours are - the whole team's health on one screen.", chips: ['Headcount', 'Open shifts', 'Hours you trust'] },
-      { title: 'See risk before it bites', body: 'Which upcoming shifts are likely to be a no-show, and who might be about to leave - early enough to do something about it.', chips: ['No-show risk', 'Leaver signals', 'Act early'] },
+      { title: 'Review attendance patterns', body: 'Which upcoming shifts are likely to be a no-show, and who might be about to leave - early enough to do something about it.', chips: ['No-show risk', 'Leaver signals', 'Act early'] },
       { title: 'What labor really costs', body: 'Real pay rates drive a live labor-cost picture - reconciled to the dollar, not a rough estimate.', chips: ['Real rates', 'Live cost', 'To the dollar'] },
       { title: 'Pay & benefits, clear', body: 'Pay, benefits and tip exposure - the money side of your team, made easy to read.', chips: ['Pay', 'Benefits', 'Tips'] },
       { title: 'Talent & growth', body: "See who's ready for more and where people can grow - as decisions, not a static HR report.", chips: ['Talent', 'Growth', 'Promotions'] },

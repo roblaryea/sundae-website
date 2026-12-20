@@ -4,7 +4,8 @@ import { buildResolvedPageMetadata } from "@/lib/solutionPageMetadata";
 import Image from "next/image";
 import { cookies } from "next/headers";
 import { Button } from "@/components/ui/Button";
-import { PageHero, PageCTA, FadeUp, StaggerContainer, StaggerItem } from "@/components/ui/PageAnimations";
+import styles from "@/styles/company.module.css";
+import { PageCTA, FadeUp, StaggerContainer, StaggerItem } from "@/components/ui/PageAnimations";
 import { getLocalizedPathname, getWebsiteMessages, resolveWebsiteLocale, type WebsiteLocale } from "@/lib/i18n";
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_about_page'
@@ -67,10 +68,10 @@ const aboutCopy = {
     ],
     milestones: [
       { year: "2025", title: "Sundae Founded", description: "Built from direct operator pain - fragmented data costing multi-unit groups millions in invisible margin loss." },
-      { year: "2025", title: "First Deployments", description: "Partnered with multi-brand restaurant groups across the UAE. Real data, real operators, real decisions from day one." },
-      { year: "2026", title: "Full Operational Coverage Live", description: "Revenue, labor, inventory, delivery, reservations, purchasing, marketing, and profit intelligence - all unified across 12 operational domains." },
-      { year: "2026", title: "GCC & North America", description: "Enterprise hospitality groups adopting Sundae platform-wide across UAE, KSA, Qatar, and North America." },
-      { year: "2027+", title: "Global Expansion", description: "Scaling into Europe and Asia Pacific. Enterprise intelligence for multi-country hospitality groups." },
+      { year: "2025", title: "First pilots", description: "Restaurant teams in the UAE helped us test Sundae against the decisions they make each day." },
+      { year: "2026", title: "Building the platform", description: "We brought sales, labour and inventory together so operators could see what changed their margins across locations." },
+      { year: "Q1 2027", title: "Sundae launch", description: "We plan to launch Sundae for restaurant and hospitality groups in the Gulf and North America." },
+      { year: "2027+", title: "Global expansion", description: "Europe and Asia Pacific are the next regions we plan to serve." },
     ],
     values: [
       { title: "Operators First", description: "Every feature exists because an operator needed it. We don't build for demos - we build for shifts.", proof: "Built by a team that scaled restaurants to $10M+ before writing a line of code.", icon: "owners" },
@@ -143,10 +144,10 @@ const aboutCopy = {
     ],
     milestones: [
       { year: "2025", title: "تأسيس Sundae", description: "ولدت من ألم مباشر للمشغلين - بيانات مجزأة تكلف المجموعات متعددة الفروع ملايين في خسائر هامشية خفية." },
-      { year: "2025", title: "أول عمليات النشر", description: "شراكات مع مجموعات مطاعم متعددة العلامات في الإمارات. بيانات حقيقية ومشغلون حقيقيون وقرارات حقيقية منذ اليوم الأول." },
-      { year: "2026", title: "تغطية تشغيلية شاملة متاحة الآن", description: "ذكاء الإيرادات والعمالة والمخزون والتوصيل والحجوزات والمشتريات والتسويق والربح - كلها موحدة عبر 12 مجالًا تشغيليًا." },
-      { year: "2026", title: "الخليج وأمريكا الشمالية", description: "مجموعات ضيافة مؤسسية تعتمد Sundae على مستوى المنصة في الإمارات والسعودية وقطر وأمريكا الشمالية." },
-      { year: "2027+", title: "توسع عالمي", description: "التمدد إلى أوروبا وآسيا والمحيط الهادئ. ذكاء مؤسسي لعلامات المطاعم متعددة الدول." },
+      { year: "2025", title: "التجارب الأولى", description: "اختبرت فرق المطاعم في الإمارات منصة Sundae في سياق قراراتها اليومية." },
+      { year: "2026", title: "بناء المنصة", description: "جمعنا بيانات المبيعات والعمالة والمخزون لفهم التغيّرات في هوامش الربح عبر الفروع." },
+      { year: "الربع الأول من 2027", title: "إطلاق Sundae", description: "نخطط لإطلاق Sundae لمجموعات المطاعم والضيافة في الخليج وأمريكا الشمالية." },
+      { year: "2027+", title: "التوسع العالمي", description: "نخطط لاحقًا لخدمة أوروبا وآسيا والمحيط الهادئ." },
     ],
     values: [
       { title: "المشغل أولاً", description: "كل ميزة موجودة لأن مشغلًا احتاجها. نحن لا نبني للعروض - نحن نبني للورديات.", proof: "فريق وسّع المطاعم إلى أكثر من 10 ملايين دولار قبل أن يكتب سطرًا واحدًا من الكود.", icon: "owners" },
@@ -219,10 +220,10 @@ const aboutCopy = {
     ],
     milestones: [
       { year: "2025", title: "Fondation de Sundae", description: "Née d'une douleur opérateur directe - des données fragmentées coûtant des millions en marge invisible." },
-      { year: "2025", title: "Premiers déploiements", description: "Partenariats avec des groupes multi-marques aux Émirats arabes unis. Vraies données, vrais opérateurs, vraies décisions dès le premier jour." },
-      { year: "2026", title: "12 modules en ligne", description: "Intelligence revenus, main-d'œuvre, stock, livraison, réservations, achats, marketing et profit - unifiée sur 12 domaines." },
-      { year: "2026", title: "GCC et Amérique du Nord", description: "Des groupes hospitality adoptent Sundae à l'échelle plateforme aux Émirats, en KSA, au Qatar et en Amérique du Nord." },
-      { year: "2027+", title: "Expansion mondiale", description: "Expansion vers l'Europe et l'Asie-Pacifique. Intelligence enterprise pour marques multi-pays." },
+      { year: "2025", title: "Premiers essais", description: "Des équipes de restauration aux Émirats arabes unis ont testé Sundae dans leurs activités quotidiennes." },
+      { year: "2026", title: "Développement de la plateforme", description: "Nous avons réuni les données de ventes, de personnel et de stocks pour expliquer les variations de marge entre établissements." },
+      { year: "T1 2027", title: "Lancement de Sundae", description: "Nous prévoyons de lancer Sundae auprès des groupes de restauration et d’hôtellerie du Golfe et d’Amérique du Nord." },
+      { year: "2027+", title: "Expansion internationale", description: "Nous prévoyons ensuite de desservir l’Europe et l’Asie-Pacifique." },
     ],
     values: [
       { title: "Opérateurs d'abord", description: "Chaque fonctionnalité existe parce qu'un opérateur en avait besoin. Nous ne construisons pas pour les démos - nous construisons pour les services.", proof: "Construit par une équipe qui a porté des restaurants à plus de 10 M$ avant d'écrire une ligne de code.", icon: "owners" },
@@ -295,10 +296,10 @@ const aboutCopy = {
     ],
     milestones: [
       { year: "2025", title: "Fundación de Sundae", description: "Nacida del dolor directo del operador - datos fragmentados costando millones en margen invisible." },
-      { year: "2025", title: "Primeros despliegues", description: "Alianzas con grupos multi-marca en EAU. Datos reales, operadores reales, decisiones reales desde el primer día." },
-      { year: "2026", title: "12 módulos en vivo", description: "Inteligencia de ingresos, personal, inventario, delivery, reservas, compras, marketing y beneficio - unificada en 12 dominios." },
-      { year: "2026", title: "GCC y Norteamérica", description: "Grupos hospitality adoptan Sundae a nivel de plataforma en EAU, KSA, Qatar y Norteamérica." },
-      { year: "2027+", title: "Expansión global", description: "Expansión a Europa y Asia Pacífico. Inteligencia empresarial para marcas multinacionales de restaurantes." },
+      { year: "2025", title: "Primeras pruebas", description: "Equipos de restaurantes en los Emiratos Árabes Unidos probaron Sundae en sus operaciones diarias." },
+      { year: "2026", title: "Desarrollo de la plataforma", description: "Unimos los datos de ventas, personal e inventario para explicar los cambios de margen en cada local." },
+      { year: "T1 2027", title: "Lanzamiento de Sundae", description: "Prevemos lanzar Sundae para grupos de restauración y hostelería del Golfo y Norteamérica." },
+      { year: "2027+", title: "Expansión internacional", description: "Después, prevemos llegar a Europa y Asia-Pacífico." },
     ],
     values: [
       { title: "Operadores primero", description: "Cada función existe porque un operador la necesitó. No construimos para demos - construimos para los turnos.", proof: "Construido por un equipo que escaló restaurantes a más de 10 M$ antes de escribir una sola línea de código.", icon: "owners" },
@@ -368,21 +369,68 @@ export default async function AboutPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--navy-deep)]">
-      <PageHero badge={copy.badge} title={copy.title} description={copy.description} />
+    <div className={styles.page}>
+      <header className={styles.opening}>
+        <div>
+          <p className="eyebrow">{copy.badge}</p>
+          <h1 className="font-display">{copy.title}</h1>
+          <p>{copy.description}</p>
+          <nav className={styles.links} aria-label={copy.badge}>
+            <a href="#team">{copy.teamTitle}</a>
+            <a href="#journey">{copy.journeyTitle}</a>
+            <a href="#platform">{copy.builtTitle}</a>
+          </nav>
+        </div>
+        <div className={styles.photo}>
+          <Image src="/images/editorial/kitchen-brigade.jpg" alt="" className="object-[50%_82%]" fill priority sizes="(max-width: 1023px) 100vw, 530px" />
+        </div>
+      </header>
 
       <section className="relative bg-[var(--navy-deep)] border-y border-[var(--border-default)]">
         <div className="max-w-5xl mx-auto px-6 py-8">
           <FadeUp>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div className="grid grid-cols-2 gap-5 md:grid-cols-4 md:gap-8">
               {copy.stats.map((stat) => (
                 <div key={stat.label} className="text-center">
-                  <div className="text-3xl md:text-4xl font-bold text-[var(--text-primary)] mb-1">{stat.value}</div>
-                  <div className="text-sm text-[var(--text-supporting)] font-medium uppercase tracking-wider">{stat.label}</div>
+                  <div className="font-display text-3xl md:text-4xl text-[var(--text-primary)] mb-1">{stat.value}</div>
+                  <div className="text-sm text-[var(--text-supporting)] font-medium">{stat.label}</div>
                 </div>
               ))}
             </div>
           </FadeUp>
+        </div>
+      </section>
+
+      <section data-about-section="team" id="team" className="py-16 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)] lg:py-24">
+        <div className="max-w-7xl mx-auto">
+          <div className="mx-auto mb-10 max-w-6xl">
+            <h2 className="section-h2 mb-4">{copy.teamTitle}</h2>
+            <p className="max-w-3xl text-lg text-[var(--text-supporting)]">{copy.teamDescription}</p>
+          </div>
+          <StaggerContainer className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:gap-16">
+            {copy.leadership.map((member: { name: string; role: string; location: string; image: string; bullets: readonly string[] }) => (
+              <StaggerItem key={member.name}>
+                <article className="border-t border-[var(--border-emphasis)] pt-6">
+                  <div className="mb-6 flex flex-wrap items-center gap-6">
+                    {member.image && (
+                      <Image src={member.image} alt={member.name} width={180} height={180} sizes="(max-width: 640px) 104px, 144px"
+                        className="aspect-square w-[104px] rounded-xl object-cover sm:w-36" />
+                    )}
+                    <div className="min-w-0 flex-[1_1_10rem]">
+                      <h3 className="mb-1 font-display text-2xl sm:text-3xl">{member.name}</h3>
+                      <p className="font-semibold text-[var(--text-warm)]">{member.role}</p>
+                      <p className="text-[var(--text-supporting)]">{member.location}</p>
+                    </div>
+                  </div>
+                  <ul className="divide-y divide-[var(--border-default)]">
+                    {member.bullets.map((bullet) => (
+                      <li key={bullet} className="py-3 text-[var(--text-supporting)]">{bullet}</li>
+                    ))}
+                  </ul>
+                </article>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
         </div>
       </section>
 
@@ -407,60 +455,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section data-about-section="platform" className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-6xl">
-          <FadeUp className="mb-10 max-w-3xl">
-            <h2 className="section-h2 mb-5">{copy.builtTitle}</h2>
-            <p className="body-xl text-[var(--text-supporting)]">{copy.builtDescription}</p>
-          </FadeUp>
-          <AboutProductFamily family="core" role={story.coreRole} intro={copy.aboutCoreDescription} capabilities={coreLinks} scope={[commercial.packageScope, commercial.watchtowerEligibility, commercial.foresightCoverage]} locale={locale} />
-          <AboutProductFamily family="crew" role={story.crewRole} intro={copy.aboutCrewDescription} capabilities={crewLinks} scope={[commercial.crewOperationsCoverage, commercial.crewPayrollCoverage, commercial.crewCoverageExclusions]} locale={locale} />
-        </div>
-      </section>
-
-      <section data-about-section="team" className="py-16 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)] lg:py-24">
-        <div className="max-w-7xl mx-auto">
-          <FadeUp>
-            <div className="text-center mb-16">
-              <h2 className="section-h2 text-[var(--text-primary)] mb-4">{copy.teamTitle}</h2>
-              <p className="text-lg text-[var(--text-supporting)] max-w-3xl mx-auto">{copy.teamDescription}</p>
-            </div>
-          </FadeUp>
-          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-12 max-w-3xl mx-auto">
-            {copy.leadership.map((member: { name: string; role: string; location: string; image: string; bullets: readonly string[] }) => (
-              <StaggerItem key={member.name}>
-                <div className="text-center hover:-translate-y-2 transition-transform duration-300">
-                  <div className="relative w-32 h-32 mx-auto mb-6">
-                    {member.image ? (
-                      <Image src={member.image} alt={member.name} width={128} height={128} loading="lazy" className="w-full h-full rounded-full object-cover border-4 border-white/[0.1] grayscale" />
-                    ) : (
-                      <div
-                        className="flex h-full w-full items-center justify-center rounded-full border-4 border-white/[0.1] bg-gradient-to-br from-[#FF5C4D] to-[#E9A24A] text-3xl font-bold text-white"
-                        aria-label={member.name}
-                      >
-                        {member.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}
-                      </div>
-                    )}
-                  </div>
-                  <h3 className="font-bold text-[var(--text-primary)] text-xl mb-1">{member.name}</h3>
-                  <p className="text-[var(--text-primary)] font-semibold text-sm mb-1">{member.role}</p>
-                  <p className="text-[var(--text-muted)] text-sm mb-6">{member.location}</p>
-                  <ul className="text-start space-y-3">
-                    {member.bullets.map((bullet) => (
-                      <li key={bullet} className="flex items-start gap-2 text-sm text-[var(--text-supporting)]">
-                        <span className="text-[var(--text-primary)] mt-1 flex-shrink-0">&bull;</span>
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
-      </section>
-
-      <section data-about-section="journey" className="bg-[var(--surface-faint)] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <section data-about-section="journey" id="journey" className="bg-[var(--surface-faint)] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,0.5fr)_minmax(0,1fr)] lg:gap-16">
           <div>
             <h2 className="section-h2 mb-5">{copy.journeyTitle}</h2>
@@ -476,6 +471,17 @@ export default async function AboutPage() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section data-about-section="platform" id="platform" className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <div className="mx-auto max-w-6xl">
+          <FadeUp className="mb-10 max-w-3xl">
+            <h2 className="section-h2 mb-5">{copy.builtTitle}</h2>
+            <p className="body-xl text-[var(--text-supporting)]">{copy.builtDescription}</p>
+          </FadeUp>
+          <AboutProductFamily family="core" role={story.coreRole} intro={copy.aboutCoreDescription} capabilities={coreLinks} scope={[commercial.packageScope, commercial.watchtowerEligibility, commercial.foresightCoverage]} locale={locale} />
+          <AboutProductFamily family="crew" role={story.crewRole} intro={copy.aboutCrewDescription} capabilities={crewLinks} scope={[commercial.crewOperationsCoverage, commercial.crewPayrollCoverage, commercial.crewCoverageExclusions]} locale={locale} />
         </div>
       </section>
 

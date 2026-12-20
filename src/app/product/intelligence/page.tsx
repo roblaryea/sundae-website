@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductStory } from "@/components/product/ProductStory";
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import Link from 'next/link';
@@ -11,7 +12,6 @@ import depthCopy from '@/content/operator-depth.json'
 
 import { Card, CardContent } from "@/components/ui/Card";
 import { SundaeIcon, type SundaeIconName } from "@/components/icons";
-import { ThemedShot } from "@/components/ui/ThemedShot";
 import { PageHero, PageCTA, FadeUp, StaggerContainer, StaggerItem } from "@/components/ui/PageAnimations";
 import { CreamBreak } from "@/components/ui/CreamBreak";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
@@ -349,21 +349,7 @@ export default function ChatWithDataPage() {
         </div>
       </PageHero>
 
-      <section className="px-4 sm:px-6 lg:px-8 -mt-12 relative z-10 pb-16">
-        <FadeUp delay={0.3}>
-          <div className="max-w-5xl mx-auto rounded-2xl border border-[var(--border-default)] overflow-hidden shadow-2xl shadow-black/50 [html.light_&]:shadow-black/10 ring-1 ring-white/5 [html.light_&]:ring-black/5">
-            <ThemedShot
-              dark="/images/product/2026-fresh/intelligence-dark.png"
-              light="/images/product/2026-fresh/intelligence.png"
-              alt="Ask Sundae - ask your data anything in plain English and get structured visual answers"
-              width={1600}
-              height={1000}
-              className="w-full h-auto"
-              priority
-           />
-          </div>
-        </FadeUp>
-      </section>
+      <ProductStory topic="intelligence" />
 
       {/* Cream relief - early warm break after the hero + product shot, before the long dark modes/cards/differentiators stretch (the volume system) */}
       <CreamBreak eyebrow={cream.eyebrow} statement={cream.statement} lede={cream.lede} />
@@ -573,11 +559,16 @@ export default function ChatWithDataPage() {
       <CoreMobileShowcase screens={[<CoreAskWelcomeMobile key="welcome" />, <CoreAskThreadMobile key="thread" />]} />
 
       {/* Product gallery - Intelligence surfaces in detail */}
-      <SectionProductGallery
+      <details className="mx-auto mb-12 max-w-6xl px-5">
+        <summary className="cursor-pointer border-y border-[var(--border-default)] py-5 text-lg font-medium text-[var(--text-primary)]">
+          {galleryHeading("intelligence", locale).title}
+        </summary>
+        <SectionProductGallery
         productFilter="/intelligence"
         hideFilter
         headingOverride={galleryHeading("intelligence", locale)}
      />
+      </details>
 
       <section aria-labelledby="answer-context-title" className="px-6 py-14 sm:px-8 lg:px-12 bg-[var(--navy-deep)]">
         <FadeUp className="max-w-5xl mx-auto border-y border-[var(--border-default)] py-10">

@@ -1,0 +1,35 @@
+.policy {
+  max-inline-size: 75rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 5rem) clamp(1.25rem, 3vw, 2rem);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  --link: #ff9985;
+}
+:global(html.light) .policy { --link: #ad3927; }
+.policy a:hover, .clause h2:target a { color: var(--link); }
+.index { max-block-size: min(52dvh, 42rem); overflow-y: auto; scrollbar-width: thin; }
+.index a {
+  display: flex;
+  align-items: center;
+  padding: .6rem .85rem;
+  min-block-size: 2.75rem;
+  border-inline-start: 2px solid var(--border-default);
+  color: var(--text-supporting);
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+.index a:hover, .index a:focus-visible { border-color: var(--link); background: var(--surface-faint); }
+.index a:focus-visible { outline-offset: -2px; }
+.clause + .clause { margin-block-start: clamp(2rem, 4vw, 3rem); }
+.clause h2:target { text-decoration: underline; text-decoration-color: var(--link); text-underline-offset: .18em; }
+@media print {
+  body:has(.policy) { background: white; }
+  body:has(.policy) header[role="banner"],
+  body:has(.policy) main > nav,
+  body:has(.policy) main ~ footer { display: none; }
+  .policy { padding: 0; }
+  .policy, .policy * { color: black !important; background: white !important; }
+  .policy h2 { break-after: avoid; }
+  .policy p { font-size: 11pt; line-height: 1.5; widows: 3; orphans: 3; }
+}

@@ -10,6 +10,7 @@ import { FadeUp } from '@/components/ui/PageAnimations';
 import { MockupFrame } from '@/components/ui/MockupFrame';
 import { useWebsiteI18n } from '@/components/i18n/LocaleProvider';
 import { shiftMomentCopy } from './shiftMomentCopy';
+import { shiftControls } from './shiftControls';
 
 /**
  * SIGNATURE INTERACTION - "Catch the night turning".
@@ -26,6 +27,7 @@ import { shiftMomentCopy } from './shiftMomentCopy';
  * screen-reader-accessible (native range + aria-live), reduced-motion safe.
  */
 
+const RESPONSE_T = 180;
 const SIGNAL_T = 135; // 7:15 PM, minutes from 17:00
 const MAX_T = 360; // 11:00 PM
 const DURATION = 8500; // full-night autoplay, ms
@@ -124,18 +126,19 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
   const sourceCopy = shiftMomentCopy[locale as keyof typeof shiftMomentCopy] ?? shiftMomentCopy.en;
   const copy = { ...sourceCopy, ...bodyCopy[locale as keyof typeof bodyCopy].shiftMoment };
   const en = shiftMomentCopy.en;
+  const [gap, response, review, play, pause, replay] = shiftControls[locale as keyof typeof shiftControls];
   const reduce = useReducedMotion();
 
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: '-100px' });
-  const [t, setT] = useState(reduce ? SIGNAL_T : 0);
+  const inView = useInView(ref, { amount: 'some' });
+  const [t, setT] = useState(SIGNAL_T);
   const [mode, setMode] = useState<'sundae' | 'old'>('sundae');
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
   // tRef holds the live playhead position for the rAF loop; it is mutated only
   // in callbacks (the tick + scrub/replay handlers), never during render.
   const tRef = useRef(t);
 
-  // The night plays itself once in view. The loop runs only while not paused
+  // Start at the signal. Only run after the visitor presses Play. The loop runs only while not paused
   // (paused is a dep), advancing the playhead and stopping at close. No ref
   // writes or setState in the effect body - only inside the rAF callback.
   useEffect(() => {
@@ -164,12 +167,13 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
   const labor = mode === 'sundae' ? f.labS : f.labO;
   const getActual = (fr: Frame) => (mode === 'sundae' ? fr.acS : fr.acO);
   const getGhost = (fr: Frame) => (mode === 'sundae' ? fr.acO : fr.acS);
-  const activeColor = mode === 'sundae' ? '#22C55E' : '#FF5450';
-  const ghostColor = mode === 'sundae' ? '#FF5450' : '#22C55E';
+  const activeColor = mode === 'sundae' ? 'var(--example-positive)' : 'var(--example-negative)';
+  const ghostColor = mode === 'sundae' ? 'var(--example-negative)' : 'var(--example-positive)';
   const pace = Math.round(((actual - f.fc) / f.fc) * 100);
   const behind = pace <= -4;
   const laborHot = labor >= 29.5;
   const past715 = t >= SIGNAL_T;
+  const responding = t >= RESPONSE_T;
   const nearClose = t >= 240;
   const atEnd = t >= MAX_T - 0.5;
 
@@ -194,17 +198,17 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
   };
 
   const dashboard = (
-    <div className="px-4 py-4 sm:px-5 sm:py-5">
+    <div className="px-2 py-3 sm:px-5 sm:py-5">
       {/* Header: clock + projected close + mode toggle */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center flex-wrap gap-2.5">
           <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)] tabular-nums">
             {clock(t)}
           </span>
           <span
-            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+            className="rounded-full px-2 py-1 text-xs font-semibold"
             style={{
-              color: closeGood ? '#22C55E' : 'var(--accent-warm)',
+              color: closeGood ? 'var(--example-positive)' : 'var(--example-negative)',
               background: closeGood ? 'rgba(34,197,94,0.12)' : 'rgba(255,92,77,0.12)',
             }}
           >
@@ -213,21 +217,20 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
           </span>
         </div>
         <div
-          role="tablist"
-          aria-label="View mode"
-          className="inline-flex rounded-full border border-[var(--border-default)] bg-[var(--surface-subtle)] p-0.5 text-[11px] font-semibold"
+          role="group"
+          aria-label={copy.frameLabel}
+          className="grid w-full grid-cols-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-subtle)] p-1 text-sm font-semibold"
         >
           {(['sundae', 'old'] as const).map((m) => (
             <button
               key={m}
-              role="tab"
-              aria-selected={mode === m}
+              aria-pressed={mode === m}
               type="button"
               onClick={() => setMode(m)}
-              className={`rounded-full px-3 py-1 font-semibold transition-colors ${
-                mode === m ? 'text-white' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              className={`min-h-11 rounded-lg px-2 py-2 font-semibold [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-colors ${
+                mode === m ? 'text-[var(--navy-deep)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
-              style={mode === m ? { background: m === 'sundae' ? '#22C55E' : '#FF5450' } : undefined}
+              style={mode === m ? { background: 'var(--text-primary)' } : undefined}
             >
               {m === 'sundae' ? copy.withSundae : copy.oldWay}
             </button>
@@ -236,24 +239,24 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
       </div>
 
       {/* Metrics */}
-      <div className="mb-4 grid grid-cols-3 gap-2.5">
-        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3 py-2.5">
-          <div className="text-[9px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{copy.paceLabel}</div>
-          <div className="font-display text-xl font-bold tabular-nums sm:text-2xl" style={{ color: behind ? 'var(--accent-warm)' : '#22C55E' }}>
+      <div className="mb-4 grid grid-cols-3 gap-2 [overflow-wrap:anywhere]">
+        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2 py-2.5 sm:px-3">
+          <div className="text-xs font-semibold text-[var(--text-muted)]">{copy.paceLabel}</div>
+          <div className="font-sans text-xl font-semibold tabular-nums sm:text-2xl" style={{ color: behind ? 'var(--example-negative)' : 'var(--example-positive)' }}>
             {pace > 0 ? '+' : ''}
             {pace}%
           </div>
         </div>
-        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3 py-2.5">
-          <div className="text-[9px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{copy.coversLabel}</div>
+        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2 py-2.5 sm:px-3">
+          <div className="text-xs font-semibold text-[var(--text-muted)]">{copy.coversLabel}</div>
           <div className="font-display text-xl font-bold tabular-nums text-[var(--text-primary)] sm:text-2xl">
             {Math.round(actual)}
             <span className="text-sm font-medium text-[var(--text-muted)]"> / {Math.round(f.fc)}</span>
           </div>
         </div>
-        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3 py-2.5">
-          <div className="text-[9px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{copy.laborLabel}</div>
-          <div className="font-display text-xl font-bold tabular-nums sm:text-2xl" style={{ color: laborHot ? '#FBBF24' : '#22C55E' }}>
+        <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-subtle)] px-2 py-2.5 sm:px-3">
+          <div className="text-xs font-semibold text-[var(--text-muted)]">{copy.laborLabel}</div>
+          <div className="font-sans text-xl font-semibold tabular-nums sm:text-2xl" style={{ color: laborHot ? 'var(--example-warning)' : 'var(--example-positive)' }}>
             {labor.toFixed(1)}%
           </div>
         </div>
@@ -261,7 +264,7 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
 
       {/* Sparkline: forecast vs actual, with the path-not-taken as a faint ghost */}
       <div className="relative mb-1 overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--surface-faint)] p-3">
-        <div className="mb-2 flex items-center gap-4 text-[10px] font-medium">
+        <div className="mb-2 flex items-center gap-4 text-xs font-medium">
           <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
             <span className="inline-block h-0 w-3 border-t border-dashed border-[var(--text-faint)]" />
             {copy.forecastLabel}
@@ -299,10 +302,10 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
           </svg>
           {/* crisp overlays (not stretched by the SVG) */}
           <span
-            className="pointer-events-none absolute -translate-x-1/2 rounded-full px-2 py-0.5 text-[10px] font-bold leading-none"
-            style={{ left: `${(SIGNAL_T / MAX_T) * 100}%`, top: 2, background: '#FF5C4D', color: '#15110D' }}
+            className="pointer-events-none absolute -translate-x-1/2 rounded-full px-2 py-0.5 whitespace-nowrap text-[11px] font-bold leading-none"
+            style={{ left: `${(SIGNAL_T / MAX_T) * 100}%`, top: 2, background: '#ff927d', color: '#15110D' }}
           >
-            7:15
+            {clock(SIGNAL_T)}
           </span>
           <span
             className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full"
@@ -321,9 +324,9 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
           <button
             type="button"
             onClick={togglePlay}
-            aria-label={atEnd ? 'Replay the night' : paused ? 'Play the night' : 'Pause'}
-            className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-white transition-transform hover:scale-105"
-            style={{ background: 'var(--accent-warm)' }}
+            aria-label={atEnd ? replay : paused ? play : pause}
+            className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-[#15110d] focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-transform motion-safe:hover:scale-105"
+            style={{ background: '#ff7e6f' }}
           >
             {atEnd ? (
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -344,6 +347,7 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
         )}
         <div className="flex-1">
           <input
+            dir="ltr"
             type="range"
             min={0}
             max={MAX_T}
@@ -352,15 +356,21 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
             onChange={(e) => onScrub(Number(e.target.value))}
             aria-label={copy.scrubAria}
             aria-valuetext={clock(t)}
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[var(--surface-emphasis)]"
+            className="h-11 w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ accentColor: '#FF5C4D' }}
           />
-          <div className="mt-1.5 flex items-center justify-between text-[10px] font-medium text-[var(--text-muted)]">
-            <span>5 PM</span>
-            <span style={{ color: 'var(--accent-warm)' }}>7:15</span>
-            <span>Close</span>
-          </div>
         </div>
+      </div>
+
+      <div role="group" aria-label={copy.scrubAria} data-shift-stops className="mt-2 grid grid-cols-3 gap-1.5">
+        {[SIGNAL_T, RESPONSE_T, MAX_T].map((minute, index) => (
+          <button key={minute} type="button" onClick={() => onScrub(minute)}
+            aria-pressed={Math.round(t) === minute}
+            className="min-h-14 rounded-lg border border-[var(--border-emphasis)] px-1.5 py-2 text-center text-xs leading-snug font-semibold text-[var(--text-primary)] [overflow-wrap:anywhere] hover:border-current focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:bg-[var(--text-primary)] aria-pressed:text-[var(--navy-deep)] sm:text-sm">
+            <bdi className="mb-1 block font-mono text-xs tabular-nums" dir="ltr">{clock(minute)}</bdi>
+            {[gap, response, review][index]}
+          </button>
+        ))}
       </div>
 
       {/* The decision card - the payoff, switching on time + mode */}
@@ -371,26 +381,28 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
           </div>
         ) : mode === 'sundae' ? (
           <motion.div
-            key={nearClose ? 'saved' : 'signal'}
-            initial={{ opacity: 0, y: 8 }}
+            key={nearClose ? 'saved' : responding ? 'response' : 'signal'}
+            initial={reduce ? false : { opacity: 0.85, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
             className="rounded-xl border px-4 py-3"
             style={{ borderColor: 'rgba(255,92,77,0.4)', background: 'rgba(255,92,77,0.08)' }}
           >
             <div className="mb-1 flex items-center gap-2">
-              <span className="inline-block h-2 w-2 rounded-full" style={{ background: nearClose ? '#22C55E' : 'var(--accent-warm)' }} />
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: nearClose ? '#22C55E' : 'var(--accent-warm)' }}>
-                {nearClose ? (copy.savedTitle ?? en.savedTitle) : copy.signalTitle}
+              <span className="inline-block h-2 w-2 rounded-full" style={{ background: nearClose ? 'var(--example-positive)' : 'var(--accent-warm)' }} />
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: nearClose ? 'var(--example-positive)' : 'var(--accent-warm)' }}>
+                {nearClose ? (copy.savedTitle ?? en.savedTitle) : responding ? response : copy.signalTitle}
               </span>
             </div>
-            <p className="text-sm leading-snug text-[var(--text-secondary)]">{nearClose ? (copy.savedBody ?? en.savedBody) : copy.signalBody}</p>
-            {!nearClose && <p className="mt-1.5 text-sm font-semibold text-[var(--text-primary)]">{copy.signalAction}</p>}
+            <p className="text-sm leading-snug text-[var(--text-secondary)]">{nearClose ? (copy.savedBody ?? en.savedBody) : responding
+              ? (locale === 'en' ? 'The manager checked the queue and moved an available server to Section 3. Compare the next service window with the forecast.' : copy.signalAction)
+              : (locale === 'en' ? 'Section 3 is serving 146 covers an hour against a forecast of 178. Labor is at 30%. Check the queue and available staff.' : copy.signalBody)}</p>
+            {!responding && <p className="mt-1.5 text-sm font-semibold text-[var(--text-primary)]">{copy.signalAction}</p>}
           </motion.div>
         ) : (
           <motion.div
             key="old"
-            initial={{ opacity: 0, y: 8 }}
+            initial={reduce ? false : { opacity: 0.85, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
             className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-subtle)] px-4 py-3 opacity-90"
@@ -418,9 +430,9 @@ export function SectionShiftMoment({ embedded = false }: { embedded?: boolean })
   }
 
   return (
-    <section ref={ref} aria-label={copy.eyebrow} className="relative px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+    <section ref={ref} aria-label={copy.eyebrow} className="relative px-4 pb-12 pt-4 sm:px-6 sm:pb-16 lg:px-8">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_30%,rgba(255,92,77,0.06),transparent_62%)]" />
-      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] lg:gap-14">
         <FadeUp>
           <div className="max-w-lg">
             <div className="mb-3.5 flex items-center gap-2.5">

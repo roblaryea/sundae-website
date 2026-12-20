@@ -164,7 +164,7 @@ export function Breadcrumbs({ className = '' }: { className?: string }) {
     'restaurant-task-management': workflow.tasks,
     'restaurant-logbook': workflow.logbook,
     'restaurant-tip-management': workflow.tips,
-    'restaurant365-alternative': workflow.comparison,
+    'restaurant365-alternative': `${workflow.comparison} · Restaurant365`,
   };
   const uiLabels = generatedUiLabels[locale as keyof typeof generatedUiLabels] ?? generatedUiLabels.en;
   const homeLabel =

@@ -27,7 +27,7 @@ import Link from "next/link";
 import { SundaeIcon } from "@/components/icons";
 import { CURRENCIES, CURRENCY_REGIONS, getCurrencySymbol } from "@/lib/currencies";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
-import { type RequiredEnglishLocalizedRecord } from "@/lib/i18n";
+import { getLocalizedPathname, type RequiredEnglishLocalizedRecord } from "@/lib/i18n";
 import { getGeneratedLocalCopy } from "@/lib/generatedLocalCopy";
 import { generatedLocalCopy } from "@/generated-locales/app_tools_daypart_margin_leak_page";
 
@@ -110,10 +110,10 @@ const localizedCopy: RequiredEnglishLocalizedRecord<DaypartCopy> = {
   en: {
     back: "Back to Tools",
     hero: {
-      badge: "INSIGHT-GRADE · LABOR INTELLIGENCE",
+      badge: "LABOR INTELLIGENCE",
       title: "Daypart Margin Leak Estimator",
       description:
-        "Find the daypart bleeding margin from overstaffing. Most labor-cost calculators give you one aggregate %. This one breaks the day into five windows and surfaces the worst offender - with a specific corrective action and annualized impact.",
+        "Compare sales and staffing across five service periods. Test a change in one period to see how it affects the annual estimate.",
     },
     baseline: { title: "Outlet baseline", subtitle: "Per outlet, current operating average." },
     fields: {
@@ -203,11 +203,17 @@ export default function DaypartMarginLeakPage() {
   // Calculation: revenue density per daypart × current staff FTE → identify
   // overstaffing. Output is a RANGE (low → high) using conservative
   // recovery factors, not a single optimistic number.
+  const revenueShare = dayparts.reduce((sum, daypart) => sum + Number(daypart.revenuePct), 0);
+  const balanced = Math.abs(revenueShare - 100) <= 0.5;
   const analysis = useMemo(() => {
     const rev = parseFloat(dailyRevenue) || 0;
     const wage = parseFloat(hourlyLaborCost) || 0;
-    const outlets = parseInt(outletCount) || 1;
-    if (rev <= 0 || wage <= 0) return null;
+    const outlets = Number(outletCount);
+    if (!Number.isSafeInteger(outlets) || outlets < 1) return null;
+    if (rev <= 0 || wage <= 0 || !balanced || dayparts.some(dp =>
+      !dp.revenuePct || !dp.staffFte || Number(dp.staffFte) < 0 ||
+      Number(dp.revenuePct) < 0 || Number(dp.revenuePct) > 100
+    )) return null;
 
     const HOURS_PER_DAYPART: Record<DaypartId, number> = {
       morning: 4.5, lunch: 3.5, afternoon: 2.5, dinner: 5, lateNight: 3,
@@ -258,23 +264,23 @@ export default function DaypartMarginLeakPage() {
       worst,
       outlets,
     };
-  }, [dayparts, dailyRevenue, hourlyLaborCost, outletCount, segmentTargetPct]);
+  }, [balanced, dayparts, dailyRevenue, hourlyLaborCost, outletCount, segmentTargetPct]);
 
-  const fmt = (n: number) => `${symbol}${Math.round(n).toLocaleString()}`;
+  const fmt = (n: number) => `${symbol}${Math.round(n).toLocaleString(locale)}`;
 
   return (
     <div className="min-h-screen bg-[var(--navy-deep)]">
       {/* Hero */}
-      <section className="pt-32 pb-12 px-4 sm:px-6 lg:px-8 border-b border-[var(--border-default)]">
+      <section className="pt-10 lg:pt-16 pb-12 px-4 sm:px-6 lg:px-8 border-b border-[var(--border-default)]">
         <div className="max-w-4xl mx-auto">
           <Link
-            href="/tools"
-            className="inline-flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] mb-6 transition-colors"
+            href={getLocalizedPathname("/tools", locale)}
+            className="inline-flex items-center gap-2 text-sm text-[var(--text-supporting)] hover:text-[var(--text-primary)] mb-6 transition-colors"
           >
             <SundaeIcon name="balance" size="sm" />
             {copy.back}
           </Link>
-          <span className="inline-block text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--warm-coral)] mb-3">
+          <span className="block text-xs font-semibold tracking-[0.14em] uppercase text-[var(--text-warm)] mb-3">
             {copy.hero.badge}
           </span>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--text-primary)] mb-3 text-balance">
@@ -290,24 +296,24 @@ export default function DaypartMarginLeakPage() {
       <section className="py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-8">
           {/* Left column: inputs */}
-          <div className="lg:col-span-3 space-y-6">
-            <div className="rounded-2xl border border-[var(--border-default)] bg-white/[0.02] p-6">
+          <div className="min-w-0 lg:col-span-3 space-y-6">
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-4 sm:p-6">
               <h2 className="text-lg font-bold text-[var(--text-primary)] mb-1">
                 {copy.baseline.title}
               </h2>
-              <p className="text-xs text-[var(--text-muted)] mb-4">
+              <p className="text-sm text-[var(--text-supporting)] mb-4">
                 {copy.baseline.subtitle}
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
                 <div className="col-span-2">
-                  <label htmlFor="daypart-segment" className="block text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="daypart-segment" className="block text-xs font-semibold text-[var(--text-supporting)] uppercase tracking-wider mb-1.5">
                     {copy.fields.segment}
                   </label>
                   <select
                     id="daypart-segment"
                     value={segment}
                     onChange={(e) => setSegment(e.target.value as keyof typeof SEGMENT_TARGETS)}
-                    className="w-full bg-white/[0.04] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
+                    className="w-full bg-[var(--surface-emphasis)] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
                   >
                     {Object.entries(SEGMENT_TARGETS).map(([k, v]) => (
                       <option key={k} value={k}>
@@ -317,14 +323,14 @@ export default function DaypartMarginLeakPage() {
                   </select>
                 </div>
                 <div className="col-span-2">
-                  <label htmlFor="daypart-currency" className="block text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="daypart-currency" className="block text-xs font-semibold text-[var(--text-supporting)] uppercase tracking-wider mb-1.5">
                     {copy.fields.currency}
                   </label>
                   <select
                     id="daypart-currency"
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value)}
-                    className="w-full bg-white/[0.04] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
+                    className="w-full bg-[var(--surface-emphasis)] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
                   >
                     {CURRENCY_REGIONS.map((region) => (
                       <optgroup key={region} label={region}>
@@ -336,77 +342,77 @@ export default function DaypartMarginLeakPage() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label htmlFor="daypart-daily-revenue" className="block text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="daypart-daily-revenue" className="block text-xs font-semibold text-[var(--text-supporting)] uppercase tracking-wider mb-1.5">
                     {copy.fields.dailyRevenue}
                   </label>
                   <div className="flex">
-                    <span className="bg-white/[0.04] border border-[var(--border-default)] border-r-0 rounded-l-lg px-3 py-2 text-sm text-[var(--text-muted)]">
+                    <span className="bg-[var(--surface-emphasis)] border border-[var(--border-default)] border-r-0 rounded-l-lg px-3 py-2 text-sm text-[var(--text-supporting)]">
                       {symbol}
                     </span>
                     <input
                       id="daypart-daily-revenue"
-                      type="number"
+                      type="number" inputMode="decimal"
                       value={dailyRevenue}
                       onChange={(e) => setDailyRevenue(e.target.value)}
-                      className="w-full bg-white/[0.04] border border-[var(--border-default)] rounded-r-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
+                      className="w-full bg-[var(--surface-emphasis)] border border-[var(--border-default)] rounded-r-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
                    />
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="daypart-hourly-labor" className="block text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="daypart-hourly-labor" className="block text-xs font-semibold text-[var(--text-supporting)] uppercase tracking-wider mb-1.5">
                     {copy.fields.hourlyLabor}
                   </label>
                   <div className="flex">
-                    <span className="bg-white/[0.04] border border-[var(--border-default)] border-r-0 rounded-l-lg px-3 py-2 text-sm text-[var(--text-muted)]">
+                    <span className="bg-[var(--surface-emphasis)] border border-[var(--border-default)] border-r-0 rounded-l-lg px-3 py-2 text-sm text-[var(--text-supporting)]">
                       {symbol}
                     </span>
                     <input
                       id="daypart-hourly-labor"
-                      type="number"
+                      type="number" inputMode="decimal"
                       value={hourlyLaborCost}
                       onChange={(e) => setHourlyLaborCost(e.target.value)}
-                      className="w-full bg-white/[0.04] border border-[var(--border-default)] rounded-r-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
+                      className="w-full bg-[var(--surface-emphasis)] border border-[var(--border-default)] rounded-r-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
                    />
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="daypart-outlets" className="block text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="daypart-outlets" className="block text-xs font-semibold text-[var(--text-supporting)] uppercase tracking-wider mb-1.5">
                     {copy.fields.outletCount}
                   </label>
                   <input
                     id="daypart-outlets"
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="1"
                     value={outletCount}
                     onChange={(e) => setOutletCount(e.target.value)}
-                    className="w-full bg-white/[0.04] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
+                    className="w-full bg-[var(--surface-emphasis)] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
                  />
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-default)] bg-white/[0.02] p-6">
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-4 sm:p-6">
               <h2 className="text-lg font-bold text-[var(--text-primary)] mb-1">
                 {copy.breakdown.title}
               </h2>
-              <p className="text-xs text-[var(--text-muted)] mb-4">
+              <p className="text-sm text-[var(--text-supporting)] mb-4">
                 {copy.breakdown.subtitle}
               </p>
               <div className="space-y-2">
                 {dayparts.map((dp, i) => (
-                  <div key={dp.id} className="grid grid-cols-4 gap-2 items-center">
+                  <div key={dp.id} className="grid grid-cols-1 gap-2 border-b border-[var(--border-default)] py-2 sm:grid-cols-4 sm:items-center">
                     <div>
                       <div className="text-sm font-semibold text-[var(--text-primary)]">{copy.dayparts[dp.id]}</div>
-                      <div className="text-[10px] text-[var(--text-muted)]">{dp.hours}</div>
+                      <div className="text-xs text-[var(--text-supporting)]">{dp.hours}</div>
                     </div>
-                    <div className="col-span-3 grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-2 sm:col-span-3">
                       <div className="flex">
                         <label htmlFor={`daypart-${dp.id}-revenue`} className="sr-only">{copy.dayparts[dp.id]} — {copy.placeholders.revPct}</label>
                         <input
                           id={`daypart-${dp.id}-revenue`}
-                          type="number"
+                          type="number" inputMode="decimal"
                           min="0"
                           max="100"
                           value={dp.revenuePct}
@@ -415,10 +421,10 @@ export default function DaypartMarginLeakPage() {
                             next[i] = { ...dp, revenuePct: e.target.value };
                             setDayparts(next);
                           }}
-                          className="w-full bg-white/[0.04] border border-[var(--border-default)] rounded-l-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
+                          className="w-full bg-[var(--surface-emphasis)] border border-[var(--border-default)] rounded-l-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
                           placeholder={copy.placeholders.revPct}
                        />
-                        <span className="bg-white/[0.04] border border-[var(--border-default)] border-l-0 rounded-r-lg px-2 py-2 text-xs text-[var(--text-muted)]">
+                        <span className="bg-[var(--surface-emphasis)] border border-[var(--border-default)] border-l-0 rounded-r-lg px-2 py-2 text-xs text-[var(--text-supporting)]">
                           %
                         </span>
                       </div>
@@ -426,7 +432,7 @@ export default function DaypartMarginLeakPage() {
                         <label htmlFor={`daypart-${dp.id}-staff`} className="sr-only">{copy.dayparts[dp.id]} — {copy.placeholders.fte}</label>
                         <input
                           id={`daypart-${dp.id}-staff`}
-                          type="number"
+                          type="number" inputMode="decimal"
                           min="0"
                           step="0.5"
                           value={dp.staffFte}
@@ -435,10 +441,10 @@ export default function DaypartMarginLeakPage() {
                             next[i] = { ...dp, staffFte: e.target.value };
                             setDayparts(next);
                           }}
-                          className="w-full bg-white/[0.04] border border-[var(--border-default)] rounded-l-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
+                          className="w-full bg-[var(--surface-emphasis)] border border-[var(--border-default)] rounded-l-lg px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--warm-coral)]"
                           placeholder={copy.placeholders.fte}
                        />
-                        <span className="bg-white/[0.04] border border-[var(--border-default)] border-l-0 rounded-r-lg px-2 py-2 text-xs text-[var(--text-muted)]">
+                        <span className="bg-[var(--surface-emphasis)] border border-[var(--border-default)] border-l-0 rounded-r-lg px-2 py-2 text-xs text-[var(--text-supporting)]">
                           FTE
                         </span>
                       </div>
@@ -450,33 +456,38 @@ export default function DaypartMarginLeakPage() {
           </div>
 
           {/* Right column: results */}
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2" aria-live="polite">
+            <p role="status" className="mb-4 flex items-center justify-between gap-2 border-b border-[var(--border-emphasis)] pb-4 font-medium">
+              {copy.placeholders.revPct}
+              <bdi className={balanced ? 'text-[var(--text-primary)]' : 'text-[var(--text-warm)]'}>{revenueShare.toLocaleString(locale)}% / 100%</bdi>
+            </p>
+            {!analysis && <p className="text-[var(--text-supporting)]">{balanced ? copy.baseline.subtitle : copy.breakdown.subtitle}</p>}
             {analysis && (
               <div className="lg:sticky lg:top-32 space-y-4">
                 <div className="rounded-2xl border-2 border-[var(--warm-coral)]/40 bg-gradient-to-br from-[var(--warm-coral)]/8 to-transparent p-6">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--warm-coral)] mb-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-warm)] mb-2">
                     {copy.results.recoverableTitle}
                   </p>
                   <div className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] tabular-nums mb-1">
-                    {fmt(analysis.annualLeakLow)} <span className="text-base text-[var(--text-muted)] font-medium">{copy.results.to}</span> {fmt(analysis.annualLeakHigh)}
+                    {fmt(analysis.annualLeakLow)} <span className="text-base text-[var(--text-supporting)] font-medium">{copy.results.to}</span> {fmt(analysis.annualLeakHigh)}
                   </div>
-                  <div className="text-xs text-[var(--text-muted)] leading-relaxed">
+                  <div className="text-xs text-[var(--text-supporting)] leading-relaxed">
                     {analysis.outlets > 1
                       ? tpl(copy.results.multiOutlet, { outlets: analysis.outlets, mid: fmt(analysis.annualLeakPerOutletMid), days: OPERATING_DAYS })
                       : tpl(copy.results.singleOutlet, { days: OPERATING_DAYS })}
                   </div>
-                  <p className="text-[10px] text-[var(--text-muted)] italic mt-2 leading-snug">
+                  <p className="text-xs text-[var(--text-supporting)] italic mt-2 leading-snug">
                     {tpl(copy.results.assumes, { low: Math.round(RECOVERY_FACTOR_LOW * 100), high: Math.round(RECOVERY_FACTOR_HIGH * 100) })}
                   </p>
                 </div>
 
                 {/* Daypart heatmap */}
-                <div className="rounded-2xl border border-[var(--border-default)] bg-white/[0.02] p-5">
+                <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-5">
                   <h3 className="text-sm font-bold text-[var(--text-primary)] mb-3">
                     {copy.heatmap.title}
                   </h3>
                   <div className="space-y-2">
-                    {analysis.rows.map((r) => {
+                    {[...analysis.rows].sort((a, b) => b.identifiedOverspend - a.identifiedOverspend).map((r) => {
                       const maxLeak = Math.max(...analysis.rows.map((x) => x.identifiedOverspend), 1);
                       const widthPct = (r.identifiedOverspend / maxLeak) * 100;
                       const isWorst = r.id === analysis.worst?.id && r.identifiedOverspend > 0;
@@ -484,20 +495,20 @@ export default function DaypartMarginLeakPage() {
                       const recoverableMid = (r.recoverableLow + r.recoverableHigh) / 2;
                       return (
                         <div key={r.id}>
-                          <div className="flex justify-between text-[11px] mb-0.5">
-                            <span className={isWorst ? "text-red-300 font-semibold" : "text-[var(--text-secondary)]"}>
+                          <div className="flex justify-between text-xs mb-0.5">
+                            <span className={isWorst ? "text-red-300 [html.light_&]:text-red-900 font-semibold" : "text-[var(--text-secondary)]"}>
                               {copy.dayparts[r.id]}
                             </span>
-                            <span className="text-[var(--text-muted)] tabular-nums">
+                            <span className="text-[var(--text-supporting)] tabular-nums">
                               {tpl(copy.heatmap.perDay, { amt: fmt(recoverableMid) })}
                             </span>
                           </div>
-                          <div className="h-1.5 rounded-full bg-white/[0.04] overflow-hidden">
+                          <div className="h-1.5 rounded-full bg-[var(--surface-emphasis)] overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all ${
                                 isWorst ? "bg-red-400" : "bg-[var(--warm-coral)]/70"
                               }`}
-                              style={{ width: `${Math.max(2, widthPct)}%` }}
+                              style={{ width: `${widthPct}%` }}
                            />
                           </div>
                         </div>
@@ -510,28 +521,28 @@ export default function DaypartMarginLeakPage() {
                 {analysis.worst && analysis.worst.identifiedOverspend > 0 && (
                   <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.04] p-5">
                     <div className="flex items-center gap-2 mb-2">
-                      <SundaeIcon name="speed" size="sm" className="text-emerald-300" />
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
+                      <SundaeIcon name="speed" size="sm" className="text-emerald-300 [html.light_&]:text-emerald-900" />
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300 [html.light_&]:text-emerald-900">
                         {copy.recommend.label}
                       </p>
                     </div>
                     <p className="text-sm text-[var(--text-primary)] leading-relaxed mb-3">
                       {interpolateNodes(copy.recommend.body, {
-                        daypart: <strong className="text-emerald-200">{copy.dayparts[analysis.worst.id]}</strong>,
+                        daypart: <strong className="text-emerald-200 [html.light_&]:text-emerald-900">{copy.dayparts[analysis.worst.id]}</strong>,
                         pct: Math.round(segmentTargetPct * 100),
                         segment: copy.segments[segment],
-                        fteHours: <strong className="text-emerald-200">{Math.ceil(analysis.worst.trimmableFteHours)}</strong>,
-                        range: <strong className="text-emerald-200">{fmt(analysis.worst.recoverableLow * 7)}-{fmt(analysis.worst.recoverableHigh * 7)}</strong>,
+                        fteHours: <strong className="text-emerald-200 [html.light_&]:text-emerald-900">{Math.ceil(analysis.worst.trimmableFteHours)}</strong>,
+                        range: <strong className="text-emerald-200 [html.light_&]:text-emerald-900">{fmt(analysis.worst.recoverableLow * 7)}-{fmt(analysis.worst.recoverableHigh * 7)}</strong>,
                       })}
                     </p>
-                    <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+                    <p className="text-xs text-[var(--text-supporting)] leading-relaxed">
                       {copy.recommend.note}
                     </p>
                   </div>
                 )}
 
                 <BookDemoButton
-                  href="/demo"
+                  href={getLocalizedPathname("/demo", locale)}
                   variant="primary"
                   className="w-full"
                   trackingLabel="book_demo_daypart_margin_tool"
@@ -546,7 +557,7 @@ export default function DaypartMarginLeakPage() {
       {/* Footnote */}
       <section className="px-4 sm:px-6 lg:px-8 pb-16">
         <div className="max-w-4xl mx-auto rounded-xl border border-[var(--border-default)] bg-white/[0.015] p-4">
-          <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+          <p className="text-xs text-[var(--text-supporting)] leading-relaxed">
             <strong className="text-[var(--text-secondary)]">{copy.footnoteLabel}</strong>{" "}
             {tpl(copy.footnote, {
               low: Math.round(RECOVERY_FACTOR_LOW * 100),

@@ -349,3 +349,15 @@ test('shared solution CTAs expose stable conversion labels and context', () => {
   assert.match(source, /trackingMetadata=\{\{ section: "hero", destination: primaryCtaHref \}\}/)
   assert.match(source, /trackingMetadata=\{\{ section: "closing", destination: ctaButtonHref \}\}/)
 })
+
+test('the public catalogue cited in llms.txt is the only API crawl exception', async () => {
+  const { default: robots } = await import('../src/app/robots.ts')
+  const { rules, sitemap } = robots()
+  assert.equal(rules.userAgent, '*')
+  assert.deepEqual(rules.allow, ['/', '/api/pricing/catalog$'])
+  assert.ok(rules.disallow.includes('/api/'))
+  assert.ok(sitemap.endsWith('/sitemap.xml'))
+  const llms = fs.readFileSync(path.join(root, 'public/llms.txt'), 'utf8')
+  const urls = [...llms.matchAll(/https:\/\/www\.sundae\.io(\/api\/[^)\s]+)/g)]
+  assert.deepEqual([...new Set(urls.map(match => match[1]))], ['/api/pricing/catalog'])
+})

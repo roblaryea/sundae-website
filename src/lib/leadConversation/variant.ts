@@ -1,7 +1,7 @@
 /**
  * Classic form vs guided booking split (spec 6.6, decision D4).
  *
- *   NEXT_PUBLIC_GUIDED_BOOKING           off (default when unset) | split | on
+ *   NEXT_PUBLIC_GUIDED_BOOKING           off | split | on (default when unset)
  *   NEXT_PUBLIC_GUIDED_BOOKING_SURFACES  comma list of demo,contact,get-started (default: all)
  *
  * In `split`, a visitor is assigned once on the client and kept in that
@@ -24,6 +24,7 @@ export const LEAD_VARIANT_COOKIE_MAX_AGE = 60 * 60 * 24 * 90;
 
 export function parseGuidedBookingMode(raw: string | undefined | null): GuidedBookingMode {
   const value = (raw ?? '').trim().toLowerCase();
+  if (!value) return 'on';
   return value === 'split' || value === 'on' ? value : 'off';
 }
 

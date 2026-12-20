@@ -1,7 +1,10 @@
 "use client";
 
 import { FadeUp } from "@/components/ui/PageAnimations";
-import { SundaeIcon, type SundaeIconName } from "@/components/icons";
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
+import supportCopy from '@/content/support-system.json';
+import { getLocalizedPathname } from '@/lib/i18n';
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/components_home_sections_SectionTrustStrip'
@@ -63,11 +66,10 @@ const localizedCopy: Record<"en" | "ar" | "fr" | "es", LocalizedCopy> = {
   },
 };
 
-const icons: SundaeIconName[] = ["support", "report", "integration", "speed", "balance", "data"];
-
 export function SectionTrustStrip() {
   const { locale } = useWebsiteI18n();
   const copy = localizedCopy[locale as keyof typeof localizedCopy] ?? getGeneratedLocalCopy(localizedCopy, generatedLocalCopy.localizedCopy, locale) ?? localizedCopy.en;
+  const support = supportCopy[locale as keyof typeof supportCopy];
 
   return (
     <section aria-labelledby="trust-headline" className="relative -mt-6 sm:-mt-10 pt-0 pb-16 px-4 sm:px-6 lg:px-8">
@@ -78,21 +80,21 @@ export function SectionTrustStrip() {
           {/* Trust/enterprise section: its eyebrow opts into the warm-olive trust
               tone rather than the default muted label. */}
           <p className="eyebrow mb-3 !text-[var(--trust)]">{copy.eyebrow}</p>
-          <h3 id="trust-headline" className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] text-balance">
+          <h2 id="trust-headline" className="section-h2 text-[var(--text-primary)] text-balance">
             {copy.headline}
-          </h3>
+          </h2>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-supporting)]">{support.aSharedBody}</p>
         </FadeUp>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5 max-w-6xl mx-auto">
-          {copy.items.map((item, i) => (
-            <div key={item.title} className="text-center p-4 rounded-xl bg-white/[0.025] border border-[var(--border-default)] hover:border-[var(--trust-border)] transition-colors">
-              <div className="inline-flex w-9 h-9 rounded-lg bg-[var(--trust-bg)] border border-[var(--trust-border)] items-center justify-center mb-2.5">
-                <SundaeIcon name={icons[i] ?? "data"} size="sm" className="text-[var(--trust)]" />
-              </div>
-              <div className="font-display text-sm font-bold text-[var(--text-primary)] mb-1 leading-tight">{item.title}</div>
-              <div className="text-[11px] text-[var(--text-muted)] leading-snug">{item.supporting}</div>
-            </div>
+        <ul className="mx-auto grid max-w-2xl grid-cols-3 border-y border-[var(--border-default)]">
+          {[copy.items[0], copy.items[1], copy.items[4]].map(item => (
+            <li key={item.title} className="px-3 py-5 text-center text-sm font-semibold leading-relaxed text-[var(--text-primary)]">{item.title}</li>
           ))}
+        </ul>
+        <div className="mt-6 text-center">
+          <Link href={getLocalizedPathname('/security', locale)} className="inline-flex min-h-11 items-center gap-2 border-b border-[var(--text-muted)] font-semibold text-[var(--text-primary)] hover:text-[var(--service-accent)]">
+            {support.securityCta}<ArrowUpRight size={18} aria-hidden className="rtl:-scale-x-100" />
+          </Link>
         </div>
       </div>
     </section>

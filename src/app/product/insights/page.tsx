@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductFilm } from "@/components/product/ProductStory";
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import buyerFeatureCopy from '@/content/buyer-feature-details/insights.json';
@@ -712,7 +713,7 @@ export default function InsightsPage() {
       <section className="theme-hero-surface pt-32 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
@@ -720,7 +721,7 @@ export default function InsightsPage() {
           </motion.div>
 
           <motion.h1
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
             className="hero-h1 text-[var(--text-primary)] mb-6"
@@ -729,7 +730,7 @@ export default function InsightsPage() {
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
             className="body-xl text-[var(--text-supporting)] mb-8 max-w-3xl mx-auto"
@@ -738,7 +739,7 @@ export default function InsightsPage() {
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
             className="flex flex-col sm:flex-row gap-4 justify-center"
@@ -753,46 +754,19 @@ export default function InsightsPage() {
             </Button>
           </motion.div>
 
-          {/* Module Categories Grid */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-            className="mt-16"
-          >
-            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 max-w-4xl mx-auto">
-              {[
-                { icon: "chart" as SundaeIconName, label: ui.categories[0] },
-                { icon: "labor" as SundaeIconName, label: ui.categories[1] },
-                { icon: "insights" as SundaeIconName, label: ui.categories[2] },
-                { icon: "cost" as SundaeIconName, label: ui.categories[3] },
-                { icon: "marketing" as SundaeIconName, label: ui.categories[4] },
-                { icon: "reservations" as SundaeIconName, label: ui.categories[5] },
-                { icon: "finance" as SundaeIconName, label: ui.categories[6] },
-                { icon: "risk" as SundaeIconName, label: ui.categories[7] },
-                { icon: "delivery" as SundaeIconName, label: ui.categories[8] },
-                { icon: "success" as SundaeIconName, label: ui.categories[9] },
-                { icon: "operators" as SundaeIconName, label: ui.categories[10] },
-                { icon: "integration" as SundaeIconName, label: ui.categories[11] }
-              ].map((item, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.3, delay: 0.6 + (index * 0.05) }}
-                  className="bg-[var(--navy-deep)] rounded-xl p-3 text-center border border-[var(--border-default)] hover:border-white/[0.1] transition-colors"
-                >
-                  <div className="w-9 h-9 mx-auto mb-1.5 bg-[#FF5C4D]/10 rounded-lg flex items-center justify-center">
-                    <SundaeIcon name={item.icon} size="sm" className="text-[#FF5C4D]" />
-                  </div>
-                  <p className="text-[11px] font-medium text-[var(--text-supporting)]">{item.label}</p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
         </div>
       </section>
 
+      <ProductFilm id="sales" />
+      <nav aria-label={ui.modulesTitle} className="mx-auto mb-12 grid max-w-6xl gap-x-8 px-5 sm:grid-cols-2 lg:grid-cols-3">
+        {modules.map((item, index) => (
+          <a href={`#insight-${index + 1}`} key={item.name}
+            className="flex min-h-14 items-center gap-3 border-t border-[var(--border-default)] py-3 font-medium text-[var(--text-primary)] hover:underline underline-offset-4">
+            <SundaeIcon name={item.icon} size="sm" className="text-[var(--text-warm)]" />
+            {item.name}
+          </a>
+        ))}
+      </nav>
       <CoreCoverageNote locale={locale} />
 
       {/* Who It's For */}
@@ -834,12 +808,9 @@ export default function InsightsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {modules.map((module, index) => (
               <motion.div
+                id={`insight-${index + 1}`}
                 key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.04 }}
-                className="h-full bg-[var(--navy-deep)] rounded-2xl border border-[var(--border-default)] p-6 hover:border-white/[0.1] transition-colors"
+                className="scroll-mt-28 h-full bg-[var(--navy-deep)] rounded-2xl border border-[var(--border-default)] p-6 hover:border-white/[0.1] transition-colors"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className="w-10 h-10 bg-[#FF5C4D]/10 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -850,7 +821,7 @@ export default function InsightsPage() {
                   </span>
                 </div>
                 <h3 className="text-base font-semibold text-[var(--text-primary)] mb-1">{module.name}</h3>
-                <p className="text-xs font-medium text-[var(--text-secondary)] mb-2">{module.headline}</p>
+                <p className="text-sm font-medium text-[var(--text-secondary)] mb-2">{module.headline}</p>
                 <p className="text-sm text-[var(--text-supporting)] leading-relaxed mb-4">
                   {module.description}
                 </p>
@@ -940,11 +911,16 @@ export default function InsightsPage() {
      />
 
       {/* Product gallery - Insights surfaces in detail */}
-      <SectionProductGallery
+      <details className="mx-auto mb-12 max-w-6xl px-5">
+        <summary className="cursor-pointer border-y border-[var(--border-default)] py-5 text-lg font-medium text-[var(--text-primary)]">
+          {galleryHeading("insights", locale).title}
+        </summary>
+        <SectionProductGallery
         productFilter="/insights"
         hideFilter
         headingOverride={galleryHeading("insights", locale)}
      />
+      </details>
 
       {/* CTA Band - warm cream closer (matches the shared PageCTA scheme) */}
       <section className="relative overflow-hidden py-24 px-4 sm:px-6 lg:px-8" style={{ background: 'var(--cream)', color: 'var(--ink)' }}>

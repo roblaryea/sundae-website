@@ -9,6 +9,8 @@ import React, { useRef, useState, useEffect, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { useWebsiteI18n } from '@/components/i18n/LocaleProvider';
+import { MessageCircle } from 'lucide-react';
+import { useChatLabel } from '@/lib/leadConversation/modeLabels';
 import { COUNTRY_CODES } from '@/lib/countryCodes';
 import accessibilityLabels from '@/content/accessibility-labels.json';
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
@@ -32,6 +34,7 @@ interface LeadCaptureFormProps {
   pricingIntent?: PricingIntent;
   /** Answers carried over from guided booking ("Use the classic form"). */
   initialValues?: Partial<LeadFormValues>;
+  onSwitchToGuided?: (values: LeadFormValues, started: boolean) => void;
   /** Experiment context added to every lead_form_* event. */
   analytics?: { variant: LeadVariant; surface: LeadSurface; startRecorded?: boolean };
 }
@@ -242,6 +245,7 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({
   className = '',
   pricingIntent,
   initialValues,
+  onSwitchToGuided,
   analytics,
 }) => {
   const { locale } = useWebsiteI18n();
@@ -262,6 +266,14 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({
   const fieldRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const submissionKeyRef = useRef<string>(globalThis.crypto.randomUUID());
   const formStartedRef = useRef(!!analytics?.startRecorded);
+  const modeButton = useRef<HTMLButtonElement>(null);
+
+  // Restore keyboard focus after replacing chat, without opening a soft keyboard.
+  useEffect(() => {
+    if (!initialValues || !modeButton.current) return;
+    modeButton.current.focus({ preventScroll: true });
+    modeButton.current.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+  }, [initialValues]);
 
   useEffect(() => {
     if (!messageEdited) {
@@ -436,11 +448,19 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({
     `w-full rounded-lg border-2 px-4 py-3 outline-none transition-all duration-200 focus:ring-2 ${
       hasError
         ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
-        : 'border-white/[0.1] bg-[var(--surface-subtle)] text-[var(--text-primary)] focus:border-[#FF5C4D] focus:ring-[#FF5C4D]/20'
+        : 'border-[var(--border-emphasis)] bg-[var(--surface-subtle)] text-[var(--text-primary)] focus:border-[#FF5C4D] focus:ring-[#FF5C4D]/20'
     }`;
 
   return (
     <div className={`max-w-2xl mx-auto ${className}`}>
+      {onSwitchToGuided && (
+        <button ref={modeButton} type="button" data-lead-mode="guided" disabled={isSubmitting}
+          onClick={() => onSwitchToGuided(formData, formStartedRef.current)}
+          className="mb-5 scroll-mt-24 inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-emphasis)] bg-[var(--surface-subtle)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-hover)]">
+          <MessageCircle size={16} aria-hidden />
+          {useChatLabel[locale as keyof typeof useChatLabel]}
+        </button>
+      )}
       <form
         onSubmit={handleSubmit}
         onFocusCapture={(event) => {
@@ -610,11 +630,11 @@ export const LeadCaptureForm: React.FC<LeadCaptureFormProps> = ({
         </div>
 
         <div ref={(el) => { fieldRefs.current.message = el; }}>
-          <label htmlFor="message" className="mb-2 block text-sm font-semibold text-[var(--text-primary)]">
+          <label htmlFor="lead-message" className="mb-2 block text-sm font-semibold text-[var(--text-primary)]">
             {copy.labels.message} <span className="text-red-500">*</span>
           </label>
           <textarea
-            id="message"
+            id="lead-message"
             name="message"
             value={formData.message}
             onChange={handleChange}

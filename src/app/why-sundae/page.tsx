@@ -8,6 +8,8 @@ import { ArrowUpRight } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { OperatingCTA } from '@/components/product/OperatingCTA'
 import { ThemedShot } from '@/components/ui/ThemedShot'
+import { shiftCopy } from '@/components/home/shiftCopy'
+import { getCustomerStories } from '@/content/customer-stories'
 import { useWebsiteI18n } from '@/components/i18n/LocaleProvider'
 import { getLocalizedPathname } from '@/lib/i18n'
 import { getCommercialCopy } from '@/lib/pricing/commercialCopy'
@@ -32,6 +34,8 @@ export default function WhySundaePage() {
   const commercial = getCommercialCopy(locale)
   const workflow = operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy]
   const href = (path: string) => getLocalizedPathname(path, locale)
+  const [relatedStory] = getCustomerStories(locale)
+  const notes = shiftCopy[locale as keyof typeof shiftCopy]
   const reasons = [
     { body: story.workReason, path: '/product', link: 'Sundae Core + Sundae Crew' },
     { body: story.contextReason, path: '/product/watchtower', link: 'Watchtower' },
@@ -40,22 +44,32 @@ export default function WhySundaePage() {
 
   return (
     <div className={`search-brand-page min-h-screen overflow-x-clip bg-[var(--navy-deep)] ${styles.page}`}>
-      <section className="brand-editorial-wash px-6 pb-12 pt-16 sm:pt-20 lg:px-8" data-why-opening>
-        <div className="mx-auto max-w-6xl">
-          <div className={`${styles.entrance} mx-auto max-w-4xl text-center`}>
+      <section className="px-5 py-10 sm:py-16 lg:px-8" data-why-opening>
+        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className={styles.entrance}>
             <p className="eyebrow mb-5">{proof.whySundae}</p>
-            <h1 className="font-display text-[clamp(2.6rem,5.5vw,5rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-[var(--text-primary)] text-balance">
-              {copy.whyTop}<br /><em className="font-semibold text-[var(--text-warm)]">{copy.whyAccent}</em>
+            <h1 className="font-display text-[clamp(2.4rem,5.3vw,4.7rem)] leading-[1.06] tracking-[-0.03em] text-[var(--text-primary)] text-balance rtl:leading-snug rtl:tracking-normal">
+              {copy.whyTop}<br /><em className="text-[var(--text-warm)] rtl:not-italic">{copy.whyAccent}</em>
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[var(--text-supporting)] sm:text-lg">{opening.whyDescription}</p>
-            <div className="mt-7 flex flex-wrap justify-center gap-4">
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--text-supporting)] sm:text-lg">{opening.whyDescription}</p>
+            <div className="mt-7 flex flex-wrap gap-4">
               <BookDemoButton variant="cta" size="lg" href={href('/demo')} trackingLabel="why_sundae_hero_walkthrough" />
               <Button variant="outline-light" size="lg" href={href('/results')}>{shared.proofLink}</Button>
             </div>
           </div>
-          <figure className={`${styles.productReveal} mx-auto mt-12 max-w-5xl`}>
-            <ThemedShot dark="/images/product/2026-fresh/recovery-brief-dark.png" light="/images/product/2026-fresh/recovery-brief.png" alt={copy.proofTitle} width={1600} height={1000} priority framed sizes="(max-width: 1024px) 100vw, 1024px" />
-            <figcaption className="mt-4 text-center text-xs leading-relaxed text-[var(--text-muted)]">{proof.disclosure}</figcaption>
+          <figure className={`${styles.productReveal} overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--surface-faint)]`}>
+            <div className="relative aspect-[2/1]">
+              <Image src="/images/editorial/floor-rush.jpg" fill alt="" priority sizes="(max-width: 1023px) 100vw, 540px" className="object-cover" />
+            </div>
+            <ol className="divide-y divide-[var(--border-default)] px-5 sm:px-7">
+              {['19:15', '19:19', '19:35'].map((time, i) => (
+                <li key={time} className="grid grid-cols-[auto_1fr] items-baseline gap-5 py-4">
+                  <time dir="ltr" className="font-semibold tabular-nums text-[var(--text-warm)]">{time}</time>
+                  <p className="text-[var(--text-primary)]">{notes[i]}</p>
+                </li>
+              ))}
+            </ol>
+            <figcaption className="px-5 pb-5 text-sm text-[var(--text-supporting)] sm:px-7">{workflow.brand.illustrationDisclosure}</figcaption>
           </figure>
         </div>
       </section>
@@ -71,7 +85,22 @@ export default function WhySundaePage() {
               <Link href={href(reason.path)} className={`${styles.link} brand-action-link mt-5 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4`}>{reason.link}<ArrowUpRight aria-hidden className="h-4 w-4 rtl:-scale-x-100" /></Link>
             </article>)}
           </div>
-          <p className="mt-8 max-w-4xl text-xs leading-relaxed text-[var(--text-muted)]">{commercial.watchtowerEligibility}</p>
+          <p className="mt-8 max-w-4xl text-sm leading-relaxed text-[var(--text-supporting)]">{commercial.watchtowerEligibility}</p>
+          <div className="mt-14 grid items-center gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
+            <figure className="min-w-0">
+              <ThemedShot dark="/images/product/2026-fresh/recovery-brief-dark.png" light="/images/product/2026-fresh/recovery-brief.png"
+                alt={copy.proofTitle} width={1600} height={1000} className="h-auto w-full rounded-xl border border-[var(--border-default)]" />
+              <figcaption className="mt-4 text-sm text-[var(--text-supporting)]">{proof.disclosure}</figcaption>
+            </figure>
+            <div>
+              <p className="eyebrow">{relatedStory.segment}</p>
+              <h3 className="my-4 font-display text-3xl leading-tight">{relatedStory.challenge}</h3>
+              <p className="text-[var(--text-supporting)]">{relatedStory.description}</p>
+              <Link href={`${href('/results')}#${relatedStory.id}`} className={`${styles.link} brand-action-link mt-4 inline-flex min-h-11 items-center gap-3 font-semibold underline underline-offset-4`}>
+                {shared.proofLink} <ArrowUpRight aria-hidden size={18} className="rtl:-scale-x-100" />
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -109,7 +138,7 @@ export default function WhySundaePage() {
       </section>
       <OperatingCTA title={opening.demoTitle} description={commercial.sampleWalkthrough}>
         <BookDemoButton variant="cta" size="lg" href={href('/demo')} trackingLabel="why_sundae_closing_walkthrough" />
-        <Button variant="outline-ink" size="lg" href={href('/restaurant365-alternative')}>{workflow.links.comparison}</Button>
+        <Button variant="outline-ink" size="lg" href={href('/restaurant365-alternative')}>{workflow.links.comparison} · Restaurant365</Button>
       </OperatingCTA>
     </div>
   )

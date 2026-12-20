@@ -1,4 +1,6 @@
-import { getLocalizedPathname, type WebsiteLocale } from '@/lib/i18n'
+import { PRICING_URL } from '@/lib/urls'
+import { Button } from '@/components/ui/Button'
+import type { WebsiteLocale } from '@/lib/i18n'
 import { getCommercialCopy } from '@/lib/pricing/commercialCopy'
 
 export function CoreCoverageNote({ locale, foresight = false }: { locale: WebsiteLocale; foresight?: boolean }) {
@@ -14,7 +16,10 @@ export function CoreCoverageNote({ locale, foresight = false }: { locale: Websit
             <p>{copy.packageScope}</p>
             <p className="text-sm">{copy.coreUsageNote}</p>
           </>}
-          <a href={`${getLocalizedPathname('/core', locale)}#packages`} className="brand-action-link inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{copy.comparePackages} →</a>
+          <Button href={PRICING_URL} variant="outline-light" size="md" trackingLabel="compare_packages_coverage"
+            trackingMetadata={{ section: "coverage", destination: PRICING_URL }}>
+            {copy.comparePackages}
+          </Button>
         </div>
       </div>
     </section>

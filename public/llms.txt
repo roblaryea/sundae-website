@@ -115,9 +115,11 @@ Crew tasks, checklists and the operational shift logbook require Crew Operations
 Crew products and bundles use first-location prices plus additional-location bands. Implementation, integration scope, taxes, support, payment schedule and optional extensions affect the comparison.
 
 - [Current pricing calculator](https://pricing.sundae.io): Authoritative current estimate for the selected products and locations
-- [Active public pricing catalogue](https://www.sundae.io/api/pricing/catalog): Published database catalogue version, current list rates and included module IDs
+- [Public pricing for new agreements](https://www.sundae.io/api/pricing/catalog): Current estimate rates, setup terms and included modules for new agreements
 
-Website list-price examples are reviewed snapshots, not contractual quotes. The active database catalogue and scoped estimate take precedence over an old cached rate card or backend fallback configuration. No saving versus Restaurant365 is established by a headline price comparison; request matching scope from both providers.
+Core Foundation starts at $595 per month for one site with $495 one-time setup. For new agreements, three months of base access start at signing and include setup time. Up to 10 sites are included, or 20 with approval. Crew Starter is limited to five. Eligible add-ons and additional sites cost half price during launch. Customers who opt in begin a 12-month paid term in month four. Existing contracts keep their agreed terms.
+
+Use the calculator for the current estimate and the signed order for final terms. No saving versus Restaurant365 is established by a headline price comparison; request matching scope from both providers.
 
 Crew Pay supports gross-to-net calculation across 36+ ISO countries with versioned country rules, payslips and reviewed statutory exports. Filing and payment handoffs depend on the country and provider; calculation support does not imply automatic filing or disbursement everywhere.
 

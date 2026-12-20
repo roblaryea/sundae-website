@@ -26,7 +26,7 @@ export default function Page() {
       copy={mergeGeneratedCopy(copy, buyerBodyCopy[locale as keyof typeof buyerBodyCopy].payroll)}
       heroVisual={
         <PhoneCarousel
-          screenBg="#020617"
+          screenBg="var(--phone-bg)"
           time="3:00"
           screens={[
             <CrewPayrollMobile key="pay" />,

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { SundaeIcon } from "@/components/icons";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
-import { type RequiredEnglishLocalizedRecord } from '@/lib/i18n';
+import { getLocalizedPathname, type RequiredEnglishLocalizedRecord } from '@/lib/i18n';
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_tools_benchmark_readiness_page'
 
@@ -152,13 +152,12 @@ export default function BenchmarkReadinessPage() {
     kpiTracking: "",
     teamAlignment: "",
   });
-  const [result, setResult] = useState<{ score: number; level: string; recommendations: string[] } | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   const calculate = () => {
     const values = Object.values(responses).map((v) => parseInt(v));
     if (values.some((v) => isNaN(v))) {
-      alert(copy.errors.missing);
-      return;
+      return { error: copy.errors.missing, result: null };
     }
 
     const totalScore = values.reduce((sum, v) => sum + v, 0);
@@ -182,100 +181,114 @@ export default function BenchmarkReadinessPage() {
       recommendations = copy.recSets.foundation;
     }
 
-    setResult({ score, level, recommendations });
+    return { result: { score, level, recommendations }, error: null };
   };
+  const { result, error } = submitted ? calculate() : { result: null, error: null };
 
   return (
-    <div className="min-h-screen bg-[var(--navy-deep)] py-32 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[var(--navy-deep)] pt-10 lg:pt-16 pb-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-        <Link href="/tools" className="inline-flex items-center text-[#FF8473] hover:text-[#FF8473] mb-6">
+        <Link href={getLocalizedPathname("/tools", locale)} className="inline-flex items-center text-[var(--text-warm)] hover:underline mb-6">
           ← {copy.back}
         </Link>
 
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center space-x-2 bg-green-500/20 text-green-400 px-4 py-2 rounded-full text-sm font-medium mb-6">
+        <div className="mb-9">
+          <div className="inline-flex items-center gap-2 text-[var(--text-warm)] text-sm font-semibold mb-5">
             <SundaeIcon name="chart" size="md" />
             <span>{copy.hero.badge}</span>
           </div>
-          <h1 className="hero-h1 text-[var(--text-primary)] mb-4">{copy.hero.title}</h1>
+          <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-tight text-[var(--text-primary)] mb-4">{copy.hero.title}</h1>
           <p className="body-xl text-[var(--text-supporting)]">{copy.hero.description}</p>
         </div>
 
-        <Card variant="elevated" className="mb-8">
-          <CardHeader>
-            <CardTitle>{copy.form.title}</CardTitle>
-            <CardDescription>{copy.form.description}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-8">
-              {copy.questions.map((q, index) => (
-                <div key={q.id}>
-                  <label className="block text-sm font-medium text-[var(--text-primary)] mb-3">
-                    {index + 1}. {q.question}
-                  </label>
-                  <div className="space-y-2">
-                    {q.options.map((option) => (
-                      <label key={option.value} className="flex items-center space-x-3 p-3 border border-[var(--border-default)] rounded-lg hover:bg-[var(--surface-faint)] cursor-pointer">
-                        <input
-                          type="radio"
-                          name={q.id}
-                          value={option.value}
-                          checked={responses[q.id] === option.value}
-                          onChange={(e) => setResponses({ ...responses, [q.id]: e.target.value })}
-                          className="w-4 h-4 text-[#FF8473]"
-                       />
-                        <span className="text-[var(--text-secondary)]">{option.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              ))}
-
-              <Button onClick={calculate} variant="primary" size="lg" className="w-full mt-6">
-                {copy.form.button}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {result && (
-          <Card variant="elevated" className="border-l-4 border-[#FF5C4D]">
+        <form noValidate onSubmit={event => {
+          event.preventDefault();
+          setSubmitted(true);
+          requestAnimationFrame(() => document.getElementById('calculator-output')?.focus());
+        }}>
+          <Card variant="elevated" className="mb-8">
             <CardHeader>
-              <CardTitle>{copy.results.title}</CardTitle>
+              <CardTitle>{copy.form.title}</CardTitle>
+              <CardDescription>{copy.form.description}</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="bg-[rgba(255,92,77,0.1)] rounded-lg p-6 text-center">
-                <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.overall}</div>
-                <div className="text-5xl font-bold text-[#FF8473] mb-2">{result.score}%</div>
-                <div className="text-xl font-semibold text-[var(--text-primary)]">{result.level}</div>
+            <CardContent>
+              <div className="mb-6 flex items-center gap-4">
+                <progress className="h-2 w-full accent-[var(--accent-warm)]" aria-label={copy.form.title} value={Object.values(responses).filter(Boolean).length} max={copy.questions.length} />
+                <span className="shrink-0 text-sm tabular-nums">{Object.values(responses).filter(Boolean).length} / {copy.questions.length}</span>
               </div>
+              <div className="space-y-8">
+                {copy.questions.map((q, index) => (
+                  <fieldset key={q.id}>
+                    <legend className="block text-sm font-medium text-[var(--text-primary)] mb-3">
+                      {index + 1}. {q.question}
+                    </legend>
+                    <div className="space-y-2">
+                      {q.options.map((option) => (
+                        <label key={option.value} className="flex items-center space-x-3 p-3 border border-[var(--border-default)] rounded-lg hover:bg-[var(--surface-faint)] cursor-pointer">
+                          <input
+                            type="radio"
+                            name={q.id}
+                            value={option.value}
+                            checked={responses[q.id] === option.value}
+                            onChange={(e) => setResponses({ ...responses, [q.id]: e.target.value })}
+                            className="w-4 h-4 text-[var(--text-warm)]"
+                         />
+                          <span className="text-[var(--text-secondary)]">{option.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                ))}
 
-              <div className="bg-[var(--surface-faint)] rounded-lg p-6">
-                <div className="text-sm font-semibold text-[var(--text-secondary)] mb-3">{copy.results.recommendations}</div>
-                <ul className="space-y-2">
-                  {result.recommendations.map((rec, idx) => (
-                    <li key={idx} className="flex items-start space-x-2">
-                      <span className="text-[#FF8473] mt-1">•</span>
-                      <span className="text-[var(--text-supporting)]">{rec}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="bg-green-500/10 rounded-lg p-4">
-                <p className="text-sm text-[var(--text-secondary)]">
-                  <strong>{copy.results.nextStep}</strong>{" "}
-                  {result.score >= 60 ? copy.results.nextReady : copy.results.nextBuilding}
-                </p>
+                <Button type="submit" variant="primary" size="lg" className="w-full mt-6">
+                  {copy.form.button}
+                </Button>
               </div>
             </CardContent>
           </Card>
-        )}
+        </form>
+
+        <div id="calculator-output" data-output tabIndex={-1} aria-live="polite">
+          {error && <p role="alert" className="mb-4 border-s-2 border-[var(--accent-warm)] bg-[var(--surface-subtle)] p-4 font-medium text-[var(--text-primary)]">{error}</p>}
+          {result && (
+              <Card variant="elevated" className="border-s-4 border-[#FF5C4D]">
+                <CardHeader>
+                  <CardTitle>{copy.results.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="bg-[rgba(255,92,77,0.1)] rounded-lg p-6 text-center">
+                    <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.overall}</div>
+                    <div className="text-5xl font-bold text-[var(--text-warm)] mb-2">{result.score}%</div>
+                    <div className="text-xl font-semibold text-[var(--text-primary)]">{result.level}</div>
+                  </div>
+
+                  <div className="bg-[var(--surface-faint)] rounded-lg p-6">
+                    <div className="text-sm font-semibold text-[var(--text-secondary)] mb-3">{copy.results.recommendations}</div>
+                    <ul className="space-y-2">
+                      {result.recommendations.map((rec, idx) => (
+                        <li key={idx} className="flex items-start space-x-2">
+                          <span className="text-[var(--text-warm)] mt-1">•</span>
+                          <span className="text-[var(--text-supporting)]">{rec}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="bg-green-500/10 rounded-lg p-4">
+                    <p className="text-sm text-[var(--text-secondary)]">
+                      <strong>{copy.results.nextStep}</strong>{" "}
+                      {result.score >= 60 ? copy.results.nextReady : copy.results.nextBuilding}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+          )}
+        </div>
 
         <div className="mt-12 text-center">
           <p className="text-[var(--text-supporting)] mb-6">{copy.cta.intro}</p>
           <BookDemoButton
-            href="/demo"
+            href={getLocalizedPathname("/demo", locale)}
             variant="primary"
             size="lg"
             trackingLabel="book_demo_benchmark_readiness_tool"

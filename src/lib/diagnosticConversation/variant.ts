@@ -1,7 +1,7 @@
 /**
  * Classic step-by-step form vs guided diagnostic split (spec 6.5).
  *
- *   NEXT_PUBLIC_GUIDED_DIAGNOSTIC   off (default when unset) | split | on
+ *   NEXT_PUBLIC_GUIDED_DIAGNOSTIC   on (default when unset) | split | off
  *
  * Same mechanism as the guided booking split, with its own variable and its
  * own first-party functional cookie `sundae_diag_variant` (guided | classic,
@@ -10,12 +10,11 @@
  * cookie, including when the variable is unset.
  *
  * A sibling of `src/lib/leadConversation/variant.ts`: it reuses that file's
- * pure parsers and leaves the booking's variable, cookie and behaviour as
+ * query parser and leaves the booking's variable, cookie and behaviour as
  * they are.
  */
 
 import {
-  parseGuidedBookingMode,
   parseVariantOverride,
   type GuidedBookingMode,
   type LeadVariant,
@@ -29,7 +28,12 @@ export const DIAGNOSTIC_VARIANT_COOKIE_MAX_AGE = 60 * 60 * 24 * 90;
 /** The `surface` property on diagnostic analytics events. */
 export const DIAGNOSTIC_SURFACE = 'diagnostic';
 
-export const parseGuidedDiagnosticMode = parseGuidedBookingMode;
+/** An explicit off switch (or a malformed non-empty value) keeps the classic fallback. */
+export function parseGuidedDiagnosticMode(raw: string | undefined | null): GuidedDiagnosticMode {
+  const value = raw?.trim().toLowerCase();
+  if (!value || value === 'on') return 'on';
+  return value === 'split' ? 'split' : 'off';
+}
 export { parseVariantOverride };
 
 /** Build-time configuration. A literal reference so Next can inline it. */
@@ -87,7 +91,9 @@ export function resolveDiagnosticVariant(): DiagnosticVariant {
   return decision.variant;
 }
 
-/** Whether the server can render the classic form without waiting for the client. */
-export function diagnosticClassicIsCertainWithoutOverride(): boolean {
-  return guidedDiagnosticMode() === 'off';
+/** Render the chosen mode immediately. Only split needs a browser assignment. */
+export function initialDiagnosticVariant(mode: GuidedDiagnosticMode, override: DiagnosticVariant | null): DiagnosticVariant | null {
+  if (override) return override;
+  if (mode === 'split') return null;
+  return mode === 'on' ? 'guided' : 'classic';
 }

@@ -1,0 +1,34 @@
+.space, .toggle {
+  display: inline-grid;
+  position: relative;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  vertical-align: middle;
+}
+.toggle {
+  border-radius: 50%;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+}
+.toggle:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.toggle .track { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.progress { color: var(--amber, currentColor); }
+.frames { display: grid; grid-template-columns: minmax(0,1fr); }
+.frame { grid-area: 1/1; min-width: 0; }
+.frame[aria-hidden=true] { visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .progress { animation: fill linear both; }
+  .frame[aria-hidden=false] { animation: settle .35s cubic-bezier(.22,.68,.22,1) both; }
+}
+@keyframes fill { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes settle { from { opacity: .5; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+/* The site-wide reduced-motion reset gives even inherited visibility a
+   fractional transition. Switch the current readout in the same frame. */
+@media (prefers-reduced-motion: reduce) {
+  .frame, .frame * { transition-property: none; }
+}

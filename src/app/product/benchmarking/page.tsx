@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductStory } from "@/components/product/ProductStory";
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import { getOperatorAudienceCopy } from '@/lib/operatorAudienceCopy';
@@ -183,7 +184,7 @@ export default function BenchmarkingPage() {
 
   return (
     <div className="min-h-screen bg-[var(--navy-deep)]">
-      <PageHero badge={ui.badge} title={ui.title} description={ui.description}>
+      <PageHero visibleOnServer badge={ui.badge} title={ui.title} description={ui.description}>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <BookDemoButton variant="cta" size="lg" onClick={() => cta("/demo", "try_benchmarks_hero", { page: "/benchmarking" })} />
           <Button variant="outline-light" size="lg" href={getLocalizedPathname("/results", locale)} trackingLabel="book_demo_benchmarks">
@@ -191,6 +192,7 @@ export default function BenchmarkingPage() {
           </Button>
         </div>
       </PageHero>
+      <ProductStory topic="benchmarking" />
 
       <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)]">
         <div className="max-w-5xl mx-auto">
@@ -300,11 +302,16 @@ export default function BenchmarkingPage() {
       <CoreMobileShowcase screens={[<CoreBenchmarkMobile key="bench" />]} />
 
       {/* Product gallery - Benchmarking surfaces in detail */}
-      <SectionProductGallery
+      <details className="mx-auto mb-12 max-w-6xl px-5">
+        <summary className="cursor-pointer border-y border-[var(--border-default)] py-5 text-lg font-medium text-[var(--text-primary)]">
+          {galleryHeading("benchmarking", locale).title}
+        </summary>
+        <SectionProductGallery
         productFilter="/benchmarking"
         hideFilter
         headingOverride={galleryHeading("benchmarking", locale)}
      />
+      </details>
 
       <PageCTA title={ui.ctaTitle} description={ui.ctaDescription}>
         <BookDemoButton variant="cta" size="lg" onClick={() => cta("/demo", "start_free_benchmarks_cta", { page: "/benchmarking" })} />

@@ -1,0 +1,70 @@
+name: Public site review
+on:
+  push:
+    branches: ['codex/restaurant-experience-20261217']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: visual-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: node --test --test-concurrency=3 tests/*.test.mjs
+      - run: npm run prebuild
+      - run: npm run qa:reduced-motion && npm run qa:fixed-position
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        motion: [standard, reduced]
+        device: [mobile, desktop]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build --ignore-scripts -- --webpack
+      - name: Test public pages in Chromium
+        run: |
+          npm run start -- -H 127.0.0.1 -p 4173 > /tmp/site.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          curl -fsS --retry-connrefused --retry 8 --retry-delay 2 http://127.0.0.1:4173/ >/dev/null || { cat /tmp/site.log; exit 1; }
+          flags=()
+          if [[ "${{ matrix.motion }}" == reduced ]]; then flags+=(--reduced); fi
+          status=0
+          node scripts/lead-mode-review.mjs --base http://127.0.0.1:4173 --device ${{ matrix.device }} --out review "${flags[@]}" || status=1
+          node scripts/visual-matrix.mjs --site website --base http://127.0.0.1:4173 --device ${{ matrix.device }} --all --workers 4 --out review "${flags[@]}" || status=1
+          node scripts/visual-matrix.mjs --site website --base http://127.0.0.1:4173 --device ${{ matrix.device }} --spot --workers 2 --out review "${flags[@]}" || status=1
+          exit "$status"
+      - name: Exercise guided booking with the test backend
+        if: always() && matrix.motion == 'standard'
+        env:
+          GUIDED_E2E_PRODUCTION: '1'
+        run: npm run test:guided-booking:e2e -- guided-booking.spec.ts --project=${{ matrix.device }}
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: website-browser-review-${{ matrix.device }}-${{ matrix.motion }}
+          path: review
+          retention-days: 7

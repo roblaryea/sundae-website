@@ -25,33 +25,34 @@ export default function FourDIntelligencePage() {
   ];
   return (
     <div className="search-brand-page min-h-screen bg-[var(--navy-deep)]">
-      <GuidanceHero label="4D Intelligence" lead={copy.dLead} emphasis={copy.dEm} description={copy.dBody} compactDescription>
+      <GuidanceHero label="4D Intelligence" lead={copy.dLead} emphasis={copy.dEm} description={copy.dBody} compactDescription
+        chapters={dimensions.map(({ id, question }) => ({ id, title: question }))}>
         <BookDemoButton variant="cta" size="lg" href={local('/demo')} trackingLabel="four_d_hero_walkthrough" className="max-w-full whitespace-normal! text-start" />
         <Button variant="outline-light" size="lg" href={local('/core')} trackingLabel="four_d_explore_core" className="max-w-full whitespace-normal! text-start">{guidance.coreCta}</Button>
       </GuidanceHero>
-      <section id="dimensions" data-four-d-model className="bg-[#F7F2E9] px-6 py-16 text-[#241D17] sm:px-8 lg:px-12 lg:py-24" aria-label="4D Intelligence">
-        <ol className="mx-auto grid max-w-7xl divide-y divide-[#241D17]/20 border-y border-[#241D17]/20 lg:grid-cols-2 lg:divide-y-0">
+      <section id="dimensions" data-four-d-model className="bg-[var(--navy)] px-5 py-12 text-[var(--text-primary)] sm:px-8 lg:px-12 lg:py-20" aria-label="4D Intelligence">
+        <ol className="mx-auto grid max-w-7xl divide-y divide-[var(--border-default)] border-y border-[var(--border-default)] lg:grid-cols-2 lg:divide-y-0">
           {dimensions.map((dimension, index) => (
-            <li key={dimension.id} id={dimension.id} className={`min-w-0 scroll-mt-28 py-10 lg:py-14 ${index % 2 === 0 ? 'lg:border-e lg:pe-12' : 'lg:ps-12'} ${index < 2 ? 'lg:border-b lg:border-[#241D17]/20' : ''}`}>
+            <li key={dimension.id} id={dimension.id} className={`min-w-0 scroll-mt-28 py-10 lg:py-14 ${index % 2 === 0 ? 'lg:border-e lg:pe-12' : 'lg:ps-12'} ${index < 2 ? 'lg:border-b lg:border-[var(--border-default)]' : ''}`}>
               <GuidanceReveal>
-                <p data-dimension-name className="font-display text-[clamp(2.2rem,4vw,4rem)] leading-none tracking-[-0.02em] text-[#845128]">{dimension.name}</p>
-                <h2 className="mt-6 font-display text-2xl leading-tight sm:text-3xl">{dimension.question}</h2>
-                <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#241D17]/80">{dimension.body}</p>
+                <p data-dimension-name className="service-eyebrow"><span aria-hidden="true" className="me-3 font-mono">{String(index + 1).padStart(2, '0')}</span>{dimension.name}</p>
+                <h2 className="mt-4 font-display text-3xl leading-tight sm:text-4xl">{dimension.question}</h2>
+                <p className="mt-5 max-w-lg text-lg leading-relaxed text-[var(--text-secondary)]">{dimension.body}</p>
               </GuidanceReveal>
             </li>
           ))}
         </ol>
-        <GuidanceReveal className="mx-auto mt-12 max-w-7xl border-t border-[#241D17]/20 pt-8">
+        <GuidanceReveal className="mx-auto mt-10 max-w-7xl">
           <aside data-four-d-coverage aria-labelledby="four-d-coverage-title">
-            <h2 id="four-d-coverage-title" className="font-display text-2xl text-[#845128]">{commercial.packageTitle}</h2>
-            <div className="mt-5 grid gap-5 text-base leading-relaxed text-[#241D17]/80 lg:grid-cols-3 lg:gap-10">
+            <h2 id="four-d-coverage-title" className="font-display text-2xl text-[var(--text-warm)]">{commercial.packageTitle}</h2>
+            <div className="mt-5 grid gap-5 text-base leading-relaxed text-[var(--text-secondary)] lg:grid-cols-3 lg:gap-10">
               <p>{commercial.coreUsageNote}</p><p>{commercial.foresightCoverage}</p><p>{commercial.watchtowerEligibility}</p>
             </div>
-            <Button href={`${local('/core')}#packages`} variant="outline-ink" trackingLabel="four_d_package_coverage" className="mt-6 max-w-full whitespace-normal! text-start">{commercial.comparePackages}<span aria-hidden="true" className="rtl:rotate-180">→</span></Button>
+            <Button href={`${local('/core')}#packages`} variant="outline-light" trackingLabel="four_d_package_coverage" className="mt-6 max-w-full whitespace-normal! text-start">{commercial.comparePackages}<span aria-hidden="true" className="rtl:rotate-180">→</span></Button>
           </aside>
         </GuidanceReveal>
       </section>
-      <section id="action-and-review" className="px-6 py-16 sm:px-8 lg:px-12 lg:py-24" aria-labelledby="action-and-review-title">
+      <section id="action-and-review" className="px-5 py-12 sm:px-8 lg:px-12 lg:py-20" aria-labelledby="action-and-review-title">
         <div className="mx-auto max-w-7xl">
           <GuidanceReveal><h2 id="action-and-review-title" className="mb-12 max-w-4xl font-display text-3xl leading-tight text-[var(--text-primary)] sm:text-5xl">{copy.dActionTitle}</h2></GuidanceReveal>
           <ol className="grid gap-8 border-t border-[var(--border-default)] pt-8 lg:grid-cols-3 lg:gap-12">

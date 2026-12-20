@@ -12,6 +12,8 @@ import { getLocalizedPathname } from '@/lib/i18n';
 import { getCustomerStories } from '@/content/customer-stories';
 import resourceCopy from '@/content/buyer-clarity/resources.json';
 import resultsCopy from '@/content/buyer-clarity/results.json';
+import videos from '@/content/product-walkthroughs.json';
+import guides from '@/content/support-guidance.json';
 import { trackCta } from '@/lib/cta';
 
 export default function ResourcesPage() {
@@ -19,6 +21,13 @@ export default function ResourcesPage() {
   const labels = messages.pages.resources;
   const copy = resourceCopy[locale as keyof typeof resourceCopy];
   const results = resultsCopy[locale as keyof typeof resultsCopy];
+  const paths = [
+    ['/resources/product-walkthroughs', videos[locale as keyof typeof videos].label],
+    ['#stories', labels.caseStudies],
+    ['/blog', copy.guidesCta],
+    ['/tools', labels.toolsTitle],
+    ['/docs', guides[locale as keyof typeof guides].docsLabel],
+  ];
   const local = (pathname: string) => getLocalizedPathname(pathname, locale);
   return (
     <div className="search-brand-page min-h-screen bg-[var(--navy-deep)]">
@@ -28,8 +37,15 @@ export default function ResourcesPage() {
           <Button variant="outline-light" size="lg" href={local('/results')} trackingLabel="resources_results_hero">{copy.secondaryCta}</Button>
         </div>
       </PageHero>
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 border-b border-[var(--border-default)] px-6 py-4 lg:px-8" role="navigation" aria-label={labels.badge}>
+        {paths.map(([path, label]) => (
+          <Link key={path} href={path.startsWith('#') ? path : local(path)} className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--text-warm)]">
+            {label}<span aria-hidden className={path.startsWith('#') ? 'text-[var(--text-warm)]' : 'text-[var(--text-warm)] rtl:rotate-180'}>{path.startsWith('#') ? '↓' : '→'}</span>
+          </Link>
+        ))}
+      </div>
       <WalkthroughTeaser />
-      <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <section id="stories" className="scroll-mt-28 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="mx-auto max-w-6xl">
           <p className="eyebrow mb-4">{labels.caseStudies}</p>
           <h2 className="section-h2 mb-5 max-w-3xl">{results.storiesTitle}</h2>

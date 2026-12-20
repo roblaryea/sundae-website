@@ -134,6 +134,7 @@ export default function DiagnosticConversation({ locale, handback, analytics, on
   }, [target, revealed, reduceMotion]);
 
   const titleId = useId();
+  const panelRef = useRef<HTMLElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
@@ -149,6 +150,14 @@ export default function DiagnosticConversation({ locale, handback, analytics, on
     startedRef.current = true;
     track('diagnostic_started', { resumed: resumedRef.current });
   };
+
+  // Return keyboard focus to the conversation without opening the mobile
+  // keyboard or jumping past the question when returning from the form.
+  useEffect(() => {
+    if (!handback) return;
+    panelRef.current?.scrollIntoView({ block: 'nearest' });
+    panelRef.current?.focus({ preventScroll: true });
+  }, [handback]);
 
   // Refresh-resume: answers only.
   useEffect(() => {
@@ -403,7 +412,9 @@ export default function DiagnosticConversation({ locale, handback, analytics, on
 
   return (
     <section
-      className={`${styles.root} ${rtl ? styles.rtl : ''}`}
+      ref={panelRef}
+      tabIndex={-1}
+      className={`${styles.root} ${local.panel} ${rtl ? styles.rtl : ''}`}
       aria-labelledby={titleId}
       data-guided-diagnostic
       onFocusCapture={(event) => {

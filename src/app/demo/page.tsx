@@ -9,10 +9,12 @@ import { cookies, headers } from 'next/headers';
 import { Button } from '@/components/ui/Button';
 import { LeadCaptureSurface } from '@/components/marketing/LeadCaptureSurface';
 import { DemoDiagnosticPromo } from '@/components/marketing/DemoDiagnosticPromo';
-import { SundaeIcon, type SundaeIconName } from '@/components/icons';
+import { Check, Clock, Database, MessagesSquare } from 'lucide-react';
+import { getGuidedBookingCopy } from '@/lib/leadConversation/copy';
+import styles from './demo.module.css';
 import { getWebsiteMessages, resolveWebsiteLocale } from '@/lib/i18n';
 import { PRICING_URL } from '@/lib/links';
-import { getPositioningCopy } from '@/lib/positioningCopy';
+
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = resolveWebsiteLocale(await cookies());
@@ -34,13 +36,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
   const opening = openingCopy[locale as keyof typeof openingCopy];
   const workflowKey = typeof params.workflow === 'string' && Object.hasOwn(workflowCopy.pages, params.workflow) ? params.workflow as keyof typeof workflowCopy.pages : null;
   const requestMessage = workflowKey ? `${workflowCopy.pages[workflowKey].title} — ${workflowCopy.shared.primaryCta}` : workflowCopy.shared.primaryCta;
-  const positioning = {
-    ...getPositioningCopy(locale).critical,
-    demoTitle: opening.demoTitle,
-    demoDescription: opening.demoDescription,
-    demoWhatTitle: opening.sharedTitle,
-    demoWhatDescription: opening.sharedDescription,
-  };
+  const { reassurance } = getGuidedBookingCopy(locale);
   const benefits = [
     { title: 'Sundae Crew', description: opening.crewDescription, details: workflowCopy.shared.steps.slice(0, 2) },
     { title: 'Sundae Core', description: opening.coreDescription, details: workflowCopy.shared.steps.slice(2) },
@@ -48,74 +44,66 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--navy-deep)]">
-      {/* Hero Section */}
-      <section className="pt-32 pb-12 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)]">
-        <div className="max-w-4xl mx-auto text-center">
-          <span className="inline-block text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--warm-coral)] mb-4">{workflowCopy.brand.eyebrow}</span>
-          <h1 className="hero-h1 mb-6 text-balance">
-            <OperatorOpeningTitle text={positioning.demoTitle} accent="Sundae" />
+    <div className={styles.page}>
+      <div className={styles.opening}>
+        <header className={styles.intro}>
+          <p className="eyebrow">{workflowCopy.brand.eyebrow}</p>
+          <h1>
+            <OperatorOpeningTitle text={opening.demoTitle} accent="Sundae" />
           </h1>
-          <p className="body-xl text-[var(--text-supporting)] mb-8 max-w-3xl mx-auto">
-            {positioning.demoDescription}
-          </p>
+        </header>
+        <section id="demo-form" className={styles.booking} aria-label={copy.requestTitle}>
+          <LeadCaptureSurface
+            surface="demo"
+            mode="demo"
+            embedded
+            heading={copy.requestTitle}
+            ctaLabel={copy.ctaLabel}
+            defaultMessage={requestMessage}
+            pricingIntent={pricingIntent}
+            workflowKey={workflowKey}
+            suggestedCountryIso={ipCountry}
+            reassurance={commercial.sampleWalkthrough}
+          />
+        </section>
+        <div className={styles.details}>
+          <p>{opening.demoDescription}</p>
+          <ul>
+            <li><Database aria-hidden />{reassurance.data}</li>
+            <li><MessagesSquare aria-hidden />{reassurance.answers}</li>
+            <li className={styles.guidedOnly}><Clock aria-hidden />{reassurance.time}</li>
+          </ul>
         </div>
-      </section>
+      </div>
 
-      {/* Demo Form: classic form or guided booking (NEXT_PUBLIC_GUIDED_BOOKING split) */}
-      <section id="demo-form" className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)] border-b border-[var(--border-default)]">
-        <LeadCaptureSurface
-          surface="demo"
-          mode="demo"
-          heading={copy.requestTitle}
-          ctaLabel={copy.ctaLabel}
-          defaultMessage={requestMessage}
-          pricingIntent={pricingIntent}
-          workflowKey={workflowKey}
-          suggestedCountryIso={ipCountry}
-          reassurance={commercial.sampleWalkthrough}
-        />
-      </section>
-
-      {/* What You'll See */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--surface-faint)]">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-              <h2 className="section-h2 text-[var(--text-primary)] mb-4">
-              <OperatorOpeningTitle text={positioning.demoWhatTitle} accent={opening.sharedAccent} />
-            </h2>
-            <p className="body-lg text-[var(--text-supporting)]">
-              {positioning.demoWhatDescription}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {benefits.map((benefit, index: number) => (
-              <div key={index} className="bg-[var(--navy-deep)] rounded-2xl p-8 border border-[var(--border-default)] shadow-none">
-                <div className="w-12 h-12 mb-5 bg-gradient-to-br from-[#FF5C4D] to-[#C2410C] rounded-xl flex items-center justify-center">
-                  <SundaeIcon name={(index === 0 ? 'canvas' : index === 1 ? 'insights' : 'support') as SundaeIconName} size="lg" className="text-white" />
-                </div>
-                <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-2">{benefit.title}</h3>
-                <p className="text-sm text-[var(--text-supporting)] mb-5">{benefit.description}</p>
-                <ul className="space-y-2">
-                  {benefit.details.map((detail, detailIndex: number) => (
-                    <li key={detailIndex} className="flex items-center space-x-2">
-                      <span className="text-[var(--text-muted)] text-xs">&#10003;</span>
-                      <span className="text-[var(--text-supporting)] text-sm">{detail}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+      <section className={styles.agenda}>
+        <div className="max-w-3xl mx-auto text-center mb-12">
+          <h2 className="section-h2 mb-4">
+            <OperatorOpeningTitle text={opening.sharedTitle} accent={opening.sharedAccent} />
+          </h2>
+          <p className="body-lg text-[var(--text-secondary)]">{opening.sharedDescription}</p>
+        </div>
+        <div className={styles.topics}>
+          {benefits.map((benefit, index) => (
+            <article key={benefit.title}>
+              <span aria-hidden>{String(index + 1).padStart(2, '0')}</span>
+              <h3>{benefit.title}</h3>
+              <p>{benefit.description}</p>
+              <ul>
+                {benefit.details.map(detail => (
+                  <li key={detail}><Check aria-hidden />{detail}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </div>
       </section>
 
       {/* The self-guided diagnostic is optional, after the direct walkthrough request. */}
-      <DemoDiagnosticPromo />
+      <div className={styles.diagnostic}><DemoDiagnosticPromo /></div>
 
       {/* CTA Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)] text-[var(--text-primary)]">
+      <section className="border-t border-[var(--border-default)] py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="section-h2 mb-6">
             {workflowCopy.shared.ctaTitle}

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { SundaeIcon } from "@/components/icons";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
-import { type RequiredEnglishLocalizedRecord } from '@/lib/i18n';
+import { getLocalizedPathname, type RequiredEnglishLocalizedRecord } from '@/lib/i18n';
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_tools_labor_analyzer_page'
 
@@ -81,7 +81,7 @@ const localizedCopy: RequiredEnglishLocalizedRecord<LaborAnalyzerCopy> = {
     results: {
       title: "Analysis Results",
       actualLabel: "Actual Labor Cost %",
-      varianceLabel: "Variance vs Target",
+      varianceLabel: "Gap to target in percentage points",
       recommendationLabel: "Recommendation",
       statusOnTarget: "on-target",
       statusHigh: "high",
@@ -247,16 +247,15 @@ export default function LaborAnalyzerPage() {
   const [actualLabor, setActualLabor] = useState("");
   const [revenue, setRevenue] = useState("");
   const [targetLabor, setTargetLabor] = useState("");
-  const [result, setResult] = useState<{ laborPercent: number; variance: number; status: string; recommendation: string } | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   const calculate = () => {
     const laborCost = parseFloat(actualLabor);
     const totalRevenue = parseFloat(revenue);
     const target = parseFloat(targetLabor);
 
-    if (isNaN(laborCost) || isNaN(totalRevenue) || totalRevenue === 0) {
-      alert(copy.alerts.invalidNumbers);
-      return;
+    if (isNaN(laborCost) || isNaN(totalRevenue) || laborCost < 0 || totalRevenue <= 0 || (targetLabor !== "" && !(target > 0 && target <= 100))) {
+      return { error: copy.alerts.invalidNumbers, result: null };
     }
 
     const laborPercent = (laborCost / totalRevenue) * 100;
@@ -276,96 +275,105 @@ export default function LaborAnalyzerPage() {
       recommendation = copy.results.recLow;
     }
 
-    setResult({ laborPercent, variance, status, recommendation });
+    return { result: { laborPercent, variance, status, recommendation }, error: null };
   };
+  const { result, error } = submitted ? calculate() : { result: null, error: null };
 
   return (
-    <div className="min-h-screen bg-[var(--navy-deep)] py-32 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[var(--navy-deep)] pt-10 lg:pt-16 pb-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-        <Link href="/tools" className="inline-flex items-center text-[#FF8473] hover:text-[#FF8473] mb-6">
+        <Link href={getLocalizedPathname("/tools", locale)} className="inline-flex items-center text-[var(--text-warm)] hover:underline mb-6">
           ← {copy.back}
         </Link>
 
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center space-x-2 bg-[#FF5C4D]/20 text-[#FF8473] px-4 py-2 rounded-full text-sm font-medium mb-6">
+        <div className="mb-9">
+          <div className="inline-flex items-center gap-2 text-[var(--text-warm)] text-sm font-semibold mb-5">
             <SundaeIcon name="labor" size="md" />
             <span>{copy.hero.badge}</span>
           </div>
-          <h1 className="hero-h1 text-[var(--text-primary)] mb-4">{copy.hero.title}</h1>
+          <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-tight text-[var(--text-primary)] mb-4">{copy.hero.title}</h1>
           <p className="body-xl text-[var(--text-supporting)]">{copy.hero.description}</p>
         </div>
 
-        <Card variant="elevated" className="mb-8">
-          <CardHeader>
-            <CardTitle>{copy.form.title}</CardTitle>
-            <CardDescription>{copy.form.description}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.actualLabel}</label>
-                <input type="number" value={actualLabor} onChange={(e) => setActualLabor(e.target.value)} placeholder={copy.form.actualPlaceholder} className="w-full px-4 py-3 border border-white/[0.1] rounded-lg focus:ring-2 focus:ring-[#FF5C4D]" />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.revenueLabel}</label>
-                <input type="number" value={revenue} onChange={(e) => setRevenue(e.target.value)} placeholder={copy.form.revenuePlaceholder} className="w-full px-4 py-3 border border-white/[0.1] rounded-lg focus:ring-2 focus:ring-[#FF5C4D]" />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.targetLabel}</label>
-                <input type="number" value={targetLabor} onChange={(e) => setTargetLabor(e.target.value)} placeholder={copy.form.targetPlaceholder} className="w-full px-4 py-3 border border-white/[0.1] rounded-lg focus:ring-2 focus:ring-[#FF5C4D]" />
-                <p className="text-xs text-[var(--text-muted)] mt-1">{copy.form.targetHint}</p>
-              </div>
-
-              <Button onClick={calculate} variant="primary" size="lg" className="w-full">
-                {copy.form.buttonIdle}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {result && (
-          <Card variant="elevated" className={`border-l-4 ${result.status === copy.results.statusHigh ? "border-red-500" : result.status === copy.results.statusSlightlyHigh ? "border-yellow-500" : result.status === copy.results.statusLow ? "border-[#FF5C4D]" : "border-green-500"}`}>
+        <form noValidate onSubmit={event => {
+          event.preventDefault();
+          setSubmitted(true);
+          requestAnimationFrame(() => document.getElementById('calculator-output')?.focus());
+        }}>
+          <Card variant="elevated" className="mb-8">
             <CardHeader>
-              <CardTitle>{copy.results.title}</CardTitle>
+              <CardTitle>{copy.form.title}</CardTitle>
+              <CardDescription>{copy.form.description}</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-[rgba(255,92,77,0.1)] rounded-lg p-6">
-                  <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.actualLabel}</div>
-                  <div className="text-4xl font-bold text-[#FF8473]">{result.laborPercent.toFixed(1)}%</div>
+            <CardContent>
+              <div className="space-y-6">
+                <div>
+                  <label htmlFor="actualLabor" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.actualLabel}</label>
+                  <input id="actualLabor" type="number" step="any" min="0" inputMode="decimal" value={actualLabor} onChange={(e) => setActualLabor(e.target.value)} placeholder={copy.form.actualPlaceholder} className="w-full px-4 py-3 border border-[var(--border-emphasis)] rounded-lg focus:ring-2 focus:ring-[#FF5C4D]" />
                 </div>
 
-                {parseFloat(targetLabor) > 0 && (
-                  <div className={`rounded-lg p-6 ${result.status === copy.results.statusHigh ? "bg-red-500/10" : result.status === copy.results.statusSlightlyHigh ? "bg-yellow-500/10" : result.status === copy.results.statusLow ? "bg-[rgba(255,92,77,0.1)]" : "bg-green-500/10"}`}>
-                    <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.varianceLabel}</div>
-                    <div className={`text-4xl font-bold ${result.status === copy.results.statusHigh ? "text-red-400" : result.status === copy.results.statusSlightlyHigh ? "text-yellow-400" : result.status === copy.results.statusLow ? "text-[#FF8473]" : "text-green-400"}`}>
-                      {result.variance > 0 ? "+" : ""}{result.variance.toFixed(1)}%
-                    </div>
-                  </div>
-                )}
-              </div>
+                <div>
+                  <label htmlFor="revenue" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.revenueLabel}</label>
+                  <input id="revenue" type="number" step="any" min="0" inputMode="decimal" value={revenue} onChange={(e) => setRevenue(e.target.value)} placeholder={copy.form.revenuePlaceholder} className="w-full px-4 py-3 border border-[var(--border-emphasis)] rounded-lg focus:ring-2 focus:ring-[#FF5C4D]" />
+                </div>
 
-              <div className="bg-[var(--surface-faint)] rounded-lg p-6">
-                <div className="text-sm font-semibold text-[var(--text-secondary)] mb-2">{copy.results.recommendationLabel}</div>
-                <p className="text-[var(--text-supporting)]">{result.recommendation}</p>
-              </div>
+                <div>
+                  <label htmlFor="targetLabor" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.targetLabel}</label>
+                  <input min="0" max="100" step="any" id="targetLabor" type="number" inputMode="decimal" value={targetLabor} onChange={(e) => setTargetLabor(e.target.value)} placeholder={copy.form.targetPlaceholder} className="w-full px-4 py-3 border border-[var(--border-emphasis)] rounded-lg focus:ring-2 focus:ring-[#FF5C4D]" />
+                  <p className="text-xs text-[var(--text-supporting)] mt-1">{copy.form.targetHint}</p>
+                </div>
 
-              <div className="bg-[rgba(255,92,77,0.1)] rounded-lg p-4">
-                <p className="text-sm text-[var(--text-secondary)]">
-                  <strong>{copy.results.nextStepTitle}</strong>{" "}
-                  {result.status === copy.results.statusOnTarget ? copy.results.nextStepOnTarget : copy.results.nextStepBelow}
-                </p>
+                <Button type="submit" variant="primary" size="lg" className="w-full">
+                  {copy.form.buttonIdle}
+                </Button>
               </div>
             </CardContent>
           </Card>
+        </form>
+
+        <div id="calculator-output" data-output tabIndex={-1} aria-live="polite">
+          {error && <p role="alert" className="mb-4 border-s-2 border-[var(--accent-warm)] bg-[var(--surface-subtle)] p-4 font-medium text-[var(--text-primary)]">{error}</p>}
+          {result && (
+              <Card variant="elevated" className={`border-s-4 ${result.status === copy.results.statusHigh ? "border-red-500" : result.status === copy.results.statusSlightlyHigh ? "border-yellow-500" : result.status === copy.results.statusLow ? "border-[#FF5C4D]" : "border-green-500"}`}>
+                <CardHeader>
+                  <CardTitle>{copy.results.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-[rgba(255,92,77,0.1)] rounded-lg p-6">
+                      <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.actualLabel}</div>
+                      <div className="text-4xl font-bold text-[var(--text-warm)]">{result.laborPercent.toFixed(1)}%</div>
+                    </div>
+
+                    {parseFloat(targetLabor) > 0 && (
+                      <div className={`rounded-lg p-6 ${result.status === copy.results.statusHigh ? "bg-red-500/10" : result.status === copy.results.statusSlightlyHigh ? "bg-yellow-500/10" : result.status === copy.results.statusLow ? "bg-[rgba(255,92,77,0.1)]" : "bg-green-500/10"}`}>
+                        <div className="text-sm text-[var(--text-supporting)] mb-2">{copy.results.varianceLabel}</div>
+                        <div className={`text-4xl font-bold ${result.status === copy.results.statusHigh ? "text-red-400 [html.light_&]:text-red-900" : result.status === copy.results.statusSlightlyHigh ? "text-yellow-400 [html.light_&]:text-yellow-900" : result.status === copy.results.statusLow ? "text-[var(--text-warm)]" : "text-green-400 [html.light_&]:text-green-900"}`}>
+                          {result.variance > 0 ? "+" : ""}{result.variance.toFixed(1)}{locale === "en" ? "" : " p.p."}
+                        </div>
+                        <div className="mt-3 text-sm font-medium tabular-nums text-[var(--text-supporting)]">
+                          {(Number(actualLabor) - Number(revenue) * Number(targetLabor) / 100).toLocaleString(locale, { style: "currency", currency: "USD", signDisplay: "exceptZero" })}
+                        </div>
+                      </div>
+              )}
+                  </div>
+
+                  {parseFloat(targetLabor) > 0 && <>
+                  <div className="bg-[var(--surface-faint)] rounded-lg p-6">
+                    <div className="text-sm font-semibold text-[var(--text-secondary)] mb-2">{copy.results.recommendationLabel}</div>
+                    <p className="text-[var(--text-supporting)]">{result.recommendation}</p>
+                  </div>
+
+                  </>}
+                </CardContent>
+              </Card>
         )}
+        </div>
 
         <div className="mt-12 text-center">
           <p className="text-[var(--text-supporting)] mb-6">{copy.cta.intro}</p>
           <BookDemoButton
-            href="/demo"
+            href={getLocalizedPathname("/demo", locale)}
             variant="primary"
             size="lg"
             trackingLabel="book_demo_labor_analyzer_tool"

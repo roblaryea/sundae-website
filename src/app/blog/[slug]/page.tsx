@@ -190,7 +190,7 @@ export default async function BlogPostPage({
 
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
-    return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric' }).format(date);
+    return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(date);
   };
 
   return (
@@ -202,27 +202,26 @@ export default async function BlogPostPage({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
         />
       ) : null}
-    <div className="min-h-screen bg-[var(--navy-deep)]">
-      <article className={`pt-32 pb-20 px-4 sm:px-6 lg:px-8 ${isSearchGuide ? 'search-editorial-article brand-editorial-wash' : ''}`}>
+    <div className="search-brand-page min-h-screen bg-[var(--navy-deep)]">
+      <article className={`pt-10 pb-14 lg:pt-16 px-4 sm:px-6 lg:px-8 ${isSearchGuide ? 'search-editorial-article brand-editorial-wash' : ''}`}>
         <div className="max-w-4xl mx-auto">
           {/* Back Button */}
-          <Link href={localizedBlogPath} className="inline-block mb-8">
-            <Button variant="ghost" size="sm">
-              {copy.backToBlog}
-            </Button>
+          <Link href={localizedBlogPath} className="mb-8 inline-flex items-center font-medium text-[var(--text-supporting)] hover:text-[var(--text-warm)]">
+            {copy.backToBlog}
           </Link>
 
           {/* Header */}
           <header className="mb-12">
-            <div className="flex items-center gap-4 mb-6">
-              <span data-editorial-category={isSearchGuide || undefined} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#FF5C4D]/20 text-[#FF8473]">
+            <div className="flex flex-wrap items-center gap-4 mb-6">
+              <span data-editorial-category={isSearchGuide || undefined} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[var(--surface-subtle)] text-[var(--text-warm)]">
                 {copy.categories[post.category] ?? post.category}
               </span>
-              <time className="text-[var(--text-supporting)] text-sm">
+              <time dateTime={post.date} className="text-[var(--text-supporting)] text-sm">
                 {formatDate(post.date)}
               </time>
+              {locale === 'en' && <span className="text-sm text-[var(--text-supporting)]">{post.readTime}</span>}
             </div>
-            <h1 className="hero-h1 text-[var(--text-primary)] mb-6">
+            <h1 className="font-display text-[clamp(2.1rem,4.7vw,4.4rem)] text-[var(--text-primary)] leading-[1.08] tracking-tight mb-6">
               {isSearchGuide ? <BrandEmphasis text={post.title} phrase={post.title.includes(':') ? post.title.split(':')[0] : undefined} /> : post.title}
             </h1>
             <p className="body-xl text-[var(--text-supporting)] leading-relaxed">
@@ -232,7 +231,7 @@ export default async function BlogPostPage({
 
           {/* Content */}
           {post.translationAvailable ? (
-            <BlogContent content={post.content} />
+            <BlogContent content={post.content} locale={locale} />
           ) : (
             <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-faint)] p-8">
               <h2 className="text-2xl font-semibold text-[var(--text-primary)] mb-3">
@@ -241,11 +240,7 @@ export default async function BlogPostPage({
               <p className="text-[var(--text-supporting)] leading-relaxed mb-6">
                 {copy.unavailableDescription}
               </p>
-              <Link href={englishPostPath}>
-                <Button variant="cta" size="lg">
-                  {copy.viewEnglish}
-                </Button>
-              </Link>
+              <Button href={englishPostPath + '?lang=en'} variant="cta" size="lg">{copy.viewEnglish}</Button>
             </div>
           )}
 
@@ -260,7 +255,7 @@ export default async function BlogPostPage({
                     className="group rounded-xl border border-[var(--border-default)] bg-white/[0.03] px-5 py-4 text-[var(--text-primary)] transition-colors hover:border-[#FF8473]/50 hover:bg-white/[0.06]"
                   >
                     <span className="font-medium leading-snug">{resource.title}</span>
-                    <span aria-hidden className="ml-2 text-[#FF8473] transition-transform group-hover:translate-x-1 inline-block">→</span>
+                    <span aria-hidden className="ml-2 text-[var(--text-warm)] transition-transform group-hover:translate-x-1 inline-block">→</span>
                   </Link>
                 ))}
               </div>
@@ -269,38 +264,13 @@ export default async function BlogPostPage({
 
           {/* Footer */}
           <footer className="mt-16 pt-8 border-t border-[var(--border-default)]">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-              <Link href={localizedBlogPath}>
-                <Button variant="outline-light" size="lg">
-                  {copy.backToAllPosts}
-                </Button>
-              </Link>
-              <Link href={localizedDemoPath}>
-                <Button variant="primary" size="lg">
-                  {copy.seeInAction}
-                </Button>
-              </Link>
+            <div className="flex flex-col sm:flex-row flex-wrap items-center justify-between gap-6 [&_a]:whitespace-normal! [&_a]:max-w-full">
+              <Button href={localizedBlogPath} variant="outline-light" size="lg">{copy.backToAllPosts}</Button>
+              <Button href={localizedDemoPath} variant="primary" size="lg">{copy.requestDemo}</Button>
             </div>
           </footer>
         </div>
       </article>
-
-      {/* Related CTA */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)] text-[var(--text-primary)]">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="section-h2 mb-6">
-            {copy.ctaTitle}
-          </h2>
-          <p className="body-xl mb-8 opacity-90">
-            {copy.ctaDescription}
-          </p>
-          <Link href={localizedDemoPath}>
-            <Button variant="cta" size="lg">
-              {copy.requestDemo}
-            </Button>
-          </Link>
-        </div>
-      </section>
     </div>
     </>
   );

@@ -238,7 +238,7 @@ export interface BandedQuote {
  * Marginal-band total for a banded SKU.
  *
  *   bandedMonthlyTotal(CORE_PACKAGES_BY_ID.core_foundation, 5).monthlyTotal
- *     === 1195 + 4 * 175 === 1895
+ *     === 595 + 2 * 375 + 2 * 275 === 1895
  */
 export function bandedMonthlyTotal(sku: BandedSku, units: number): BandedQuote {
   const requested = Math.max(1, Math.floor(units))
@@ -327,9 +327,6 @@ export function priceBookForPrompt(): string {
   const crew = CREW_SKUS.map((sku) => `${sku.name}: ${usd(sku.monthly)} first location, then ${describeBands(sku)} per additional location/mo`).join(' · ')
   const crewBundles = CREW_BUNDLES.map((sku) => `${sku.name}: ${usd(sku.monthly)} first location, then ${describeBands(sku)} per additional location/mo`).join(' · ')
   const concepts = CONCEPT_SKUS.map((sku) => `${sku.name}: ${usd(sku.monthly)} first location, then ${describeBands(sku)} per additional location/mo`).join(' · ')
-  const implementation = IMPLEMENTATION_CLASSES.map(
-    (cls) => `${cls.name} ${cls.from ? 'from ' : ''}${usd(cls.oneOff)}`,
-  ).join(' · ')
   const volume = VOLUME_LADDER.map(
     (band) => `${band.label} ${band.rate === null ? 'Enterprise (quoted)' : `${(band.rate * 100).toFixed(band.rate === 0.025 ? 1 : 0)}%`}`,
   ).join(' · ')
@@ -339,7 +336,7 @@ export function priceBookForPrompt(): string {
     '',
     'CORE PACKAGES - priced as a FIRST-LOCATION anchor plus MARGINAL bands.',
     'Bands are marginal: crossing a band does NOT reprice earlier locations.',
-    'Worked example: 5 Core Foundation locations = 1195 + 4 x 175 = $1,895/mo total (a $379 blended average, NOT a rate).',
+    'Worked example: 5 Core Foundation locations = 595 + 2 x 375 + 2 x 275 = $1,895/mo total (a $379 blended average, NOT a rate).',
     'A banded SKU has NO "included locations". Never say "base covers N, then $X/loc beyond N".',
     core,
     '',
@@ -349,8 +346,8 @@ export function priceBookForPrompt(): string {
     `CREW BUNDLES: ${crewBundles}`,
     `CONCEPTS: ${concepts}`,
     '',
-    `IMPLEMENTATION (one-off, charged ONCE at the highest class in the selection): ${implementation}`,
-    `BILLING CYCLE: annual upfront 12% · 2-year upfront 20%; annual paid quarterly 5%. Volume + cycle discounts combined are capped at ${COMBINED_DISCOUNT_CAP * 100}%.`,
+    'New agreements include three months of base access from signing for up to 10 sites, or 20 with approval. Starter is capped at five. Setup is due at signing. Confirm the package fee in the calculator. Continuing requires opt-in for 12 paid months from month four.',
+    `BILLING CYCLE: annual upfront 12%, annual paid quarterly 5%. Volume + cycle discounts combined are capped at ${COMBINED_DISCOUNT_CAP * 100}%.`,
     `VOLUME LADDER: ${volume}`,
     '',
     'The Core module catalogue (Labor, Inventory, Purchasing, Marketing,',

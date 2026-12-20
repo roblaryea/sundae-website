@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductStory } from "@/components/product/ProductStory";
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import buyerFeatureCopy from '@/content/buyer-feature-details/cross.json';
@@ -1105,7 +1106,7 @@ export default function CrossIntelligencePage() {
   return (
     <div className="min-h-screen bg-[var(--navy-deep)]">
       {/* Hero */}
-      <PageHero
+      <PageHero visibleOnServer
         badge={ui.heroBadge}
         title={ui.heroTitle}
         description={ui.heroDescription}
@@ -1124,6 +1125,7 @@ export default function CrossIntelligencePage() {
           </Button>
         </div>
       </PageHero>
+      <ProductStory topic="cross-intelligence" />
 
       {/* The Problem */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)]">

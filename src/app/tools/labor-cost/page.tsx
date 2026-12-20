@@ -9,7 +9,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { SundaeIcon } from "@/components/icons";
 import { PageCTA } from "@/components/ui/PageAnimations";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
-import { type RequiredEnglishLocalizedRecord } from '@/lib/i18n';
+import { getLocalizedPathname, type RequiredEnglishLocalizedRecord } from '@/lib/i18n';
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_tools_labor_cost_page'
 
@@ -72,10 +72,10 @@ const localizedCopy: RequiredEnglishLocalizedRecord<LaborCostCopy> = {
     results: {
       title: "Your Labor Cost %",
       analysis: "Analysis",
-      benchmarkTitle: "Industry Benchmarks:",
-      low: "Lean - Your labor cost is below industry average. Ensure you're not understaffed.",
-      healthy: "Healthy - Your labor cost is within the industry standard range of 25-32%.",
-      high: "High - Your labor cost exceeds 32%. Review staffing levels and scheduling efficiency.",
+      benchmarkTitle: "Reference ranges",
+      low: "Review minimum staffing and service times before reducing hours further.",
+      healthy: "Labor costs fall within the reference range. Check individual shifts for large differences.",
+      high: "Review overtime and compare scheduled hours with sales by service period.",
       bulletLow: "< 25%: Below average (may indicate understaffing)",
       bulletHealthy: "25-32%: Healthy range for most concepts",
       bulletHigh: "> 32%: Above average (review efficiency)",
@@ -86,7 +86,7 @@ const localizedCopy: RequiredEnglishLocalizedRecord<LaborCostCopy> = {
       button: "Book a Demo",
     },
     errors: {
-      invalidNumbers: "Please enter valid positive numbers",
+      invalidNumbers: "Enter labor costs of zero or more and sales above zero.",
     },
   },
   ar: {
@@ -207,18 +207,14 @@ export default function LaborCostCalculator() {
   const copy = localizedCopy[locale as keyof typeof localizedCopy] ?? getGeneratedLocalCopy(localizedCopy, generatedLocalCopy.localizedCopy, locale) ?? localizedCopy.en;
   const [laborCost, setLaborCost] = useState("");
   const [totalSales, setTotalSales] = useState("");
-  const [result, setResult] = useState<{ percentage: number; interpretation: string; color: string } | null>(null);
-  const [isCalculating, setIsCalculating] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const calculate = () => {
-    setIsCalculating(true);
     const labor = parseFloat(laborCost);
     const sales = parseFloat(totalSales);
 
     if (isNaN(labor) || isNaN(sales) || labor < 0 || sales <= 0) {
-      alert(copy.errors.invalidNumbers);
-      setIsCalculating(false);
-      return;
+      return { error: copy.errors.invalidNumbers, result: null };
     }
 
     const percentage = (labor / sales) * 100;
@@ -227,99 +223,109 @@ export default function LaborCostCalculator() {
 
     if (percentage < 25) {
       interpretation = copy.results.low;
-      color = "text-green-400";
+      color = "text-green-400 [html.light_&]:text-green-900";
     } else if (percentage <= 32) {
       interpretation = copy.results.healthy;
-      color = "text-[#FF8473]";
+      color = "text-[var(--text-warm)]";
     } else {
       interpretation = copy.results.high;
-      color = "text-red-400";
+      color = "text-red-400 [html.light_&]:text-red-900";
     }
 
-    setTimeout(() => {
-      setResult({ percentage, interpretation, color });
-      setIsCalculating(false);
-    }, 300);
+    return { result: { percentage, interpretation, color }, error: null };
   };
+  const { result, error } = submitted ? calculate() : { result: null, error: null };
 
   return (
     <div className="min-h-screen bg-[var(--navy-deep)]">
-      <div className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto">
-          <Link href="/tools" className="inline-block mb-8">
-            <Button variant="ghost" size="sm">
-              ← {copy.back}
-            </Button>
-          </Link>
+      <div className="pt-10 lg:pt-16 pb-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto">
+          <Link href={getLocalizedPathname("/tools", locale)} className="mb-6 inline-flex items-center text-[var(--text-warm)] hover:underline">← {copy.back}</Link>
 
-          <div className="text-center mb-12">
-            <div className="w-20 h-20 bg-gradient-to-br from-[#FF5C4D] to-[#C2410C] rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-              <SundaeIcon name="hr" size="xl" className="text-white" />
+          <div className="mb-9 max-w-3xl">
+            <div className="mb-5 inline-flex items-center text-[var(--text-warm)]">
+              <SundaeIcon name="hr" size="xl" />
             </div>
-            <h1 className="hero-h1 text-[var(--text-primary)] mb-4">{copy.hero.title}</h1>
+            <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-tight text-[var(--text-primary)] mb-4">{copy.hero.title}</h1>
             <p className="body-lg text-[var(--text-supporting)]">{copy.hero.description}</p>
           </div>
 
-          <Card variant="elevated" className="mb-8">
-            <CardHeader>
-              <CardTitle className="text-2xl text-[var(--text-primary)]">{copy.form.title}</CardTitle>
-              <CardDescription className="text-[var(--text-supporting)]">{copy.form.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div>
-                <label htmlFor="laborCost" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
-                  {copy.form.laborLabel}
-                </label>
-                <input
-                  type="number"
-                  id="laborCost"
-                  value={laborCost}
-                  onChange={(e) => setLaborCost(e.target.value)}
-                  placeholder="e.g., 25000"
-                  aria-describedby="laborCost-hint"
-                  className="w-full px-4 py-3 rounded-lg border border-white/[0.1] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-600 focus:border-transparent"
-                  min="0"
-                  step="0.01"
-               />
-                <p id="laborCost-hint" className="text-xs text-[var(--text-muted)] mt-1">
-                  {copy.form.laborHint}
-                </p>
+          <div className="grid items-start gap-x-8 lg:grid-cols-2">
+          <form noValidate onSubmit={event => {
+            event.preventDefault();
+            setSubmitted(true);
+            requestAnimationFrame(() => document.getElementById('calculator-output')?.focus());
+          }}>
+            <Card variant="elevated" className="mb-8">
+              <CardHeader>
+                <CardTitle className="text-2xl text-[var(--text-primary)]">{copy.form.title}</CardTitle>
+                <CardDescription className="text-[var(--text-supporting)]">{copy.form.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div>
+                  <label htmlFor="laborCost" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                    {copy.form.laborLabel}
+                  </label>
+                  <input
+                    type="number" inputMode="decimal"
+                    id="laborCost"
+                    value={laborCost}
+                    onChange={(e) => setLaborCost(e.target.value)}
+                    placeholder="25000"
+                    aria-describedby="laborCost-hint"
+                    className="w-full px-4 py-3 rounded-lg border border-[var(--border-emphasis)] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-600 focus:border-transparent"
+                    min="0"
+                    step="0.01"
+                 />
+                  <p id="laborCost-hint" className="text-xs text-[var(--text-supporting)] mt-1">
+                    {copy.form.laborHint}
+                  </p>
+                </div>
+
+                <div>
+                  <label htmlFor="totalSales" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
+                    {copy.form.salesLabel}
+                  </label>
+                  <input
+                    type="number" inputMode="decimal"
+                    id="totalSales"
+                    value={totalSales}
+                    onChange={(e) => setTotalSales(e.target.value)}
+                    placeholder="100000"
+                    aria-describedby="totalSales-hint"
+                    className="w-full px-4 py-3 rounded-lg border border-[var(--border-emphasis)] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-600 focus:border-transparent"
+                    min="0"
+                    step="0.01"
+                 />
+                  <p id="totalSales-hint" className="text-xs text-[var(--text-supporting)] mt-1">
+                    {copy.form.salesHint}
+                  </p>
+                </div>
+
+                <Button type="submit" variant="primary" size="lg" className="w-full">
+                  {copy.form.buttonIdle}
+                </Button>
+              </CardContent>
+            </Card>
+          </form>
+
+          <div id="calculator-output" data-output tabIndex={-1} aria-live="polite" className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-raised)] p-6 sm:p-8">
+            {!result && (
+              <div className="mb-6">
+                <h2 className="text-xl font-semibold text-[var(--text-primary)]">{copy.results.title}</h2>
+                <p className="mt-5 text-5xl font-semibold tabular-nums text-[var(--text-warm)]">— %</p>
+                <p className="mt-4 text-base text-[var(--text-supporting)]">{copy.form.laborLabel} ÷ {copy.form.salesLabel} × 100</p>
               </div>
-
-              <div>
-                <label htmlFor="totalSales" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
-                  {copy.form.salesLabel}
-                </label>
-                <input
-                  type="number"
-                  id="totalSales"
-                  value={totalSales}
-                  onChange={(e) => setTotalSales(e.target.value)}
-                  placeholder="e.g., 100000"
-                  aria-describedby="totalSales-hint"
-                  className="w-full px-4 py-3 rounded-lg border border-white/[0.1] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-600 focus:border-transparent"
-                  min="0"
-                  step="0.01"
-               />
-                <p id="totalSales-hint" className="text-xs text-[var(--text-muted)] mt-1">
-                  {copy.form.salesHint}
-                </p>
-              </div>
-
-              <Button onClick={calculate} variant="primary" size="lg" className="w-full" disabled={isCalculating}>
-                {isCalculating ? copy.form.buttonBusy : copy.form.buttonIdle}
-              </Button>
-            </CardContent>
-          </Card>
-
-          {result && (
-            <Card variant="elevated">
-              <CardContent className="p-8">
-                <div className="text-center mb-6">
+            )}
+            {error && <p role="alert" className="mb-4 border-s-2 border-[var(--accent-warm)] bg-[var(--surface-subtle)] p-4 font-medium text-[var(--text-primary)]">{error}</p>}
+            {result && (
+            <div>
+                <div className="mb-6">
                   <h3 className="text-lg font-semibold text-[var(--text-secondary)] mb-2">{copy.results.title}</h3>
                   <div className="text-6xl font-bold text-[var(--text-primary)] mb-4">
-                    {result.percentage.toFixed(1)}%
+                    {result.percentage.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
                   </div>
+                  <bdi dir="ltr" className="text-sm text-[var(--text-supporting)]">{laborCost} ÷ {totalSales} × 100</bdi>
                 </div>
 
                 <div className={`p-6 rounded-xl bg-[var(--navy-deep)] shadow-md ${result.color}`}>
@@ -327,17 +333,18 @@ export default function LaborCostCalculator() {
                   <p className="leading-relaxed">{result.interpretation}</p>
                 </div>
 
-                <div className="mt-6 p-4 bg-[var(--surface-subtle)] rounded-lg">
-                  <h5 className="font-semibold text-[var(--text-primary)] mb-2 text-sm">{copy.results.benchmarkTitle}</h5>
-                  <ul className="text-sm text-[var(--text-secondary)] space-y-1">
+            </div>
+            )}
+                <div className="mt-6 border-t border-[var(--border-default)] pt-6">
+                  <h3 className="font-semibold text-[var(--text-primary)] mb-2 text-sm">{copy.results.benchmarkTitle}</h3>
+                  <ul className="text-sm text-[var(--text-secondary)] space-y-2">
                     <li>• {copy.results.bulletLow}</li>
                     <li>• {copy.results.bulletHealthy}</li>
                     <li>• {copy.results.bulletHigh}</li>
                   </ul>
                 </div>
-              </CardContent>
-            </Card>
-          )}
+          </div>
+          </div>
         </div>
       </div>
 
@@ -345,7 +352,7 @@ export default function LaborCostCalculator() {
         <BookDemoButton
           variant="cta"
           size="lg"
-          href="/demo"
+          href={getLocalizedPathname("/demo", locale)}
           trackingLabel="book_demo_labor_cost_tool"
           trackingMetadata={{ location: "tool_footer" }}
         />

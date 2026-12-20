@@ -1,3 +1,4 @@
+import styles from "@/styles/company.module.css";
 import type { Metadata } from "next";
 import { ApprovedWordmark } from "@/components/ui/ApprovedWordmark";
 import { ApprovedMark } from "@/components/ui/ApprovedMark";
@@ -25,7 +26,7 @@ function DownloadChip({ href, label }: { href: string; label: string }) {
     <a
       href={href}
       download
-      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors duration-200 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
     >
       <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path
@@ -57,9 +58,9 @@ const DONTS = [
 
 export default function BrandPage() {
   return (
-    <div className="min-h-screen bg-[var(--navy-deep)]">
+    <div className={styles.page}>
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-mesh px-6 pt-32 pb-24 text-center">
+      <section className="relative overflow-hidden px-6 py-10 md:py-16 text-center">
         <div className="mx-auto max-w-4xl">
           <div className="mb-8 flex justify-center">
             <SundaeLogotype className="text-[36px] sm:text-[50px]" />
@@ -80,9 +81,12 @@ export default function BrandPage() {
               Browse the kit
             </Button>
           </div>
-          <p className="mt-4 font-mono text-xs text-[var(--text-muted)]">
-            sundae.io/brand
-          </p>
+          <nav aria-label="Brand guide" className={`${styles.links} justify-center`}>
+            <a href="#logo">Logos</a>
+            <a href="#palette">Colors</a>
+            <a href="#type">Typography</a>
+            <a href="#usage">Usage</a>
+          </nav>
         </div>
       </section>
 
@@ -91,7 +95,7 @@ export default function BrandPage() {
           <FadeUp>
             <div className="mb-14 max-w-3xl">
               <span className="eyebrow">The approved logo</span>
-              <h2 className="section-h2 mt-2 text-[var(--text-primary)]">The symbol. The wordmark. One identity.</h2>
+              <h2 className="section-h2 mt-2 text-[var(--text-primary)]">Symbol and wordmark</h2>
               <p className="body-lg mt-4 text-[var(--text-supporting)]">
                 Use the original gradient S and cherry beside the Fraunces wordmark in headers and brand signatures.
                 The symbol also works on its own in square icon slots; the wordmark can stand alone in editorial artwork.
@@ -133,7 +137,7 @@ export default function BrandPage() {
       </section>
 
       {/* ── Colors ───────────────────────────────────────────────────────── */}
-      <section className="border-t border-[var(--border-default)] bg-[var(--surface-faint)] px-4 py-20 sm:px-6 md:py-24 lg:px-8">
+      <section id="palette" className="border-t border-[var(--border-default)] bg-[var(--surface-faint)] px-4 py-20 sm:px-6 md:py-24 lg:px-8">
         <div className="mx-auto max-w-6xl">
           <FadeUp>
             <div className="mb-14 text-center">
@@ -153,7 +157,7 @@ export default function BrandPage() {
       </section>
 
       {/* ── Typography ───────────────────────────────────────────────────── */}
-      <section className="px-4 py-20 sm:px-6 md:py-24 lg:px-8">
+      <section id="type" className="px-4 py-20 sm:px-6 md:py-24 lg:px-8">
         <div className="mx-auto max-w-6xl">
           <FadeUp>
             <div className="mb-14 text-center">
@@ -176,7 +180,7 @@ export default function BrandPage() {
                 </div>
                 <p
                   className="font-display leading-none text-[var(--text-display)]"
-                  style={{ fontSize: 68, fontVariationSettings: "'opsz' 144, 'SOFT' 90, 'WONK' 1" }}
+                  style={{ fontSize: "clamp(2rem, 8vw, 4.25rem)", fontVariationSettings: "'opsz' 144, 'SOFT' 90, 'WONK' 1" }}
                 >
                   Recover the profit
                 </p>
@@ -195,7 +199,7 @@ export default function BrandPage() {
                   </span>
                 </div>
                 <p className="font-sans text-3xl font-semibold leading-tight text-[var(--text-primary)]">
-                  Run your operations on signal, not guesswork.
+                  See what changed during service.
                 </p>
                 <p className="mt-4 font-sans text-base leading-relaxed text-[var(--text-secondary)]">
                   Every layer - POS, labor, inventory, guests - connected through one
@@ -211,7 +215,7 @@ export default function BrandPage() {
       </section>
 
       {/* ── Usage ────────────────────────────────────────────────────────── */}
-      <section className="px-4 py-20 sm:px-6 md:py-24 lg:px-8">
+      <section id="usage" className="px-4 py-20 sm:px-6 md:py-24 lg:px-8">
         <div className="mx-auto max-w-6xl">
           <FadeUp>
             <div className="mb-14 text-center">

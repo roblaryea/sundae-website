@@ -1,14 +1,13 @@
 "use client";
 
+import { ProductStory, ProductFilm } from "@/components/product/ProductStory";
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import depthCopy from '@/content/operator-depth.json'
 import closerCopy from '@/content/positioning-closer.json'
 
-import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { PageHero, PageCTA, FadeUp, StaggerContainer, StaggerItem } from "@/components/ui/PageAnimations";
-import { ThemedShot } from "@/components/ui/ThemedShot";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
 import { localizeWebsiteHref } from "@/lib/i18n";
 import { getRecoveryCopy } from "./recoveryCopy";
@@ -26,8 +25,8 @@ export default function RecoveryPage() {
   const href = (path: string) => localizeWebsiteHref(path, locale);
 
   return (
-    <main>
-      <PageHero
+    <div>
+      <PageHero visibleOnServer
         badge={copy.badge}
         title={
           <>
@@ -44,30 +43,13 @@ export default function RecoveryPage() {
             trackingLabel="book_demo_profit_recovery_hero"
             trackingMetadata={{ location: "hero" }}
           />
-          <Link href={href("/core")}>
-            <Button size="lg" variant="secondary">
-              {copy.ctaSecondary}
-            </Button>
-          </Link>
+          <Button href={href("/core")} size="lg" variant="secondary">
+            {copy.ctaSecondary}
+          </Button>
         </div>
       </PageHero>
 
-      {/* Proof before argument: the operator's own brief, with estimated value
-          and measured recovery shown side by side. */}
-      <section className="px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
-        <div className="mx-auto max-w-5xl">
-          <FadeUp>
-            <ThemedShot
-              framed
-              width={1600}
-              height={1000}
-              dark="/images/product/2026-fresh/recovery-brief-dark.png"
-              light="/images/product/2026-fresh/recovery-brief.png"
-              alt={copy.briefAlt}
-           />
-          </FadeUp>
-        </div>
-      </section>
+      <ProductStory topic="recovery" film="action" />
 
       {/* The loop. Ordinals earn their place: this is a real sequence. */}
       <section className="px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
@@ -106,21 +88,7 @@ export default function RecoveryPage() {
         </div>
       </section>
 
-      {/* What a ranked queue actually looks like: value, owner, source, baseline. */}
-      <section className="px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
-        <div className="mx-auto max-w-5xl">
-          <FadeUp>
-            <ThemedShot
-              framed
-              width={1600}
-              height={1000}
-              dark="/images/product/2026-fresh/recovery-decisions-dark.png"
-              light="/images/product/2026-fresh/recovery-decisions.png"
-              alt={copy.decisionsAlt}
-           />
-          </FadeUp>
-        </div>
-      </section>
+      <ProductFilm id="action" />
 
       {/* The differentiator is not another detector count. It is the visible
           health of the loop, evidence and measured value. */}
@@ -138,7 +106,7 @@ export default function RecoveryPage() {
             </p>
           </FadeUp>
 
-          <div className="mt-12 grid gap-10 lg:grid-cols-[0.9fr_1.3fr] lg:items-start">
+          <div className="mt-12 max-w-4xl">
             <StaggerContainer className="border-t border-[var(--border-default)]">
               {copy.proofItems.map((item) => (
                 <StaggerItem key={item.label}>
@@ -159,16 +127,7 @@ export default function RecoveryPage() {
               ))}
             </StaggerContainer>
 
-            <FadeUp>
-              <ThemedShot
-                framed
-                width={1600}
-                height={1000}
-                dark="/images/product/2026-fresh/recovery-what-works-dark.png"
-                light="/images/product/2026-fresh/recovery-what-works.png"
-                alt={copy.proofAlt}
-             />
-            </FadeUp>
+
           </div>
         </div>
       </section>
@@ -212,6 +171,6 @@ export default function RecoveryPage() {
           trackingMetadata={{ location: "footer" }}
         />
       </PageCTA>
-    </main>
+    </div>
   );
 }

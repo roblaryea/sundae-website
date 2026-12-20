@@ -1,0 +1,80 @@
+/* The notice lives in document flow, offset into the space already reserved
+   for the fixed header. Nothing floats above a form, CTA or mobile drawer. */
+.notice {
+  position: relative;
+  top: 68px;
+  z-index: 1;
+  border-bottom: 1px solid var(--border-default);
+  background: var(--navy);
+}
+
+@media (min-width: 80rem) {
+  .notice { top: 80px; }
+}
+
+.row, .choices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.row {
+  max-width: 80rem;
+  padding: 6px 16px;
+  margin-inline: auto;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.row p { text-wrap: pretty; }
+.choices a, .choices button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--text-primary);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.22;
+  font-weight: 600;
+}
+
+.choices a {
+  text-underline-offset: 3px;
+  text-decoration: underline;
+  margin-inline-end: 12px;
+}
+
+.choices button {
+  cursor: pointer;
+  border: 1px solid var(--border-emphasis);
+  border-radius: 10px;
+  padding: 6px 16px;
+}
+
+.choices button:disabled { opacity: .6; cursor: wait; }
+.choices button:enabled:hover { background: var(--surface-hover); }
+.choices button:last-child { background: #ff7964; border-color: transparent; color: #191612; }
+.choices button:last-child:enabled:hover { background: #ff917e; }
+
+/* Profile cards have their own full-screen layout without site chrome. */
+.card {
+  position: fixed;
+  inset: auto 12px max(12px, env(safe-area-inset-bottom));
+  max-width: 490px;
+  z-index: 9999;
+  background: var(--navy);
+  border: 1px solid var(--border-emphasis);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px #160e0826;
+}
+
+@media (max-width: 54rem) {
+  .row { padding: 10px 16px 6px; font-size: 13px; row-gap: 6px; }
+  .choices { width: 100%; flex-wrap: nowrap; }
+  .choices a { flex: 1; justify-content: start; margin: 0; text-align: start; }
+  .choices button { max-width: 36%; padding-inline: 10px; overflow-wrap: anywhere; }
+}

@@ -12,7 +12,7 @@ const require = createRequire(`${process.cwd()}/next.config.ts`);
 let sentryLoadError: unknown;
 const sentry = (() => {
   try {
-    return require("@sentry/nextjs") as typeof import("@sentry/nextjs");
+    return require("@sentry/nextjs/config") as typeof import("@sentry/nextjs/config");
   } catch (error) {
     sentryLoadError = error;
     return null;

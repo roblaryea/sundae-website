@@ -1,3 +1,5 @@
+import styles from '@/styles/company.module.css';
+import Image from 'next/image';
 import { cookies, headers } from 'next/headers';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -28,12 +30,15 @@ export default async function GetStartedPage({ searchParams }: {
   // Guided booking suggests the visitor's country; Vercel sets this per request.
   const ipCountry = (await headers()).get('x-vercel-ip-country');
   return (
-    <section className="min-h-screen bg-[var(--navy-deep)] px-6 pb-20 pt-32">
-      <div className="mx-auto max-w-3xl">
-        <header className="mb-10 max-w-2xl">
-          <h1 className="hero-h1 mb-5 text-[var(--text-primary)]">{copy.title}</h1>
+    <section className={styles.page}>
+      <div className={styles.access}>
+        <header className="max-w-2xl">
+          <h1 className="font-display">{copy.title}</h1>
           <p className="body-lg text-[var(--text-supporting)]">{copy.description}</p>
           <Link href={SIGNIN_URL} className="mt-5 inline-flex min-h-11 items-center font-semibold text-[var(--text-primary)] underline underline-offset-4">{signIn.headingTitle}</Link>
+          <div className={`${styles.photo} mt-7 hidden lg:block`}>
+            <Image src="/images/editorial/service-plates.jpg" fill alt="" sizes="(min-width: 1024px) 450px, 1px" />
+          </div>
         </header>
         <LeadCaptureSurface
           surface="get-started"

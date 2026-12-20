@@ -1,17 +1,14 @@
 'use client';
 
 import discoveryCopy from '@/content/discovery-navigation.json';
-
 import videoCopy from '@/content/product-walkthroughs.json';
-
-// Mobile nav overlay: full-viewport scrim + scroll lock, consistent on all pages
-// Refined mobile drawer with accordion sections, slide animation, and sticky CTA bar
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
-import { Button } from './ui/Button';
+import { ArrowRight, ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
+import styles from './Navbar.module.css';
 import { SundaeLogotype } from './ui/SundaeLogotype';
-import { useCta, trackCta } from '@/lib/cta';
+import { trackCta, useCta } from '@/lib/cta';
 import { PRICING_URL } from '@/lib/links';
 import { appendCampaign } from '@/lib/campaign';
 import { ThemeToggle } from './ui/ThemeToggle';
@@ -31,27 +28,92 @@ type NavbarLink = {
   description?: string;
 };
 
-const dropdownLinkClass =
-  'block min-w-0 rounded-lg p-3 transition-colors duration-200 hover:bg-[var(--surface-hover)]';
+type MenuId = 'product' | 'solutions' | 'resources';
 
-const dropdownTitleClass =
-  'font-semibold text-[var(--text-primary)] text-sm leading-snug break-words hyphens-auto';
+// Navigation disclosures use normal links and Tab order. Arrow keys are a
+// shortcut, not a requirement for exploring the links.
+function Disclosure({ id, title, active, onChange, children }: {
+  id: MenuId;
+  title: string;
+  active: MenuId | null;
+  onChange: (id: MenuId | null) => void;
+  children: React.ReactNode;
+}) {
+  const open = active === id;
+  const trigger = useRef<HTMLButtonElement>(null);
+  const links = useRef<HTMLDivElement>(null);
+  const hoverTimer = useRef<number | undefined>(undefined);
+  const preview = useRef(false);
+  const cancelHover = () => window.clearTimeout(hoverTimer.current);
+  useEffect(() => cancelHover, []);
 
-const dropdownDescriptionClass =
-  'mt-0.5 text-xs text-[var(--text-muted)] leading-snug break-words hyphens-auto';
+  const handleKeys = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      cancelHover();
+      if (open) {
+        event.preventDefault();
+        onChange(null);
+        trigger.current?.focus();
+      }
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    cancelHover();
+    preview.current = false;
+    onChange(id);
+    const down = event.key === 'ArrowDown';
+    requestAnimationFrame(() => {
+      const items = Array.from(links.current?.querySelectorAll('a') ?? []);
+      const current = items.findIndex(item => item === document.activeElement);
+      const next = current < 0 ? (down ? 0 : -1) : current + (down ? 1 : -1);
+      items.at(next % items.length)?.focus();
+    });
+  };
 
-// Chevron Icon Component
-const ChevronIcon = ({ isOpen }: { isOpen: boolean }) => (
-  <svg
-    className={`w-5 h-5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-  </svg>
-);
+  return (
+    <div
+      className={styles.disclosure}
+      data-menu={id}
+      onKeyDown={handleKeys}
+      onPointerEnter={event => {
+        if (event.pointerType !== 'mouse' || open) return;
+        hoverTimer.current = window.setTimeout(() => {
+          preview.current = true;
+          onChange(id);
+        }, 150);
+      }}
+      onPointerLeave={event => {
+        cancelHover();
+        // Pointer movement must not dismiss a disclosure being used by keyboard.
+        if (event.pointerType === 'mouse' && open && !event.currentTarget.contains(document.activeElement)) onChange(null);
+      }}
+      onBlur={event => {
+        if (open && !event.currentTarget.contains(event.relatedTarget)) onChange(null);
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        onClick={event => {
+          cancelHover();
+          // A click after pausing over a trigger should keep its preview open.
+          const keepOpen = event.detail > 0 && preview.current;
+          preview.current = false;
+          onChange(open && !keepOpen ? null : id);
+        }}
+        aria-controls={`nav-${id}`}
+        aria-expanded={open}
+      >
+        {title}
+        <ChevronDown size={14} aria-hidden />
+      </button>
+      <div ref={links} id={`nav-${id}`} className={styles.panel} hidden={!open}>
+        {open && <div className={styles.sheet}>{children}</div>}
+      </div>
+    </div>
+  );
+}
 
 // Mobile Accordion Section Component
 interface AccordionSectionProps {
@@ -76,10 +138,10 @@ const AccordionSection = ({ title, id, isExpanded, onToggle, children }: Accordi
         aria-expanded={isExpanded}
         aria-controls={contentId}
       >
-        <span className="text-xs font-semibold tracking-[0.08em] uppercase text-[var(--text-muted)]">
+        <span className="text-lg font-semibold text-[var(--text-display)]">
           {title}
         </span>
-        <ChevronIcon isOpen={isExpanded} />
+        <ChevronDown size={18} aria-hidden />
       </button>
       {/* Grid-based expand/collapse for smooth animation without clipping */}
       <div
@@ -116,7 +178,7 @@ const MobileNavLink = ({ href, children, onClick, isHighlighted = false, dataAtt
     onClick={onClick}
     className={`block min-h-11 w-full break-words px-4 py-2.5 text-start text-sm font-medium leading-6 transition-colors duration-150 ${
       isHighlighted
-        ? 'text-[#FF8473] hover:bg-[var(--surface-hover)]'
+        ? 'text-[var(--nav-accent)] hover:bg-[var(--surface-hover)]'
         : 'text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]'
     }`}
     {...dataAttributes}
@@ -128,24 +190,24 @@ const MobileNavLink = ({ href, children, onClick, isHighlighted = false, dataAtt
 const Navbar = () => {
   const { locale, messages } = useWebsiteI18n();
   const nav = messages.navbar;
+  const cta = useCta();
   // Crew + Core nav labels come from a per-locale source (the i18n.ts navbar
   // blocks predate these fields), so every locale gets them translated.
   const cn = crewNavLocales[locale as keyof typeof crewNavLocales] ?? crewNavLocales.en;
   const workflow = operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].links;
   const story = storyCopy[locale as keyof typeof storyCopy];
-  const cta = useCta();
-  // Wordmark is CSS theme-swapped in the markup below (driven by the .light class,
-  // which is set before hydration) - no JS state, so no flash and no stale-src caching.
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const mobileDialogRef = useRef<HTMLDivElement>(null);
   const mobileCloseRef = useRef<HTMLButtonElement>(null);
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const [isLogoHovered, setIsLogoHovered] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<MenuId | null>(null);
+  const desktopNav = useRef<HTMLDivElement>(null);
+  const mobileOpener = useRef<HTMLButtonElement>(null);
   
-  // Product overview starts open; capability and other groups are deliberate choices.
+  // Show every destination on first open, even on short screens.
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
-    product: true,
+    product: false,
     solutions: false,
     resources: false,
     core: false,
@@ -182,8 +244,6 @@ const Navbar = () => {
       if (scrollbarWidth > 0) {
         document.body.style.paddingRight = `${scrollbarWidth}px`;
       }
-      // Flag the open drawer so lower-stacked fixed UI (e.g. the cookie banner,
-      // which sits above the drawer) hides while the full-screen menu is open.
       document.body.classList.add('mobile-menu-open');
 
       return () => {
@@ -193,7 +253,7 @@ const Navbar = () => {
         document.body.style.top = originalTop;
         document.body.style.width = originalWidth;
         document.body.classList.remove('mobile-menu-open');
-        window.scrollTo(0, scrollY);
+        window.scrollTo({ top: scrollY, behavior: 'instant' });
       };
     }
   }, [isMenuOpen]);
@@ -201,7 +261,8 @@ const Navbar = () => {
   // Keep keyboard focus in the modal and return it to the opener on close.
   useEffect(() => {
     if (!isMenuOpen) return;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousFocus = mobileOpener.current;
+    const desktopControls = desktopNav.current;
     const frame = requestAnimationFrame(() => mobileCloseRef.current?.focus({ preventScroll: true }));
     const handleTab = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return;
@@ -217,7 +278,7 @@ const Navbar = () => {
         (event.shiftKey ? last : first)?.focus({ preventScroll: true });
       }
     };
-    const desktop = window.matchMedia('(min-width: 1280px)');
+    const desktop = window.matchMedia('(min-width: 80rem)');
     const closeOnDesktop = () => { if (desktop.matches) setIsMenuOpen(false); };
     document.addEventListener('keydown', handleTab, true);
     desktop.addEventListener('change', closeOnDesktop);
@@ -225,20 +286,31 @@ const Navbar = () => {
       cancelAnimationFrame(frame);
       document.removeEventListener('keydown', handleTab, true);
       desktop.removeEventListener('change', closeOnDesktop);
-      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+      // The mobile opener is hidden after resizing to desktop. Restore focus to
+      // a visible desktop control instead of leaving it inside the closed drawer.
+      const returnFocus = desktop.matches
+        ? desktopControls?.querySelector<HTMLElement>('button, a')
+        : previousFocus;
+      if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
     };
   }, [isMenuOpen]);
 
-  // Close mobile menu on ESC key
   useEffect(() => {
-    const handleEsc = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        if (isMenuOpen) setIsMenuOpen(false);
-        if (activeDropdown) setActiveDropdown(null);
-      }
+    if (!activeDropdown && !isMenuOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!desktopNav.current?.contains(event.target as Node)) setActiveDropdown(null);
     };
-    window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      setIsMenuOpen(false);
+      setActiveDropdown(null);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('keydown', handleEsc);
+    };
   }, [activeDropdown, isMenuOpen]);
 
   // Toggle accordion section
@@ -277,295 +349,143 @@ const Navbar = () => {
 
   const solutionsRoles: ReadonlyArray<NavbarLink> = nav.solutionsRoles;
 
-  const resources: ReadonlyArray<NavbarLink> = [{ name: videoCopy[locale as keyof typeof videoCopy].label, href: '/resources/product-walkthroughs' }, { name: nav.about, href: '/about' }, ...nav.resourcesList.filter(item => item.href !== '/about')];
+  const securityLink = messages.footer.companyLinks.find(item => item.href === '/security');
+  const resources: ReadonlyArray<NavbarLink> = [...new Map<string, NavbarLink>([
+    { name: videoCopy[locale as keyof typeof videoCopy].label, href: '/resources/product-walkthroughs' },
+    { name: nav.about, href: '/about' },
+    ...nav.resourcesList,
+    ...(securityLink ? [securityLink] : []),
+  ].map(item => [item.href, item])).values()];
   const localizeHref = (href: string) => localizeWebsiteHref(href, locale);
 
+  const groups: { id: string; name: string; role: string; links: readonly NavbarLink[] }[] = [
+    { id: 'core', name: 'Sundae Core', role: story.coreRole, links: pillars },
+    { id: 'crew', name: 'Sundae Crew', role: story.crewRole, links: [...crewLinks, ...workflowLinks] },
+  ];
+  const disclosure = { active: activeDropdown, onChange: setActiveDropdown };
+  const closeDesktop = () => setActiveDropdown(null);
+
+  const links = (items: readonly NavbarLink[]) => items.map(item => (
+    <Link key={item.href} href={localizeHref(item.href)} onClick={closeDesktop} className={styles.item}>
+      <span>{item.name}</span>
+      {item.description && <small>{item.description}</small>}
+    </Link>
+  ));
+
+  const action = (type: 'demo' | 'sign-in', mobile = false) => {
+    const destination = localizeHref('/' + type);
+    const label = type === 'demo'
+      ? (mobile ? 'book_demo_mobile_nav' : 'book_demo_navbar')
+      : (mobile ? 'sign_in_mobile_nav' : 'sign_in_navbar');
+    const location = mobile ? 'mobile-nav' : 'navbar';
+    return (
+      <a
+        href={destination}
+        className={type === 'demo' ? styles.demo : styles.signIn}
+        data-cta={label}
+        data-source={location}
+        onClick={event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            event.currentTarget.href = appendCampaign(destination);
+            trackCta(label, { destination, location });
+            return;
+          }
+          event.preventDefault();
+          if (mobile) handleMobileNavClick();
+          // Preserve a partially completed booking and any pricing selection.
+          if (type === 'demo' && window.location.pathname === destination) {
+            trackCta(label, { destination, location });
+            requestAnimationFrame(() => document.getElementById('demo-form')?.scrollIntoView());
+            return;
+          }
+          cta(destination, label, { location });
+        }}
+      >
+        {type === 'demo' ? nav.bookDemo : nav.signIn}
+      </a>
+    );
+  };
+
+  const pricingLink = (placement: 'desktop' | 'mobile') => (
+    <a
+      href={PRICING_URL}
+      data-pricing-link={placement}
+      onClick={event => {
+        event.currentTarget.href = appendCampaign(PRICING_URL);
+        trackCta('nav_pricing', { destination: PRICING_URL, placement });
+        handleMobileNavClick();
+        closeDesktop();
+      }}
+    >
+      {nav.pricing}
+      <ArrowUpRight size={15} aria-hidden />
+    </a>
+  );
+
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-[100] transition-shadow duration-300 border-b border-[var(--border-default)] ${
-      isScrolled ? 'shadow-[0_4px_30px_rgba(0,0,0,0.3)]' : ''
-    }`}>
-      {/* The blur + tint live on this layer, NOT on <nav>. `backdrop-filter` makes
-          an element a containing block for its `position: fixed` descendants, so
-          while it sat on <nav> the mobile drawer's `fixed inset-0` scrim resolved
-          against the 80px-tall nav instead of the viewport - tap-outside-to-close
-          only worked in the top strip. It is also the documented cause of fixed
-          headers detaching and drifting during momentum scroll on iOS Safari. */}
-      <div
-        aria-hidden
-        className={`site-nav-surface absolute inset-0 backdrop-blur-md transition-colors duration-300 ${
-          isScrolled ? 'bg-[var(--navy-deep)]/90' : 'bg-[var(--navy-deep)]/70'
-        }`}
-      />
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
-          {/* Logo - Left Aligned with Animation */}
-          {/* Inner flex span: `nav a { display:inline-block }` (accessibility.css,
-              unlayered) overrides Tailwind's flex on the anchor itself, so the
-              approved wordmark uses an inner flex element. */}
-          <Link href={localizeHref('/')} className="group" aria-label={operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].brand.title}>
-            <span
-              className="flex items-center gap-2.5"
-              onMouseEnter={() => setIsLogoHovered(true)}
-              onMouseLeave={() => setIsLogoHovered(false)}
-            >
-              <span className="relative inline-block">
-                {/* Approved Fraunces artwork: white on dark, ink on light */}
-                <SundaeLogotype
-                  className={`text-[27px] text-[#FBF8F4] [html.light_&]:text-[#2A2320] transition-opacity duration-300 ${
-                    isLogoHovered ? 'opacity-80' : 'opacity-100'
-                  }`}
-                />
-              </span>
-            </span>
-          </Link>
+    <nav className={styles.nav} data-scrolled={isScrolled}>
+      {/* Keep the backdrop filter off the containing block of the fixed drawer. */}
+      <div aria-hidden className={styles.surface} />
+      <div className={styles.row}>
+        <Link href={localizeHref('/')} className={styles.brand} aria-label={operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].brand.title}>
+          <SundaeLogotype />
+        </Link>
 
-          {/* Desktop Navigation - tighter spacing (space-x-6) so the right-side
-              CTA cluster doesn't collide with the Resources dropdown at narrow
-              widths; min-w-0 lets the row shrink instead of overflow */}
-          <div data-site-navigation="desktop" className="hidden xl:flex items-center space-x-5 min-w-0 whitespace-nowrap">
-            {/* Products Mega Menu */}
-            <div className="relative group" onMouseLeave={() => setActiveDropdown(null)}>
-              <button
-                type="button"
-                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 font-medium cursor-pointer text-sm bg-transparent border-none p-0"
-                onMouseEnter={() => setActiveDropdown('product')}
-                onFocus={() => setActiveDropdown('product')}
-                onClick={() => setActiveDropdown('product')}
-                aria-haspopup="true"
-                aria-expanded={activeDropdown === 'product'}
-              >
-                {nav.products}
-              </button>
-
-              {activeDropdown === 'product' && (
-                <div
-                  className="absolute top-full start-0 z-50 w-[min(56rem,calc(100vw-2rem))] pt-2"
-                  onMouseEnter={() => setActiveDropdown('product')}
-                  onMouseLeave={() => setActiveDropdown(null)}
-                >
-                <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto whitespace-normal bg-[var(--navy)]/95 backdrop-blur-xl rounded-xl shadow-[0_8px_40px_rgba(0,0,0,0.4)] border border-[var(--border-default)] px-6 py-6 animate-dropdown-in">
-                  <Link href={localizeHref('/product')} onClick={() => setActiveDropdown(null)} className="mb-4 block border-b border-[var(--border-default)] px-3 pb-4 text-sm font-semibold text-[var(--text-primary)]">
-                    {workflow.platform} →
-                  </Link>
-                  <div className="grid grid-cols-2 divide-x divide-[var(--border-default)] rtl:divide-x-reverse" data-desktop-product-groups>
-                    {[
-                      { id: 'core', name: 'Sundae Core', role: story.coreRole, links: pillars },
-                      { id: 'crew', name: 'Sundae Crew', role: story.crewRole, links: [...crewLinks, ...workflowLinks] },
-                    ].map((group, index) => (
-                      <div key={group.id} className={index === 0 ? 'pe-5' : 'ps-5'} data-nav-offering={group.id}>
-                        <Link href={localizeHref(`/${group.id}`)} onClick={() => setActiveDropdown(null)} className="mb-4 block rounded-lg px-3 py-2 transition-colors hover:bg-[var(--surface-hover)]">
-                          <h3 className="text-base font-semibold text-[var(--text-primary)]">{group.name} →</h3>
-                          <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{group.role}</p>
-                        </Link>
-                        <div className="grid grid-cols-2 gap-1">
-                          {group.links.map(link => <Link key={link.href} href={localizeHref(link.href)} className={dropdownLinkClass} onClick={() => setActiveDropdown(null)}>
-                            <div className={dropdownTitleClass}>{link.name}</div>
-                            {'description' in link && link.description && <div className={dropdownDescriptionClass}>{link.description}</div>}
-                          </Link>)}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                </div>
-              )}
-            </div>
-
-            {/* Solutions Mega Menu */}
-            <div className="relative group" onMouseLeave={() => setActiveDropdown(null)}>
-              <button
-                type="button"
-                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 font-medium cursor-pointer text-sm bg-transparent border-none p-0"
-                onMouseEnter={() => setActiveDropdown('solutions')}
-                onFocus={() => setActiveDropdown('solutions')}
-                onClick={() => setActiveDropdown('solutions')}
-                aria-haspopup="true"
-                aria-expanded={activeDropdown === 'solutions'}
-              >
-                {nav.solutions}
-              </button>
-              
-              {activeDropdown === 'solutions' && (
-                <div
-                  className="absolute top-full left-0 z-50 w-[min(46rem,calc(100vw-2rem))] pt-2"
-                  onMouseEnter={() => setActiveDropdown('solutions')}
-                  onMouseLeave={() => setActiveDropdown(null)}
-                >
-                <div className="bg-[var(--navy)]/95 backdrop-blur-xl rounded-xl shadow-[0_8px_40px_rgba(0,0,0,0.4)] border border-[var(--border-default)] px-6 py-6 animate-dropdown-in">
-                  <Link href={localizeHref('/solutions')} onClick={() => setActiveDropdown(null)} className="mb-5 flex items-center justify-between gap-4 border-b border-[var(--border-default)] pb-4 text-base font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--text-display)] focus-visible:text-[var(--text-display)]" data-solutions-overview="desktop">
-                    {closerCopy[locale as keyof typeof closerCopy].overview}<span aria-hidden className="rtl:-scale-x-100">↗</span>
-                  </Link>
-                  {/* Segments */}
-                  <div className="mb-4">
-                    <h3 className="eyebrow text-[var(--text-muted)] mb-3">
-                      {nav.bySegment}
-                    </h3>
-                    <div className="grid grid-cols-2 gap-1">
-                      {solutionsSegments.map((solution) => (
-                        <Link
-                          key={solution.name}
-                          href={localizeHref(solution.href)}
-                          className={dropdownLinkClass}
-                          onClick={() => setActiveDropdown(null)}
-                        >
-                          <div className={dropdownTitleClass}>
-                            {solution.name}
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Separator */}
-                  <div className="border-t border-[var(--border-default)] my-4"></div>
-
-                  {/* Roles */}
-                  <div>
-                    <h3 className="eyebrow text-[var(--text-muted)] mb-3">
-                      {nav.byRole}
-                    </h3>
-                    <div className="grid grid-cols-2 gap-1">
-                      {solutionsRoles.map((solution) => (
-                        <Link
-                          key={solution.name}
-                          href={localizeHref(solution.href)}
-                          className={dropdownLinkClass}
-                          onClick={() => setActiveDropdown(null)}
-                        >
-                          <div className={dropdownTitleClass}>
-                            {solution.name}
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                </div>
-              )}
-            </div>
-
-            <a
-              href={PRICING_URL}
-              data-pricing-link="desktop"
-              onClick={(event) => { event.currentTarget.href = appendCampaign(PRICING_URL); trackCta('nav_pricing', { destination: PRICING_URL, placement: 'desktop' }); }}
-              onMouseEnter={() => setActiveDropdown(null)}
-              onFocus={() => setActiveDropdown(null)}
-              className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 font-medium text-sm"
-            >
-              {nav.pricing}
-            </a>
-
-            <Link href={localizeHref('/why-sundae')} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 font-medium text-sm">
-              {proofCopy[locale as keyof typeof proofCopy].whySundae}
+        <div data-site-navigation="desktop" ref={desktopNav} className={styles.desktop}>
+          <Disclosure id="product" title={nav.products} {...disclosure}>
+            <Link href={localizeHref('/product')} onClick={closeDesktop} className={styles.overview}>
+              {workflow.platform}<ArrowRight size={18} aria-hidden />
             </Link>
-            
-            {/* Resources Dropdown */}
-            <div className="relative group" onMouseLeave={() => setActiveDropdown(null)}>
-              <button
-                type="button"
-                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200 font-medium cursor-pointer text-sm bg-transparent border-none p-0"
-                onMouseEnter={() => setActiveDropdown('resources')}
-                onFocus={() => setActiveDropdown('resources')}
-                onClick={() => setActiveDropdown('resources')}
-                aria-haspopup="true"
-                aria-expanded={activeDropdown === 'resources'}
-              >
-                {nav.resources}
-              </button>
-              
-              {activeDropdown === 'resources' && (
-                <div
-                  className="absolute top-full right-0 z-50 w-[min(28rem,calc(100vw-2rem))] pt-2"
-                  onMouseEnter={() => setActiveDropdown('resources')}
-                  onMouseLeave={() => setActiveDropdown(null)}
-                >
-                <div className="bg-[var(--navy)]/95 backdrop-blur-xl rounded-xl shadow-[0_8px_40px_rgba(0,0,0,0.4)] border border-[var(--border-default)] px-6 py-6 animate-dropdown-in">
-                  <h3 className="eyebrow text-[var(--text-muted)] mb-3">
-                    {nav.learn}
-                  </h3>
-                  <div className="flex flex-col gap-1">
-                    {resources.map((resource) => (
-                      <Link
-                        key={resource.name}
-                        href={localizeHref(resource.href)}
-                        className={dropdownLinkClass}
-                        onClick={() => setActiveDropdown(null)}
-                      >
-                        <div className={dropdownTitleClass}>
-                          {resource.name}
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
+            <div className={styles.columns} data-desktop-product-groups>
+              {groups.map(group => (
+                <div key={group.id} data-nav-offering={group.id}>
+                  <Link href={localizeHref(`/${group.id}`)} onClick={closeDesktop} className={styles.product}>
+                    <span>{group.name}<ArrowRight size={17} aria-hidden /></span>
+                    <small>{group.role}</small>
+                  </Link>
+                  <div className="grid grid-cols-2">{links(group.links)}</div>
                 </div>
-                </div>
-              )}
+              ))}
             </div>
-          </div>
+          </Disclosure>
+          <Disclosure id="solutions" title={nav.solutions} {...disclosure}>
+            <Link href={localizeHref('/solutions')} onClick={closeDesktop} className={styles.overview} data-solutions-overview="desktop">
+              {closerCopy[locale as keyof typeof closerCopy].overview}<ArrowRight size={18} aria-hidden />
+            </Link>
+            <div className={styles.columns}>
+              <div><h3>{nav.bySegment}</h3>{links(solutionsSegments)}</div>
+              <div><h3>{nav.byRole}</h3>{links(solutionsRoles)}</div>
+            </div>
+          </Disclosure>
+          {pricingLink('desktop')}
+          <Link href={localizeHref('/why-sundae')}>
+            {proofCopy[locale as keyof typeof proofCopy].whySundae}
+          </Link>
+          <Disclosure id="resources" title={nav.resources} {...disclosure}>
+            <h3>{nav.learn}</h3>
+            {links(resources)}
+          </Disclosure>
+        </div>
 
-          {/* CTA Buttons - flex-shrink-0 + ml-6 so they don't collide with the
-              nav links section; whitespace-nowrap on every button so
-              "Sign In" / "Book a Demo" stay on one line at all widths */}
-          <div className="hidden xl:flex items-center space-x-2.5 flex-shrink-0 ml-4">
-            <LocaleSwitcher />
-            <ThemeToggle />
-            <Button
-              variant="outline"
-              size="sm"
-              className="whitespace-nowrap"
-              onClick={() => cta(localizeHref("/sign-in"), "sign_in_navbar", { location: "navbar" })}
-              data-cta="sign_in_navbar"
-              data-source="navbar"
-            >
-              {nav.signIn}
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              className="whitespace-nowrap"
-              onClick={() => cta(localizeHref("/demo"), "book_demo_navbar", { location: "navbar" })}
-              data-cta="book_demo_navbar"
-              data-source="navbar"
-            >
-              {nav.bookDemo}
-            </Button>
-          </div>
+        <div className={styles.actions}>
+          <LocaleSwitcher />
+          <ThemeToggle />
+          {action('sign-in')}
+          {action('demo')}
+        </div>
 
-          {/* Mobile / tablet: Menu Button (inline nav shows at xl+) */}
-          <div className="xl:hidden flex items-center gap-2">
-            <button
-              type="button"
-              className="inline-flex items-center justify-center p-2 rounded-lg text-[var(--text-primary)] hover:bg-[var(--surface-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C4D] relative z-50"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label={isMenuOpen ? nav.closeMenu : nav.openMenu}
-              aria-expanded={isMenuOpen}
-              aria-controls="mobile-menu"
-            >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              {isMenuOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              )}
-            </svg>
+        <div className={styles.mobileActions}>
+          {action('demo', true)}
+          <button
+            ref={mobileOpener}
+            type="button"
+            onClick={() => setIsMenuOpen(true)}
+            aria-label={nav.openMenu}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-menu"
+          >
+            <Menu size={24} aria-hidden />
           </button>
-          </div>
         </div>
       </div>
 
@@ -596,8 +516,8 @@ const Navbar = () => {
         {/* Slide-in Drawer Panel */}
         <nav
           id="mobile-menu"
-          className={`absolute inset-y-0 right-0 w-full max-w-sm h-screen bg-[var(--navy)] shadow-[0_0_60px_rgba(0,0,0,0.5)] flex flex-col transform transition-transform duration-300 ease-out ${
-            isMenuOpen ? 'translate-x-0' : 'translate-x-full'
+          className={`${styles.drawer} absolute inset-y-0 end-0 w-full max-w-md h-dvh bg-[var(--navy)] shadow-[0_0_60px_rgba(0,0,0,0.5)] flex flex-col transform transition-transform duration-300 ease-out ${
+            isMenuOpen ? 'translate-x-0' : 'translate-x-full rtl:-translate-x-full'
           }`}
         >
           {/* Drawer Header with Close Button */}
@@ -612,20 +532,13 @@ const Navbar = () => {
               className="p-2 rounded-lg hover:bg-[var(--surface-hover)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C4D]"
               aria-label={nav.closeNavigation}
             >
-              <svg
-                className="w-6 h-6 text-[var(--text-supporting)]"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <X size={24} aria-hidden />
             </button>
           </div>
 
           {/* Scrollable Menu Content - iOS momentum scrolling */}
-          <div 
-            className="flex-1 overflow-y-auto overscroll-contain"
+          <div
+            className={styles.mobileLinks}
             style={{ WebkitOverflowScrolling: 'touch' }}
           >
             {/* Products Section */}
@@ -638,22 +551,19 @@ const Navbar = () => {
               <MobileNavLink href={localizeHref('/product')} onClick={handleMobileNavClick} isHighlighted>
                 {workflow.platform}
               </MobileNavLink>
-              {[
-                { id: 'core', name: 'Sundae Core', role: story.coreRole, links: pillars },
-                { id: 'crew', name: 'Sundae Crew', role: story.crewRole, links: [...crewLinks, ...workflowLinks] },
-              ].map(group => (
+              {groups.map(group => (
                 <div key={group.id} className="border-b border-[var(--border-default)]" data-mobile-nav-offering={group.id}>
                   <div className="flex items-center gap-2 pe-3">
                     <Link href={localizeHref(`/${group.id}`)} onClick={handleMobileNavClick} className="min-w-0 flex-1 px-4 py-4 text-sm font-semibold text-[var(--text-primary)]">
-                      <span className="block">{group.name} →</span>
-                      <span className="mt-1 block text-xs font-normal leading-relaxed text-[var(--text-muted)]">{group.role}</span>
+                      <span className="flex items-center gap-2">{group.name}<ArrowRight size={15} aria-hidden /></span>
+                      <span className="mt-1 block text-[13px] font-normal leading-relaxed text-[var(--text-secondary)]">{group.role}</span>
                     </Link>
                     <button type="button" id={`accordion-header-${group.id}`} aria-label={group.name} aria-expanded={expandedSections[group.id]} aria-controls={`accordion-content-${group.id}`} onClick={() => toggleSection(group.id)} className="rounded-lg p-3 text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-[var(--warm-coral)]">
-                      <ChevronIcon isOpen={expandedSections[group.id]} />
+                      <ChevronDown size={18} aria-hidden />
                     </button>
                   </div>
                   <div id={`accordion-content-${group.id}`} className="ms-4 border-s border-[var(--border-default)] pb-2 ps-1" hidden={!expandedSections[group.id]} inert={!expandedSections[group.id]}>
-                    {group.links.map(link => <MobileNavLink key={link.href} href={localizeHref(link.href)} onClick={handleMobileNavClick}><span className="block">{link.name}</span>{group.id === 'crew' && 'description' in link && link.description && <span className="mt-0.5 block text-xs font-normal leading-snug text-[var(--text-muted)]">{link.description}</span>}</MobileNavLink>)}
+                    {group.links.map(link => <MobileNavLink key={link.href} href={localizeHref(link.href)} onClick={handleMobileNavClick}><span className="block">{link.name}</span>{link.description && <span className="mt-0.5 block text-[13px] font-normal leading-snug text-[var(--text-secondary)]">{link.description}</span>}</MobileNavLink>)}
                   </div>
                 </div>
               ))}
@@ -700,9 +610,7 @@ const Navbar = () => {
               </div>
             </AccordionSection>
 
-            <a href={PRICING_URL} data-pricing-link="mobile" onClick={(event) => { event.currentTarget.href = appendCampaign(PRICING_URL); trackCta('nav_pricing', { destination: PRICING_URL, placement: 'mobile' }); handleMobileNavClick(); }} className="block min-h-11 w-full px-4 py-2.5 text-start text-sm font-medium leading-6 text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)]">
-              {nav.pricing}
-            </a>
+            {pricingLink('mobile')}
 
             <MobileNavLink href={localizeHref('/why-sundae')} onClick={handleMobileNavClick}>
               {proofCopy[locale as keyof typeof proofCopy].whySundae}
@@ -727,39 +635,14 @@ const Navbar = () => {
             </AccordionSection>
           </div>
 
-          {/* Sticky Bottom CTA Bar */}
-          <div className="flex-shrink-0 sticky bottom-0 bg-[var(--navy)]/90 backdrop-blur border-t border-[var(--border-default)] px-4 py-3">
-            <div className="grid gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <div className="inline-flex min-h-11 shrink-0 rounded-lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--text-display)] [&>label]:min-h-11">
-                  <LocaleSwitcher />
-                </div>
-                <ThemeToggle className="min-h-11 min-w-11 shrink-0" />
-              </div>
-              <div className="grid min-w-0 grid-cols-2 gap-3">
-              <Link
-                href={localizeHref('/sign-in')}
-                onClick={handleMobileNavClick}
-                className="flex min-h-11 min-w-0 items-center justify-center rounded-lg border border-[var(--border-emphasis)] px-3 py-2.5 text-center text-sm font-medium leading-snug text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)]"
-                data-cta="sign_in_mobile_nav"
-                data-source="mobile-nav"
-              >
-                {nav.signIn}
-              </Link>
-              <Button
-                variant="primary"
-                size="sm"
-                className="h-auto min-h-11 min-w-0 whitespace-normal! px-3 py-2.5 leading-snug"
-                onClick={() => {
-                  cta(localizeHref("/demo"), "book_demo_mobile_nav", { location: "mobile-nav" });
-                  setIsMenuOpen(false);
-                }}
-                data-cta="book_demo_mobile_nav"
-                data-source="mobile-nav"
-              >
-                {nav.bookDemo}
-              </Button>
-              </div>
+          <div className={styles.drawerActions}>
+            <div className="flex items-center justify-between gap-3">
+              <LocaleSwitcher />
+              <ThemeToggle />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {action('sign-in', true)}
+              {action('demo', true)}
             </div>
           </div>
         </nav>

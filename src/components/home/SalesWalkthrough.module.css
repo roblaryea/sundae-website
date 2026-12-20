@@ -1,0 +1,87 @@
+:global(html):has(.dialog[open]) { overflow: hidden; }
+
+.dialog {
+  width: min(60rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-emphasis);
+  border-radius: 18px;
+  color: var(--text-display);
+  background: var(--navy);
+  box-shadow: 0 22px 70px #100b0866;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.dialog::backdrop { background: #100d0bd1; }
+
+.head, .foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  gap: 16px;
+}
+
+.head h2 {
+  font: 480 clamp(1.2rem, 2.5vw, 1.7rem)/1.18 var(--font-display);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.frame button, .frame a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.frame svg, .head button { flex: none; }
+.head button { border-radius: 50%; background: var(--surface-subtle); }
+.head button:hover { background: var(--surface-emphasis); }
+.frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: max(160px, calc(100dvh - 13rem));
+  background: #080706;
+  object-fit: contain;
+}
+.dialog .frame video:focus-visible { outline-offset: -4px; }
+.foot { padding-block: 8px; }
+.foot p { font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+.foot a { color: var(--service-accent); text-underline-offset: 4px; }
+.foot a:hover { text-decoration: underline; }
+.foot:dir(rtl) svg { transform: scaleX(-1); }
+
+.failure { padding: 20px; background: var(--navy-deep); }
+.failure button { margin-block: 14px; padding-inline: 18px; border-radius: 10px; background: #ff7964; color: #191612; }
+.failure summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+.failure details p { margin-block: 10px; text-align: left; }
+
+@media (max-width: 42rem) {
+  .dialog { width: calc(100vw - 20px); border-radius: 14px; }
+  .head { padding: 10px 12px 10px 16px; }
+  .foot { flex-direction: column; align-items: start; padding: 14px 16px 4px; gap: 2px; }
+}
+
+@media (max-height: 30rem) {
+  .head, .foot { padding-block: 4px; }
+  .head h2 { font-size: 18px; }
+  .frame video { max-height: max(160px, calc(100dvh - 9rem)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] { animation: arrive 180ms ease-out; }
+  @keyframes arrive { from { opacity: .25; transform: translateY(6px); } }
+}

@@ -23,20 +23,20 @@ payload as the classic form to `/api/cta/submit`.
 | Copy for all 22 website locales | `src/lib/leadConversation/copy.ts` (checked by `qa:translation`) |
 | Shared field rules (both forms) | `src/lib/leadFields.ts` |
 
-## Switching it on (owner decision - nothing changes until then)
+## Choosing the initial view
 
-`NEXT_PUBLIC_GUIDED_BOOKING` is unset in code, which means `off`: every visitor
-sees the classic form exactly as before. `?guided=1` shows guided booking on any
-of the three pages for QA, even when the variable is unset; `?guided=0` forces
-the classic form. Neither override changes the visitor's cookie.
+Demo, Contact and Get Started open in guided chat by default. Visitors can choose
+the classic form and return to chat without losing completed answers. Switching
+views does not submit a lead. The phone number and final review still need an
+explicit visitor decision. Use `?guided=1` or `?guided=0` for a single visit
+without changing the experiment cookie.
 
 | Variable | Values |
 |---|---|
-| `NEXT_PUBLIC_GUIDED_BOOKING` | `off` (default when unset), `split` (50/50, kept per visitor by the functional cookie `sundae_lead_variant`, 90 days), `on` (100% guided) |
-| `NEXT_PUBLIC_GUIDED_BOOKING_SURFACES` | Comma list of `demo,contact,get-started` (default: all three) |
+| `NEXT_PUBLIC_GUIDED_BOOKING` | `on` (default), `off` (classic only), `split` (50/50 with a functional cookie for 90 days) |
+| `NEXT_PUBLIC_GUIDED_BOOKING_SURFACES` | Optional comma-separated list of enabled surfaces. Defaults to `demo,contact,get-started`. |
 
-These are build-time (`NEXT_PUBLIC_`) variables: set them in Vercel and redeploy.
-Launch steps and the go/no-go rules are in spec sections 6.6 and 12.
+These variables are read when building the site. Redeploy to apply changes.
 
 ## Tests
 

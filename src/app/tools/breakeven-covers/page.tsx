@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { SundaeIcon } from "@/components/icons";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
-import { type RequiredEnglishLocalizedRecord } from '@/lib/i18n';
+import { getLocalizedPathname, type RequiredEnglishLocalizedRecord } from '@/lib/i18n';
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_tools_breakeven_covers_page'
 
@@ -194,132 +194,131 @@ export default function BreakEvenCalculator() {
   const [fixedCosts, setFixedCosts] = useState("");
   const [variableCost, setVariableCost] = useState("");
   const [avgPrice, setAvgPrice] = useState("");
-  const [result, setResult] = useState<{ breakEvenCovers: number; contributionMargin: number } | null>(null);
-  const [isCalculating, setIsCalculating] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const calculate = () => {
-    setIsCalculating(true);
     const fixed = parseFloat(fixedCosts);
     const variable = parseFloat(variableCost);
     const price = parseFloat(avgPrice);
 
-    if (isNaN(fixed) || isNaN(variable) || isNaN(price) || fixed < 0 || variable < 0 || price <= 0 || variable >= price) {
-      alert(copy.errors.invalidInputs);
-      setIsCalculating(false);
-      return;
+    if (isNaN(fixed) || isNaN(variable) || isNaN(price) || fixed < 0 || variable < 0 || price <= 0) {
+      return { error: copy.errors.invalidInputs, result: null };
     }
 
     const contributionMargin = price - variable;
     if (contributionMargin <= 0) {
-      alert(copy.errors.negativeMargin);
-      setIsCalculating(false);
-      return;
+      return { error: copy.errors.negativeMargin, result: null };
     }
 
     const breakEvenCovers = Math.ceil(fixed / contributionMargin);
 
-    setTimeout(() => {
-      setResult({ breakEvenCovers, contributionMargin });
-      setIsCalculating(false);
-    }, 300);
+    return { result: { breakEvenCovers, contributionMargin }, error: null };
   };
+  const { result, error } = submitted ? calculate() : { result: null, error: null };
 
   return (
-    <div className="min-h-screen bg-[var(--navy-deep)] py-32 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[var(--navy-deep)] pt-10 lg:pt-16 pb-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
-        <Link href="/tools" className="inline-block mb-8">
-          <Button variant="ghost" size="sm">← {copy.back}</Button>
-        </Link>
+        <Link href={getLocalizedPathname("/tools", locale)} className="mb-6 inline-flex items-center text-[var(--text-warm)] hover:underline">← {copy.back}</Link>
 
-        <div className="text-center mb-12">
-          <div className="w-20 h-20 bg-gradient-to-br from-[#FF5C4D] to-[#C2410C] rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-            <SundaeIcon name="balance" size="xl" className="text-white" />
+        <div className="mb-9">
+          <div className="mb-5 inline-flex items-center text-[var(--text-warm)]">
+            <SundaeIcon name="balance" size="xl" />
           </div>
-          <h1 className="hero-h1 text-[var(--text-primary)] mb-4">{copy.hero.title}</h1>
+          <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-tight text-[var(--text-primary)] mb-4">{copy.hero.title}</h1>
           <p className="body-lg text-[var(--text-supporting)]">{copy.hero.description}</p>
         </div>
 
-        <Card variant="elevated" className="mb-8">
-          <CardHeader>
-            <CardTitle className="text-2xl text-[var(--text-primary)]">{copy.form.title}</CardTitle>
-            <CardDescription className="text-[var(--text-supporting)]">{copy.form.description}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.fixedLabel}</label>
-              <input type="number" value={fixedCosts} onChange={(e) => setFixedCosts(e.target.value)} placeholder="e.g., 50000" className="w-full px-4 py-3 rounded-lg border border-white/[0.1] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-400 focus:border-transparent" min="0" step="0.01" />
-              <p className="text-xs text-[var(--text-muted)] mt-1">{copy.form.fixedHint}</p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.variableLabel}</label>
-              <input type="number" value={variableCost} onChange={(e) => setVariableCost(e.target.value)} placeholder="e.g., 12.50" className="w-full px-4 py-3 rounded-lg border border-white/[0.1] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-400 focus:border-transparent" min="0" step="0.01" />
-              <p className="text-xs text-[var(--text-muted)] mt-1">{copy.form.variableHint}</p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.priceLabel}</label>
-              <input type="number" value={avgPrice} onChange={(e) => setAvgPrice(e.target.value)} placeholder="e.g., 32.00" className="w-full px-4 py-3 rounded-lg border border-white/[0.1] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-400 focus:border-transparent" min="0" step="0.01" />
-              <p className="text-xs text-[var(--text-muted)] mt-1">{copy.form.priceHint}</p>
-            </div>
-
-            <Button onClick={calculate} variant="primary" size="lg" className="w-full" disabled={isCalculating}>
-              {isCalculating ? copy.form.buttonBusy : copy.form.buttonIdle}
-            </Button>
-          </CardContent>
-        </Card>
-
-        {result && (
-          <Card variant="elevated">
-            <CardContent className="p-8">
-              <div className="text-center mb-6">
-                <h3 className="text-lg font-semibold text-[var(--text-secondary)] mb-2">{copy.results.title}</h3>
-                <div className="text-6xl font-bold text-[var(--text-primary)] mb-4">{result.breakEvenCovers.toLocaleString()}</div>
-                <p className="text-[var(--text-supporting)] text-lg">{copy.results.coversLabel}</p>
+        <form noValidate onSubmit={event => {
+          event.preventDefault();
+          setSubmitted(true);
+          requestAnimationFrame(() => document.getElementById('calculator-output')?.focus());
+        }}>
+          <Card variant="elevated" className="mb-8">
+            <CardHeader>
+              <CardTitle className="text-2xl text-[var(--text-primary)]">{copy.form.title}</CardTitle>
+              <CardDescription className="text-[var(--text-supporting)]">{copy.form.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div>
+                <label htmlFor="fixedCosts" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.fixedLabel}</label>
+                <input id="fixedCosts" type="number" inputMode="decimal" value={fixedCosts} onChange={(e) => setFixedCosts(e.target.value)} placeholder="50000" className="w-full px-4 py-3 rounded-lg border border-[var(--border-emphasis)] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-400 focus:border-transparent" min="0" step="0.01" />
+                <p className="text-xs text-[var(--text-supporting)] mt-1">{copy.form.fixedHint}</p>
               </div>
 
-              <div className="p-6 rounded-xl bg-[var(--navy-deep)] shadow-md mb-6">
-                <h4 className="font-bold text-lg mb-3 text-[var(--text-primary)]">{copy.results.analysisTitle}</h4>
-                <p className="text-[var(--text-secondary)] leading-relaxed mb-4">
-                  You need at least <strong>{result.breakEvenCovers.toLocaleString()} {copy.results.coversSuffix}</strong> in this period to cover all costs before profit.
-                </p>
-                <p className="text-[var(--text-supporting)] text-sm">
-                  {copy.results.marginLabel} <strong>${result.contributionMargin.toFixed(2)}</strong> {copy.results.perCover}.
-                </p>
+              <div>
+                <label htmlFor="variableCost" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.variableLabel}</label>
+                <input id="variableCost" type="number" inputMode="decimal" value={variableCost} onChange={(e) => setVariableCost(e.target.value)} placeholder="12.50" className="w-full px-4 py-3 rounded-lg border border-[var(--border-emphasis)] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-400 focus:border-transparent" min="0" step="0.01" />
+                <p className="text-xs text-[var(--text-supporting)] mt-1">{copy.form.variableHint}</p>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="p-4 bg-[rgba(255,92,77,0.1)] rounded-lg">
-                  <h5 className="font-semibold text-[var(--text-primary)] mb-2 text-sm">{copy.results.marginLabel}</h5>
-                  <div className="text-2xl font-bold text-[#FF8473]">${result.contributionMargin.toFixed(2)}</div>
-                  <p className="text-xs text-[var(--text-supporting)] mt-1">{copy.results.perCover}</p>
-                </div>
-
-                <div className="p-4 bg-green-500/10 rounded-lg">
-                  <h5 className="font-semibold text-[var(--text-primary)] mb-2 text-sm">{copy.results.toProfit}</h5>
-                  <p className="text-sm text-[var(--text-secondary)]">
-                    Every cover beyond {result.breakEvenCovers.toLocaleString()} contributes ${result.contributionMargin.toFixed(2)} to profit
-                  </p>
-                </div>
+              <div>
+                <label htmlFor="avgPrice" className="block text-sm font-medium text-[var(--text-secondary)] mb-2">{copy.form.priceLabel}</label>
+                <input id="avgPrice" type="number" inputMode="decimal" value={avgPrice} onChange={(e) => setAvgPrice(e.target.value)} placeholder="32.00" className="w-full px-4 py-3 rounded-lg border border-[var(--border-emphasis)] bg-[var(--navy-deep)] text-[var(--text-primary)] focus:ring-2 focus:ring-stone-400 focus:border-transparent" min="0" step="0.01" />
+                <p className="text-xs text-[var(--text-supporting)] mt-1">{copy.form.priceHint}</p>
               </div>
 
-              <div className="mt-6 p-4 bg-[var(--surface-subtle)] rounded-lg">
-                <h5 className="font-semibold text-[var(--text-primary)] mb-2 text-sm">{copy.results.tipsTitle}</h5>
-                <ul className="text-sm text-[var(--text-secondary)] space-y-1">
-                  <li>• {copy.results.tip1}</li>
-                  <li>• {copy.results.tip2}</li>
-                  <li>• {copy.results.tip3}</li>
-                  <li>• {copy.results.tip4}</li>
-                </ul>
-              </div>
+              <Button type="submit" variant="primary" size="lg" className="w-full">
+                {copy.form.buttonIdle}
+              </Button>
             </CardContent>
           </Card>
-        )}
+        </form>
+
+        <div id="calculator-output" data-output tabIndex={-1} aria-live="polite">
+          {error && <p role="alert" className="mb-4 border-s-2 border-[var(--accent-warm)] bg-[var(--surface-subtle)] p-4 font-medium text-[var(--text-primary)]">{error}</p>}
+          {result && (
+              <Card variant="elevated">
+                <CardContent className="p-8">
+                  <div className="text-center mb-6">
+                    <h3 className="text-lg font-semibold text-[var(--text-secondary)] mb-2">{copy.results.title}</h3>
+                    <div className="text-6xl font-bold text-[var(--text-primary)] mb-4">{result.breakEvenCovers.toLocaleString(locale)}</div>
+                    <p className="text-[var(--text-supporting)] text-lg">{copy.results.coversLabel}</p>
+                  </div>
+
+                  <div className="p-6 rounded-xl bg-[var(--navy-deep)] shadow-md mb-6">
+                    <h4 className="font-bold text-lg mb-3 text-[var(--text-primary)]">{copy.results.analysisTitle}</h4>
+                    <p className="text-[var(--text-secondary)] leading-relaxed mb-4">
+                      <bdi dir="ltr">{fixedCosts} ÷ ({avgPrice} − {variableCost}) ≈ {result.breakEvenCovers.toLocaleString(locale)}</bdi> {copy.results.coversSuffix}
+                    </p>
+                    <p className="text-[var(--text-supporting)] text-sm">
+                      {copy.results.marginLabel} <strong>${result.contributionMargin.toFixed(2)}</strong> {copy.results.perCover}.
+                    </p>
+                  </div>
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="p-4 bg-[rgba(255,92,77,0.1)] rounded-lg">
+                      <h5 className="font-semibold text-[var(--text-primary)] mb-2 text-sm">{copy.results.marginLabel}</h5>
+                      <div className="text-2xl font-bold text-[var(--text-warm)]">${result.contributionMargin.toFixed(2)}</div>
+                      <p className="text-xs text-[var(--text-supporting)] mt-1">{copy.results.perCover}</p>
+                    </div>
+
+                    <div className="p-4 bg-green-500/10 rounded-lg">
+                      <h5 className="font-semibold text-[var(--text-primary)] mb-2 text-sm">{copy.results.toProfit}</h5>
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        + ${result.contributionMargin.toFixed(2)} {copy.results.perCover}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 p-4 bg-[var(--surface-subtle)] rounded-lg">
+                    <h5 className="font-semibold text-[var(--text-primary)] mb-2 text-sm">{copy.results.tipsTitle}</h5>
+                    <ul className="text-sm text-[var(--text-secondary)] space-y-1">
+                      <li>• {copy.results.tip1}</li>
+                      <li>• {copy.results.tip2}</li>
+                      <li>• {copy.results.tip3}</li>
+                      <li>• {copy.results.tip4}</li>
+                    </ul>
+                  </div>
+                </CardContent>
+              </Card>
+          )}
+        </div>
 
         <div className="mt-12 text-center">
           <p className="text-[var(--text-supporting)] mb-6">{copy.cta.intro}</p>
           <BookDemoButton
-            href="/demo"
+            href={getLocalizedPathname("/demo", locale)}
             variant="primary"
             size="lg"
             trackingLabel="book_demo_breakeven_covers_tool"

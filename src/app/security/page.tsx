@@ -1,8 +1,9 @@
 import { cookies } from "next/headers";
 import { SundaeIcon, type SundaeIconName } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
-import { PageHero, PageCTA, FadeUp } from "@/components/ui/PageAnimations";
-import { resolveWebsiteLocale } from "@/lib/i18n";
+import styles from "@/styles/company.module.css";
+import { PageCTA } from "@/components/ui/PageAnimations";
+import { getLocalizedPathname, resolveWebsiteLocale } from "@/lib/i18n";
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_security_page'
 
@@ -37,13 +38,13 @@ type SecurityCopy = {
 const securityCopy: Record<"en" | "ar" | "fr" | "es", SecurityCopy> = {
   en: {
     badge: "Security & Compliance",
-    title: "Enterprise-Grade Security",
-    description: "Your data is protected by industry-leading security practices, encryption, and compliance standards.",
+    title: "How we protect restaurant data",
+    description: "Review how we handle access, integrations and audit records. Ask our team about requirements for your locations.",
     architectureTitle: "Security Architecture",
     architectureDescription: "Six pillars that protect your data from ingestion to insight.",
-    complianceTitle: "Compliance & Certifications",
+    complianceTitle: "Compliance and review status",
     ctaTitle: "Questions About Security?",
-    ctaDescription: "Our team is happy to discuss our security practices and compliance certifications.",
+    ctaDescription: "Ask for supporting documentation and confirm the scope of the controls your team needs.",
     ctaPrimary: "Contact Us",
     ctaSecondary: "View Documentation",
     gdprGuide: "Read the restaurant GDPR compliance guide",
@@ -149,69 +150,57 @@ export default async function SecurityPage() {
   const locale = resolveWebsiteLocale(await cookies());
   const copy = securityCopy[locale as keyof typeof securityCopy] ?? getGeneratedLocalCopy(securityCopy, generatedLocalCopy.securityCopy, locale) ?? securityCopy.en;
 
+  const local = (path: string) => getLocalizedPathname(path, locale);
   return (
-    <div className="min-h-screen bg-[var(--navy-deep)]">
-      <PageHero badge={copy.badge} title={copy.title} description={copy.description} />
+    <div className={styles.page}>
+      <header className={styles.opening}>
+        <div>
+          <p className="eyebrow">{copy.badge}</p>
+          <h1 className="font-display">{copy.title}</h1>
+          <p>{copy.description}</p>
+        </div>
+        <nav aria-label={copy.badge} className={styles.ruleList}>
+          <div><a href="#controls">{copy.architectureTitle} <span aria-hidden>↓</span></a></div>
+          <div><a href="#compliance">{copy.complianceTitle} <span aria-hidden>↓</span></a></div>
+          <div><a href={local("/contact")}>{copy.ctaPrimary} <span aria-hidden>↗</span></a></div>
+        </nav>
+      </header>
 
-      <FadeUp>
-        <section className="py-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="section-h2 text-[var(--text-primary)] mb-4">{copy.architectureTitle}</h2>
-              <p className="body-lg text-[var(--text-supporting)] max-w-2xl mx-auto">{copy.architectureDescription}</p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {copy.pillars.map((pillar) => (
-                <div key={pillar.title} className="p-6 rounded-2xl border border-[var(--border-default)] bg-[var(--navy-deep)] hover:shadow-md transition-shadow duration-300">
-                  <div className="w-12 h-12 bg-gradient-to-br from-[#FF5C4D] to-[#E03E48] rounded-xl flex items-center justify-center text-white mb-4 shadow-lg">
-                    <SundaeIcon name={pillar.icon} size="lg" className="text-white" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-[var(--text-display)] mb-2">{pillar.title}</h3>
-                  <p className="text-sm text-[var(--text-supporting)] leading-relaxed">{pillar.description}</p>
-                </div>
-              ))}
-            </div>
+      <section id="controls" className="bg-[var(--surface-faint)] px-5 py-12 sm:px-8 lg:py-16">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="section-h2 mb-4">{copy.architectureTitle}</h2>
+          <p className="body-lg mb-8 max-w-2xl text-[var(--text-supporting)]">{copy.architectureDescription}</p>
+          <div className={styles.index}>
+            {copy.pillars.map(pillar => (
+              <article key={pillar.title}>
+                <SundaeIcon name={pillar.icon} size="lg" />
+                <h3>{pillar.title}</h3>
+                <p>{pillar.description}</p>
+              </article>
+            ))}
           </div>
-        </section>
-      </FadeUp>
+        </div>
+      </section>
 
-      <FadeUp>
-        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--surface-faint)]">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="section-h2 text-[var(--text-primary)] mb-4">{copy.complianceTitle}</h2>
+      <section id="compliance" className="mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:py-20">
+        <h2 className="section-h2 mb-10">{copy.complianceTitle}</h2>
+        <dl className={styles.ruleList}>
+          {copy.compliance.map(item => (
+            <div key={item.title} className="grid gap-3 md:grid-cols-[1fr_2fr] md:gap-12">
+              <dt>
+                <span className="font-display text-xl leading-snug text-[var(--text-display)]">{item.title}</span>
+                {item.note && <span className={`${styles.highlight} mt-2 block font-semibold`}>{item.note}</span>}
+              </dt>
+              <dd className="text-[var(--text-supporting)]">{item.description}</dd>
             </div>
-            <div className="space-y-6">
-              {copy.compliance.map((item) => (
-                <div key={item.title} className="p-6 rounded-xl border border-[var(--border-default)] bg-[var(--navy-deep)]">
-                  <div className="flex items-start gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-lg font-semibold text-[var(--text-display)]">{item.title}</h3>
-                        {item.note && <span className="text-xs font-medium px-2 py-1 rounded-full bg-amber-500/20 text-amber-400">{item.note}</span>}
-                      </div>
-                      <p className="text-sm text-[var(--text-supporting)] leading-relaxed">{item.description}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-10 text-center">
-              <Button
-                variant="outline-light"
-                href="/blog/gdpr-data-privacy-restaurant-groups"
-                trackingLabel="security_gdpr_guide"
-              >
-                {copy.gdprGuide}
-              </Button>
-            </div>
-          </div>
-        </section>
-      </FadeUp>
-
+          ))}
+        </dl>
+        <Button variant="outline-light" className="mt-7 max-w-full whitespace-normal!"
+          href={local("/blog/gdpr-data-privacy-restaurant-groups")} trackingLabel="security_gdpr_guide">{copy.gdprGuide}</Button>
+      </section>
       <PageCTA title={copy.ctaTitle} description={copy.ctaDescription}>
-        <Button variant="cta" size="lg" href="/contact">{copy.ctaPrimary}</Button>
-        <Button variant="outline-ink" size="lg" href="/docs">{copy.ctaSecondary}</Button>
+        <Button variant="cta" size="lg" href={local("/contact")}>{copy.ctaPrimary}</Button>
+        <Button variant="outline-ink" size="lg" href={local("/docs")}>{copy.ctaSecondary}</Button>
       </PageCTA>
     </div>
   );

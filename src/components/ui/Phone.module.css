@@ -1,0 +1,152 @@
+.device {
+  --phone-bg: #15191a;
+  --phone-surface: #202627;
+  --phone-panel: #292f30;
+  --phone-line: #ffffff23;
+  --phone-ink: #fffaf1;
+  --phone-detail: #e0e3dc;
+  --phone-note: #b5c1bf;
+  --phone-mint: #88e2c0;
+  --phone-action-ink: #0b3028;
+  --phone-gold: #f2c785;
+  --phone-coral: #ffa391;
+  --phone-blue: #abcdf5;
+  --phone-status: #faf7f1;
+  position: relative;
+  margin-inline: auto;
+  width: min(100%, 316px);
+  color: var(--phone-status);
+  border-radius: 43px;
+  padding: 10px;
+  isolation: isolate;
+  background:
+    linear-gradient(#10100f, #070808) padding-box,
+    linear-gradient(126deg, #766f62, #ede8dc 14%, #635f55 23%, #35312c 54%, #cbc8bd 84%, #5f5b50) border-box;
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px #000, inset 0 1px 2px 1px #ffffff30;
+}
+:global(html.light) .device {
+  --phone-bg: #f6f5ef;
+  --phone-surface: #fffefa;
+  --phone-panel: #efefe9;
+  --phone-line: #18252324;
+  --phone-ink: #18221e;
+  --phone-detail: #39443f;
+  --phone-note: #4a5852;
+  --phone-mint: #08664f;
+  --phone-action-ink: #fffefa;
+  --phone-gold: #865215;
+  --phone-coral: #ab412a;
+  --phone-blue: #2a5b90;
+}
+.device[data-lifted="true"] {
+  box-shadow: inset 0 0 0 1px #000, inset 0 1px 2px 1px #ffffff30,
+    0 3px 5px #0d0b0826, 0 22px 40px -19px #0d0b0869, 0 39px 70px -42px #08080478;
+}
+.device::before, .device::after {
+  content: "";
+  position: absolute;
+  top: 21%;
+  left: -4px;
+  height: 7%;
+  width: 2px;
+  border-radius: 1px;
+  background: linear-gradient(#c1bcb1, #615e55 10%, #938e81 94%, #423d32);
+  box-shadow: 0 52px 0 #777269;
+}
+.device::after { left: auto; right: -4px; top: 30%; height: 11%; box-shadow: none; }
+.glass {
+  border-radius: 32px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #ffffff15;
+}
+.glass:has([data-crew-screen]) { color: var(--phone-ink); }
+.status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  padding-inline: 8%;
+  height: 37px;
+  font: 720 12px/1 var(--font-hanken), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.camera {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 29%;
+  height: 21px;
+  border-radius: 20px;
+  background: #040404;
+  box-shadow: 0 0 0 1px #ffffff0a;
+}
+.camera::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 9px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 34%, #555f7a, #0d1018 32%, #171a24 63%, #000);
+}
+.home { height: 20px; display: grid; place-items: center; }
+.home::after { content: ""; width: 33%; height: 4px; border-radius: 4px; background: currentColor; opacity: .82; }
+.track {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  align-items: start;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+}
+.slide {
+  scroll-snap-align: center;
+  width: 100%;
+  flex: none;
+  height: clamp(412px, 60svh, 504px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #90958d80 transparent;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.track::-webkit-scrollbar { display: none; }
+.track:focus-visible, .slide:focus-visible { outline: 2px solid var(--service-accent); outline-offset: -2px; }
+.controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 16px auto 0;
+  color: var(--text-display);
+}
+.arrow, .step {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  cursor: pointer;
+}
+.arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border-emphasis);
+  background-color: var(--navy);
+}
+.arrow:dir(rtl) svg { transform: scaleX(-1); }
+.steps { display: flex; flex-wrap: wrap; justify-content: center; max-width: 100%; }
+.step { width: 38px; height: 44px; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.step span { display: grid; width: 33px; height: 33px; place-items: center; border-radius: 50%; }
+.step[aria-current] span { color: var(--navy-deep); background: var(--text-display); }
+.arrow:hover, .step:hover:not([aria-current]) span { color: var(--service-accent); border-color: currentColor; }
+.hint { text-align: center; font-size: .8125rem; color: var(--text-muted); margin-top: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .arrow, .step span { transition: background-color .25s, color .25s, border-color .25s; }
+  .arrow:active { transform: scale(.96); }
+}

@@ -55,7 +55,7 @@ export function WalkthroughPlayer({ film, title, watchLabel, errorLabel, retryLa
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FBF8F4] text-[#1E1711] shadow-md">{failed ? <RotateCcw className="h-5 w-5" /> : <Play className="ms-0.5 h-5 w-5 fill-current" />}</span>
             <span>{failed ? retryLabel : watchLabel}</span>
           </span>
-        </button> : <video ref={videoRef} controls playsInline preload="none" poster={film.poster} src={film.source} width={1920} height={1080} aria-label={title} tabIndex={0} onError={() => setFailed(true)} className="h-full w-full bg-black object-contain focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-white" data-native-video={film.id}>
+        </button> : <video ref={videoRef} controls playsInline preload="none" poster={film.poster} src={film.source} width={1920} height={1080} aria-label={title} tabIndex={0} onError={event => { event.currentTarget.pause(); setFailed(true); }} className="h-full w-full bg-black object-contain focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-white" data-native-video={film.id}>
           <track kind="captions" src={film.captions} srcLang="en" label="English" default />
           <a href={film.source}>{watchLabel}</a>
         </video>}

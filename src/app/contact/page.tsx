@@ -1,12 +1,10 @@
-import { BookDemoButton } from '@/components/ui/BookDemoButton';
+import styles from "@/styles/company.module.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
-import { Button } from "@/components/ui/Button";
+import { ArrowUpRight } from "lucide-react";
 import { LeadCaptureSurface } from "@/components/marketing/LeadCaptureSurface";
-import { SundaeIcon } from "@/components/icons";
 import { PRICING_URL } from "@/lib/links";
-import { PageHero, PageCTA, FadeUp } from "@/components/ui/PageAnimations";
 import { getLocalizedPathname, getWebsiteMessages, resolveWebsiteLocale, type WebsiteLocale } from "@/lib/i18n";
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_contact_page'
@@ -16,8 +14,8 @@ const contactCopy = {
     metadataTitle: "Contact Us",
     metadataDescription: "Get in touch with the Sundae team. Whether you're a multi-unit operator, franchise owner, or hospitality group, we'd love to hear about your data challenges.",
     badge: "Get in Touch",
-    title: "Let's Talk",
-    description: "Whether you're exploring Sundae for the first time or ready to scale, we'd love to hear from you.",
+    title: "Talk to our team",
+    description: "Tell us what you’d like Sundae to help with at your restaurants. We’ll connect you with the right person.",
     formTitle: "Send us a message",
     ctaLabel: "Send Message",
     defaultMessage: "I'd like to get in touch about...",
@@ -122,90 +120,52 @@ export default async function ContactPage() {
   // Guided booking suggests the visitor's country; Vercel sets this per request.
   const ipCountry = (await headers()).get("x-vercel-ip-country");
 
+  const messages = getWebsiteMessages(locale);
+  const local = (path: string) => getLocalizedPathname(path, locale);
+
   return (
-    <div className="min-h-screen bg-[var(--navy-deep)]">
-      <PageHero badge={copy.badge} title={copy.title} description={copy.description} />
-
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)]">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-            <FadeUp>
-              <h2 className="section-h3 text-[var(--text-primary)] mb-6">{copy.formTitle}</h2>
-              <LeadCaptureSurface
-                surface="contact"
-                mode="contact"
-                ctaLabel={copy.ctaLabel}
-                defaultMessage={copy.defaultMessage}
-                suggestedCountryIso={ipCountry}
-              />
-            </FadeUp>
-
-            <FadeUp delay={0.15} className="space-y-8">
-              <div>
-                <h2 className="section-h3 text-[var(--text-primary)] mb-4">{copy.infoTitle}</h2>
-                <p className="body-base text-[var(--text-supporting)]">{copy.infoDescription}</p>
-              </div>
-              <div className="space-y-6">
-                <div className="flex items-start space-x-4 p-4 rounded-xl bg-[var(--surface-faint)] border border-[var(--border-default)]">
-                  <div className="w-10 h-10 bg-gradient-to-br from-[#FF5C4D] to-[#E9A24A] rounded-lg flex items-center justify-center flex-shrink-0">
-                    <SundaeIcon name="support" size="sm" className="text-white" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-[var(--text-primary)] text-sm">{copy.emailLabel}</h3>
-                    <p className="text-[var(--text-secondary)]">info@sundaetechnologies.com</p>
-                    <p className="text-xs text-[var(--text-muted)] mt-1">{locale === "ar" ? "نرد عادة خلال ساعتين" : locale === "fr" ? "Réponse généralement sous 2 heures" : locale === "es" ? "Solemos responder en menos de 2 horas" : "We typically respond within 2 hours"}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-4 p-4 rounded-xl bg-[var(--surface-faint)] border border-[var(--border-default)]">
-                  <div className="w-10 h-10 bg-gradient-to-br from-[#FF5C4D] to-[#E9A24A] rounded-lg flex items-center justify-center flex-shrink-0">
-                    <SundaeIcon name="multiLocation" size="sm" className="text-white" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-[var(--text-primary)] text-sm">{copy.officesLabel}</h3>
-                    <div className="flex gap-6 mt-1">
-                      <div>
-                        <p className="text-sm font-medium text-[var(--text-secondary)]">Dubai, UAE</p>
-                        <p className="text-xs text-[var(--text-muted)]">Dubai Internet City</p>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-[var(--text-secondary)]">Amsterdam, Netherlands</p>
-                        <p className="text-xs text-[var(--text-muted)]">Europe</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-4 p-4 rounded-xl bg-[var(--surface-faint)] border border-[var(--border-default)]">
-                  <div className="w-10 h-10 bg-gradient-to-br from-[#FF5C4D] to-[#E9A24A] rounded-lg flex items-center justify-center flex-shrink-0">
-                    <SundaeIcon name="time" size="sm" className="text-white" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-[var(--text-primary)] text-sm">{copy.responseLabel}</h3>
-                    <p className="text-sm text-[var(--text-secondary)]">{copy.responseNote}</p>
-                    <p className="text-xs text-[var(--text-muted)] mt-1">{copy.hours}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-xl border border-[var(--border-default)] bg-[var(--navy-deep)]">
-                <p className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-muted)] mb-3">{copy.quickLinksTitle}</p>
-                <div className="space-y-2.5">
-                  <Link href={getLocalizedPathname("/demo", locale)} className="block text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">{getWebsiteMessages(locale).navbar.bookDemo} &rarr;</Link>
-                  <a href={PRICING_URL} className="block text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">{copy.links[1]} &rarr;</a>
-                  <Link href="/product" className="block text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">{copy.links[2]} &rarr;</Link>
-                  <Link href="/about" className="block text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">{copy.links[3]} &rarr;</Link>
-                </div>
-              </div>
-            </FadeUp>
-          </div>
+    <div className={styles.page}>
+      <div className={styles.access}>
+        <div>
+          <header>
+            <p className="eyebrow">{copy.badge}</p>
+            <h1 className="font-display">{copy.title}</h1>
+            <p>{copy.description}</p>
+          </header>
+          <nav className={styles.links} aria-label={copy.quickLinksTitle}>
+            <a href="#message">{copy.formTitle}<span aria-hidden>↓</span></a>
+            <Link href={local("/demo")}>{messages.navbar.bookDemo}<ArrowUpRight aria-hidden size={17} className="rtl:-scale-x-100" /></Link>
+            <a href={PRICING_URL}>{copy.links[1]}<ArrowUpRight aria-hidden size={17} className="rtl:-scale-x-100" /></a>
+          </nav>
+          <dl className={`${styles.ruleList} mt-6`}>
+            <div>
+              <dt>{messages.pages.signIn.footerSupport}</dt>
+              <dd><a dir="ltr" href="mailto:support@sundaetechnologies.com">support@sundaetechnologies.com</a></dd>
+            </div>
+            <div>
+              <dt>{copy.emailLabel}</dt>
+              <dd><a dir="ltr" href="mailto:info@sundaetechnologies.com">info@sundaetechnologies.com</a></dd>
+              <dd className="text-sm text-[var(--text-supporting)]">{copy.responseNote}<br />{copy.hours}</dd>
+            </div>
+            <div>
+              <dt>{copy.officesLabel}</dt>
+              <dd className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+                <bdi>Dubai Internet City, UAE</bdi><bdi>Amsterdam, Netherlands</bdi>
+              </dd>
+            </div>
+          </dl>
         </div>
-      </section>
-
-      <PageCTA title={copy.ctaTitle} description={copy.ctaDescription}>
-        <BookDemoButton href={getLocalizedPathname("/demo", locale)} variant="cta" size="lg" />
-        <Link href="/product"><Button variant="outline-ink" size="lg">{copy.ctaSecondary}</Button></Link>
-      </PageCTA>
+        <section id="message" className="min-w-0" aria-labelledby="form-title">
+          <h2 id="form-title" className="section-h3 mb-5">{copy.formTitle}</h2>
+          <LeadCaptureSurface
+            surface="contact"
+            mode="contact"
+            ctaLabel={copy.ctaLabel}
+            defaultMessage={copy.defaultMessage}
+            suggestedCountryIso={ipCountry}
+          />
+        </section>
+      </div>
     </div>
   );
 }

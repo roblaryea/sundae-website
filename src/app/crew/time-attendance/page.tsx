@@ -25,7 +25,7 @@ export default function Page() {
       copy={mergeGeneratedCopy(copy, buyerBodyCopy[locale as keyof typeof buyerBodyCopy].attendance)}
       heroVisual={
         <PhoneCarousel
-          screenBg="#020617"
+          screenBg="var(--phone-bg)"
           time="5:18"
           screens={[<CrewClockInMobile key="clock" />, <CrewTimesheetMobile key="timesheet" />]}
         />

@@ -32,7 +32,16 @@ export default async function ProductWalkthroughsPage() {
           <p className="eyebrow mb-5">{copy.label} · Sundae Core + Sundae Crew</p>
           <h1 className="max-w-4xl font-display text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[1.08] tracking-tight text-balance text-[var(--text-display)]">{copy.title}</h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--text-supporting)] sm:text-lg">{copy.intro}</p>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--text-muted)]">{copy.language}</p>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--text-supporting)]">{copy.language}</p>
+          <ol className="mt-8 grid gap-x-8 sm:grid-cols-3">
+            {productWalkthroughs.map((film, i) => <li key={film.id}>
+              <a href={'#' + film.id} className="group flex h-full items-center gap-3 border-t border-[var(--border-emphasis)] py-4 text-start">
+                <span className="font-display text-xl text-[var(--text-warm)]" aria-hidden>0{i + 1}</span>
+                <span className="flex-1 text-sm font-semibold leading-snug text-[var(--text-primary)] group-hover:underline">{copy[`${film.id}Title`]}</span>
+                <bdi className="font-mono text-xs text-[var(--text-supporting)]" dir="ltr">{Math.floor(film.durationSeconds / 60)}:{String(Math.round(film.durationSeconds) % 60).padStart(2, '0')}</bdi>
+              </a>
+            </li>)}
+          </ol>
         </div>
       </section>
       <div className="mx-auto max-w-6xl px-6 pb-10 lg:px-0">
@@ -46,7 +55,7 @@ export default async function ProductWalkthroughsPage() {
           <div className="min-w-0">
             <WalkthroughPlayer film={film} title={copy[`${film.id}Title`]} watchLabel={copy.watch} errorLabel={copy.error} retryLabel={copy.retry} priority={index === 0} />
             <details className="mt-5 border-b border-[var(--border-default)] pb-4">
-              <summary className="w-fit cursor-pointer text-sm font-medium text-[var(--text-primary)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--text-display)]">{copy.transcript}</summary>
+              <summary className="min-h-11 w-fit cursor-pointer py-2 text-sm font-medium text-[var(--text-primary)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--text-display)]">{copy.transcript}</summary>
               <div lang="en" dir="ltr" className="mt-5 space-y-4 text-start text-sm leading-relaxed text-[var(--text-supporting)]">
                 {film.transcript.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
               </div>

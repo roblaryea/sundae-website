@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server'
+import { publicEstimates } from '@/lib/pricing/publicEstimates.mjs'
+import release from '@/lib/pricing/newAgreementRates.json'
 import { APP_URL } from '@/lib/urls'
 
 export const dynamic = 'force-dynamic'
@@ -27,7 +29,7 @@ export async function GET() {
     }
 
     const data = await response.json()
-    return NextResponse.json(data, { headers: NO_CACHE_HEADERS })
+    return NextResponse.json(publicEstimates(data, release), { headers: NO_CACHE_HEADERS })
   } catch (error) {
     console.error('[WebsitePricingCatalog] Failed to proxy active catalog:', error)
     return NextResponse.json(

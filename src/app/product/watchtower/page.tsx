@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductStory } from "@/components/product/ProductStory";
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import buyerFeatureCopy from '@/content/buyer-feature-details/watchtower.json';
@@ -11,7 +12,6 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { SundaeIcon, type SundaeIconName } from "@/components/icons";
 import { WatchtowerMockup } from "@/components/ui/MockupFrame";
-import { ThemedShot } from "@/components/ui/ThemedShot";
 import { PageHero, PageCTA, FadeUp, StaggerContainer, StaggerItem } from "@/components/ui/PageAnimations";
 import { useCta } from "@/lib/cta";
 import { buildWatchtowerPricingUrl, WATCHTOWER_OPTIONS } from '@/lib/pricingNavigation';
@@ -514,7 +514,7 @@ export default function WatchtowerPage() {
 
   return (
     <div className="min-h-screen bg-[var(--navy-deep)]">
-      <PageHero badge={ui.heroBadge} title={ui.heroTitle} description={depthCopy[locale as keyof typeof depthCopy].watchtower}>
+      <PageHero visibleOnServer badge={ui.heroBadge} title={ui.heroTitle} description={depthCopy[locale as keyof typeof depthCopy].watchtower}>
         <p data-watchtower-eligibility className="text-[var(--text-supporting)] mb-8 max-w-3xl mx-auto body-lg">
           <strong>{ui.heroNote}</strong>
         </p>
@@ -528,18 +528,8 @@ export default function WatchtowerPage() {
             onClick={() => cta("/demo", "book_demo_watchtower", { page: "/product/watchtower" })}
           />
         </div>
-        <div className="max-w-4xl mx-auto">
-          <ThemedShot
-            framed
-            priority
-            width={1600}
-            height={1000}
-            dark="/images/product/2026-fresh/watchtower-command-center-dark.png"
-            light="/images/product/2026-fresh/watchtower-command-center.png"
-            alt="Watchtower command center - live competitor, event, weather, and market signals with daily actions across the portfolio"
-         />
-        </div>
       </PageHero>
+      <ProductStory topic="watchtower" />
 
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)]">
         <div className="max-w-5xl mx-auto">
@@ -683,11 +673,16 @@ export default function WatchtowerPage() {
       ) : null}
 
       {/* Product gallery - Watchtower surfaces in detail */}
-      <SectionProductGallery
+      <details className="mx-auto mb-12 max-w-6xl px-5">
+        <summary className="cursor-pointer border-y border-[var(--border-default)] py-5 text-lg font-medium text-[var(--text-primary)]">
+          {galleryHeading("watchtower", locale).title}
+        </summary>
+        <SectionProductGallery
         productFilter="/product/watchtower"
         hideFilter
         headingOverride={galleryHeading("watchtower", locale)}
      />
+      </details>
 
       <PageCTA title={ui.ctaTitle} description={ui.ctaDescription}>
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6">

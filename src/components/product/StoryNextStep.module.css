@@ -1,0 +1,59 @@
+.band {
+  border-block-start: 1px solid var(--border-default);
+  color: var(--text-primary);
+  background: var(--surface-faint);
+  padding: clamp(1.75rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem);
+}
+
+.inner {
+  display: grid;
+  align-items: center;
+  gap: 1rem 3rem;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.heading {
+  min-width: 0;
+  margin: 0;
+  font: 500 clamp(1.4rem, 2.5vw, 1.85rem)/1.2 var(--font-display), Georgia, serif;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.links li { min-width: 0; flex: 1 1 12rem; }
+
+.links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+  padding-block: .6rem;
+  border-block-end: 1px solid var(--border-emphasis);
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.links a span { min-width: 0; overflow-wrap: anywhere; }
+.links svg { flex: none; }
+.links a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.links a:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 4px; }
+.band:dir(rtl) .heading { letter-spacing: normal; line-height: 1.5; }
+.band:dir(rtl) .links svg { transform: scaleX(-1); }
+
+@media (min-width: 48rem) {
+  .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+}

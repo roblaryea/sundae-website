@@ -1,40 +1,35 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ArrowDown, ArrowRight, Plus } from 'lucide-react';
+import { DinnerPlan } from './DinnerPlan';
+import { useExampleLoop } from '@/components/product/ExampleCycle';
+import { capabilities, CoreScenario } from './CoreScenarios';
+import styles from './platform.module.css';
+import { encodePricingIntent, type PricingIntent } from '@/lib/pricingIntent';
+import { buildPricingEntryUrl } from '@/lib/pricingNavigation';
+import { dinnerExample } from '@/components/product/dinnerExample';
+import { CrewWorkflowOverview } from '@/components/product/CrewWorkflowOverview';
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
-
-import discoveryCopy from '@/content/discovery-navigation.json';
-
 import bodyCopy from '@/content/buyer-clarity/product.json';
 import depthCopy from '@/content/operator-depth.json';
 import audienceCopy from '@/content/operator-audiences.json';
-
-
 import openingCopy from '@/content/operator-openings.json'
 import { OperatorOpeningTitle } from '@/components/ui/OperatorOpeningTitle';
-import { operatorNavigationCopy } from '@/content/operator-workflows/navigation';
 import { getLocalizedPathname } from '@/lib/i18n';
 import { PRICING_URL } from '@/lib/links';
 import { getCommercialCopy } from '@/lib/pricing/commercialCopy';
 
 import { Button } from "@/components/ui/Button";
 import { PlatformOfferings } from "@/components/product/PlatformOfferings";
-import { SundaeIcon, type SundaeIconName } from "@/components/icons";
-import { PageHero, PageCTA, FadeUp } from "@/components/ui/PageAnimations";
+import type { SundaeIconName } from "@/components/icons";
+import { PageCTA, FadeUp } from "@/components/ui/PageAnimations";
 import { MessagingFeature } from '@/components/seo/MessagingFeature';
 import { useCta } from "@/lib/cta";
 import { useWebsiteI18n } from "@/components/i18n/LocaleProvider";
-import {
-  PulseDashboardMockup,
-  BenchmarkDashboardMockup,
-  WatchtowerMockup,
-  InsightsModuleMockup,
-  IntelligenceChatMockup,
-  ForesightDashboardMockup,
-} from "@/components/ui/MockupFrame";
 import { getGeneratedLocalCopy, mergeGeneratedCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_product_page'
-import { CreamBreak } from '@/components/ui/CreamBreak';
-import { productCreamCopy, productCreamMidCopy } from './productCreamCopy';
 
 type Pillar = {
   name: string;
@@ -44,7 +39,6 @@ type Pillar = {
   features: string[];
   stat: string;
   statLabel: string;
-  mockup: React.ComponentType;
 };
 
 type Copy = {
@@ -198,147 +192,158 @@ const copyMap: Record<'en' | 'ar' | 'fr' | 'es', Copy> = {
 
 const localizedPillars: Record<'en' | 'ar' | 'fr' | 'es', Pillar[]> = {
   en: [
-    { name: "Pulse", tagline: "Intraday Operations", description: "Revenue pacing, labor cost, server performance, and leakage detection - updating every 5 minutes, each flagged to the manager on duty and measured back before the shift closes. A shift is a perishable asset. Once it's gone, the margin is gone.", icon: "pulse", features: ["Live sales pacing vs targets", "Server-level upsell tracking", "Leakage & void detection", "Sundae Coach shift signals", "Portfolio leaderboard", "Wallboard mode for the floor"], stat: "", statLabel: "", mockup: PulseDashboardMockup },
-    { name: "Benchmarks", tagline: "Competitive Intelligence", description: "RevPASH Index, seat occupancy, average check, and revenue indexes - compared against anonymized peers in your segment and market, so every gap below the pack becomes a margin target you can recover and measure.", icon: "benchmarking", features: ["RevPASH & revenue indexes", "Compset peer comparisons", "Performance trend analysis", "Revenue forecasting", "Market positioning", "Priority insights by Sundae Coach"], stat: "112", statLabel: "RevPASH Index - 12% above peers", mockup: BenchmarkDashboardMockup },
-    { name: "Watchtower", tagline: "Market Intelligence", description: "Competitor monitoring, weather revenue impact, event intelligence, and daily briefings - so you act before the impact hits your numbers, and measure the margin you protected.", icon: "watchtower", features: ["Competitor price & menu tracking", "Weather revenue impact models", "Local event intelligence", "Daily Sundae Coach briefings", "Signal feed & alerts", "Market trend detection"], stat: "72h", statLabel: "early warning before impact", mockup: WatchtowerMockup },
-    { name: "Insights", tagline: "12 Intelligence Modules", description: "Revenue, labor, inventory, purchasing, marketing, reservations, delivery, guest experience, and more - each recommendation from Sundae Coach routed to an accountable owner and measured back against baseline.", icon: "insights", features: ["Revenue & profit intelligence", "Labor cost optimization", "Inventory waste & variance", "Purchasing & supplier scoring", "Marketing ROI attribution", "Cross-Intelligence correlation engine"], stat: "", statLabel: "", mockup: InsightsModuleMockup },
-    { name: "Ask Sundae", tagline: "Conversational Decisions", description: "Ask questions in plain language, then turn each cited answer into a tracked decision you can measure - backed by your real data, with sources, not guesses. Available on web, Telegram, Slack, and Microsoft Teams.", icon: "conversation", features: ["Natural language queries", "Monitor mode (real-time alerts)", "Briefing mode (daily summaries)", "Web + Telegram + Slack + Teams", "Conversation history", "Source-cited responses"], stat: "30s", statLabel: "from question to cited answer", mockup: IntelligenceChatMockup },
-    { name: "Foresight", tagline: "Predictive Intelligence", description: "Forward-looking forecasts for revenue, labor, food cost, and profit - with confidence bands, what-if scenarios, and weekly executive briefings. Stop reacting. Start anticipating.", icon: "forecasting", features: ["14-365 day multi-metric forecasts", "What-if scenario simulator with Monte Carlo", "Forecast-driven labor scheduling & purchasing", "Cross-module cascade forecasting", "Accuracy self-correction with bias detection", "AI executive briefings with PDF export"], stat: "91%", statLabel: "forecast accuracy with self-correction", mockup: ForesightDashboardMockup },
+    { name: "Pulse", tagline: "Intraday Operations", description: "Revenue pacing, labor cost, server performance, and leakage detection - updating every 5 minutes, each flagged to the manager on duty and measured back before the shift closes. A shift is a perishable asset. Once it's gone, the margin is gone.", icon: "pulse", features: ["Live sales pacing vs targets", "Server-level upsell tracking", "Leakage & void detection", "Sundae Coach shift signals", "Portfolio leaderboard", "Wallboard mode for the floor"], stat: "", statLabel: "" },
+    { name: "Benchmarks", tagline: "Competitive Intelligence", description: "RevPASH Index, seat occupancy, average check, and revenue indexes - compared against anonymized peers in your segment and market, so every gap below the pack becomes a margin target you can recover and measure.", icon: "benchmarking", features: ["RevPASH & revenue indexes", "Compset peer comparisons", "Performance trend analysis", "Revenue forecasting", "Market positioning", "Priority insights by Sundae Coach"], stat: "112", statLabel: "RevPASH Index - 12% above peers" },
+    { name: "Watchtower", tagline: "Market Intelligence", description: "Competitor monitoring, weather revenue impact, event intelligence, and daily briefings - so you act before the impact hits your numbers, and measure the margin you protected.", icon: "watchtower", features: ["Competitor price & menu tracking", "Weather revenue impact models", "Local event intelligence", "Daily Sundae Coach briefings", "Signal feed & alerts", "Market trend detection"], stat: "72h", statLabel: "early warning before impact" },
+    { name: "Insights", tagline: "12 Intelligence Modules", description: "Revenue, labor, inventory, purchasing, marketing, reservations, delivery, guest experience, and more - each recommendation from Sundae Coach routed to an accountable owner and measured back against baseline.", icon: "insights", features: ["Revenue & profit intelligence", "Labor cost optimization", "Inventory waste & variance", "Purchasing & supplier scoring", "Marketing ROI attribution", "Cross-Intelligence correlation engine"], stat: "", statLabel: "" },
+    { name: "Ask Sundae", tagline: "Conversational Decisions", description: "Ask questions in plain language, then turn each cited answer into a tracked decision you can measure - backed by your real data, with sources, not guesses. Available on web, Telegram, Slack, and Microsoft Teams.", icon: "conversation", features: ["Natural language queries", "Monitor mode (real-time alerts)", "Briefing mode (daily summaries)", "Web + Telegram + Slack + Teams", "Conversation history", "Source-cited responses"], stat: "30s", statLabel: "from question to cited answer" },
+    { name: "Foresight", tagline: "Predictive Intelligence", description: "Forward-looking forecasts for revenue, labor, food cost, and profit - with confidence bands, what-if scenarios, and weekly executive briefings. Stop reacting. Start anticipating.", icon: "forecasting", features: ["14-365 day multi-metric forecasts", "What-if scenario simulator with Monte Carlo", "Forecast-driven labor scheduling & purchasing", "Cross-module cascade forecasting", "Accuracy self-correction with bias detection", "AI executive briefings with PDF export"], stat: "91%", statLabel: "forecast accuracy with self-correction" },
   ],
   ar: [
-    { name: "Pulse", tagline: "العمليات داخل اليوم", description: "وتيرة الإيرادات، تكلفة العمالة، أداء الخادم، وكشف التسرب - تتحدث كل 5 دقائق، ويُحال كل بند إلى المدير المناوب ويُقاس أثره قبل انتهاء الوردية. الوردية أصل قابل للتلف.", icon: "pulse", features: ["مقارنة مباشرة للمبيعات مقابل الأهداف", "تتبع الارتقاء لكل خادم", "كشف التسرب والإلغاءات", "إشارات Sundae Coach للوردية", "لوحة ترتيب للمواقع", "وضع شاشة للقسم"], stat: "", statLabel: "", mockup: PulseDashboardMockup },
-    { name: "Benchmarks", tagline: "الذكاء التنافسي", description: "مؤشر RevPASH، إشغال المقاعد، متوسط الفاتورة، ومؤشرات الإيرادات - مقارنةً بأقران مجهولين في قطاعك وسوقك، فيتحول كل فارق دون مستوى الأقران إلى هدف هامش يمكنك استرداده وقياسه.", icon: "benchmarking", features: ["مؤشرات RevPASH والإيرادات", "مقارنات مع مجموعة الأقران", "تحليل اتجاهات الأداء", "توقع الإيرادات", "تموضع السوق", "رؤى ذات أولوية من Sundae Coach"], stat: "112", statLabel: "مؤشر RevPASH - أعلى 12% من الأقران", mockup: BenchmarkDashboardMockup },
-    { name: "Watchtower", tagline: "ذكاء السوق", description: "مراقبة المنافسين، أثر الطقس على الإيرادات، ذكاء الفعاليات، والتقارير اليومية - لتتحرك قبل أن يصل الأثر إلى أرقامك، وتقيس الهامش الذي حميته.", icon: "watchtower", features: ["تتبع أسعار وقوائم المنافسين", "نماذج أثر الطقس على الإيرادات", "ذكاء الفعاليات المحلية", "تقارير يومية من Sundae Coach", "تغذية إشارات وتنبيهات", "كشف اتجاهات السوق"], stat: "72h", statLabel: "تحذير مبكر قبل الأثر", mockup: WatchtowerMockup },
-    { name: "Insights", tagline: "12 وحدة ذكاء", description: "الإيرادات، العمالة، المخزون، المشتريات، التسويق، الحجوزات، التوصيل، تجربة الضيف، وأكثر - كل توصية من Sundae Coach تُوجَّه إلى مسؤول محاسَب وتُقاس مقارنةً بخط الأساس.", icon: "insights", features: ["ذكاء الإيرادات والربح", "تحسين تكلفة العمالة", "هدر المخزون والانحراف", "تقييم المشتريات والموردين", "إسناد ROI للتسويق", "محرك الارتباط Cross-Intelligence"], stat: "", statLabel: "", mockup: InsightsModuleMockup },
-    { name: "Ask Sundae", tagline: "قرارات محادثية", description: "اسأل بلغة بسيطة، ثم حوّل كل إجابة موثّقة إلى قرار متتبَّع يمكنك قياسه - مدعوماً ببياناتك الحقيقية، مع المصادر لا التخمين. متاح على الويب وتليغرام وسلاك وMicrosoft Teams.", icon: "conversation", features: ["استعلامات بلغة طبيعية", "وضع المراقبة (تنبيهات لحظية)", "وضع الملخص (ملخصات يومية)", "الويب + تليغرام + سلاك + Teams", "سجل المحادثات", "ردود معززة بالمصادر"], stat: "30s", statLabel: "من السؤال إلى الإجابة الموثقة", mockup: IntelligenceChatMockup },
-    { name: "Foresight", tagline: "ذكاء تنبؤي", description: "توقعات مستقبلية للإيرادات والعمالة وتكلفة الطعام والربح - مع نطاقات ثقة وسيناريوهات ماذا لو وتقارير تنفيذية أسبوعية.", icon: "forecasting", features: ["توقعات متعددة المقاييس لمدد 14-365 يوماً", "محاكي سيناريوهات مع Monte Carlo", "جدولة ومشتريات مبنية على التوقع", "توقعات متسلسلة عبر الوحدات", "تصحيح ذاتي للدقة مع كشف الانحياز", "ملخصات تنفيذية بالذكاء الاصطناعي مع PDF"], stat: "91%", statLabel: "دقة التوقع مع التصحيح الذاتي", mockup: ForesightDashboardMockup },
+    { name: "Pulse", tagline: "العمليات داخل اليوم", description: "وتيرة الإيرادات، تكلفة العمالة، أداء الخادم، وكشف التسرب - تتحدث كل 5 دقائق، ويُحال كل بند إلى المدير المناوب ويُقاس أثره قبل انتهاء الوردية. الوردية أصل قابل للتلف.", icon: "pulse", features: ["مقارنة مباشرة للمبيعات مقابل الأهداف", "تتبع الارتقاء لكل خادم", "كشف التسرب والإلغاءات", "إشارات Sundae Coach للوردية", "لوحة ترتيب للمواقع", "وضع شاشة للقسم"], stat: "", statLabel: "" },
+    { name: "Benchmarks", tagline: "الذكاء التنافسي", description: "مؤشر RevPASH، إشغال المقاعد، متوسط الفاتورة، ومؤشرات الإيرادات - مقارنةً بأقران مجهولين في قطاعك وسوقك، فيتحول كل فارق دون مستوى الأقران إلى هدف هامش يمكنك استرداده وقياسه.", icon: "benchmarking", features: ["مؤشرات RevPASH والإيرادات", "مقارنات مع مجموعة الأقران", "تحليل اتجاهات الأداء", "توقع الإيرادات", "تموضع السوق", "رؤى ذات أولوية من Sundae Coach"], stat: "112", statLabel: "مؤشر RevPASH - أعلى 12% من الأقران" },
+    { name: "Watchtower", tagline: "ذكاء السوق", description: "مراقبة المنافسين، أثر الطقس على الإيرادات، ذكاء الفعاليات، والتقارير اليومية - لتتحرك قبل أن يصل الأثر إلى أرقامك، وتقيس الهامش الذي حميته.", icon: "watchtower", features: ["تتبع أسعار وقوائم المنافسين", "نماذج أثر الطقس على الإيرادات", "ذكاء الفعاليات المحلية", "تقارير يومية من Sundae Coach", "تغذية إشارات وتنبيهات", "كشف اتجاهات السوق"], stat: "72h", statLabel: "تحذير مبكر قبل الأثر" },
+    { name: "Insights", tagline: "12 وحدة ذكاء", description: "الإيرادات، العمالة، المخزون، المشتريات، التسويق، الحجوزات، التوصيل، تجربة الضيف، وأكثر - كل توصية من Sundae Coach تُوجَّه إلى مسؤول محاسَب وتُقاس مقارنةً بخط الأساس.", icon: "insights", features: ["ذكاء الإيرادات والربح", "تحسين تكلفة العمالة", "هدر المخزون والانحراف", "تقييم المشتريات والموردين", "إسناد ROI للتسويق", "محرك الارتباط Cross-Intelligence"], stat: "", statLabel: "" },
+    { name: "Ask Sundae", tagline: "قرارات محادثية", description: "اسأل بلغة بسيطة، ثم حوّل كل إجابة موثّقة إلى قرار متتبَّع يمكنك قياسه - مدعوماً ببياناتك الحقيقية، مع المصادر لا التخمين. متاح على الويب وتليغرام وسلاك وMicrosoft Teams.", icon: "conversation", features: ["استعلامات بلغة طبيعية", "وضع المراقبة (تنبيهات لحظية)", "وضع الملخص (ملخصات يومية)", "الويب + تليغرام + سلاك + Teams", "سجل المحادثات", "ردود معززة بالمصادر"], stat: "30s", statLabel: "من السؤال إلى الإجابة الموثقة" },
+    { name: "Foresight", tagline: "ذكاء تنبؤي", description: "توقعات مستقبلية للإيرادات والعمالة وتكلفة الطعام والربح - مع نطاقات ثقة وسيناريوهات ماذا لو وتقارير تنفيذية أسبوعية.", icon: "forecasting", features: ["توقعات متعددة المقاييس لمدد 14-365 يوماً", "محاكي سيناريوهات مع Monte Carlo", "جدولة ومشتريات مبنية على التوقع", "توقعات متسلسلة عبر الوحدات", "تصحيح ذاتي للدقة مع كشف الانحياز", "ملخصات تنفيذية بالذكاء الاصطناعي مع PDF"], stat: "91%", statLabel: "دقة التوقع مع التصحيح الذاتي" },
   ],
   fr: [
-    { name: "Pulse", tagline: "Opérations intraday", description: "Rythme du revenu, coût de main-d'œuvre, performance serveur et détection des fuites - mise à jour toutes les 5 minutes, chaque signal confié au manager en poste et mesuré avant la fin du service. Un service est un actif périssable.", icon: "pulse", features: ["Pacing ventes vs objectifs", "Suivi de l'upsell serveur", "Détection des fuites et annulations", "Signaux de shift Sundae Coach", "Classement portefeuille", "Mode wallboard pour la salle"], stat: "", statLabel: "", mockup: PulseDashboardMockup },
-    { name: "Benchmarks", tagline: "Intelligence concurrentielle", description: "Index RevPASH, occupation des sièges, ticket moyen et indices de revenu - comparés à des pairs anonymisés de votre segment et marché, si bien que chaque écart sous vos pairs devient une marge à récupérer et à mesurer.", icon: "benchmarking", features: ["Indices RevPASH et revenu", "Comparaisons avec les pairs", "Analyse des tendances", "Prévision du revenu", "Positionnement marché", "Insights prioritaires de Sundae Coach"], stat: "112", statLabel: "Index RevPASH - 12 % au-dessus des pairs", mockup: BenchmarkDashboardMockup },
-    { name: "Watchtower", tagline: "Intelligence marché", description: "Suivi des concurrents, impact météo sur le revenu, intelligence des événements et briefings quotidiens - pour agir avant que l'impact n'apparaisse dans vos chiffres, et mesurer la marge que vous avez protégée.", icon: "watchtower", features: ["Suivi des prix et menus concurrents", "Modèles d'impact météo", "Intelligence des événements locaux", "Briefings quotidiens Sundae Coach", "Flux de signaux et alertes", "Détection des tendances marché"], stat: "72h", statLabel: "alerte précoce avant impact", mockup: WatchtowerMockup },
-    { name: "Insights", tagline: "12 modules d'intelligence", description: "Revenu, main-d'œuvre, stock, achats, marketing, réservations, livraison, expérience client et plus - chaque recommandation Sundae Coach confiée à un responsable et mesurée par rapport à une référence.", icon: "insights", features: ["Intelligence revenu et profit", "Optimisation du coût main-d'œuvre", "Gaspillage et écarts de stock", "Notation achats et fournisseurs", "Attribution du ROI marketing", "Moteur de corrélation Cross-Intelligence"], stat: "", statLabel: "", mockup: InsightsModuleMockup },
-    { name: "Ask Sundae", tagline: "Décisions conversationnelles", description: "Posez une question en langage simple, puis transformez chaque réponse sourcée en une décision suivie et mesurable - appuyée sur vos vraies données, avec sources, pas des suppositions. Disponible sur web, Telegram, Slack et Microsoft Teams.", icon: "conversation", features: ["Requêtes en langage naturel", "Mode monitoring (alertes temps réel)", "Mode briefing (résumés quotidiens)", "Web + Telegram + Slack + Teams", "Historique de conversation", "Réponses citées"], stat: "30s", statLabel: "de la question à la réponse citée", mockup: IntelligenceChatMockup },
-    { name: "Foresight", tagline: "Intelligence prédictive", description: "Prévisions prospectives pour le revenu, la main-d'œuvre, le coût alimentaire et le profit - avec intervalles de confiance, scénarios et briefings exécutifs hebdomadaires.", icon: "forecasting", features: ["Prévisions multi-metrics sur 14-365 jours", "Simulateur de scénarios avec Monte Carlo", "Planification et achats pilotés par la prévision", "Prévisions en cascade multi-modules", "Auto-correction de la précision", "Briefings exécutifs IA avec export PDF"], stat: "91%", statLabel: "précision des prévisions avec auto-correction", mockup: ForesightDashboardMockup },
+    { name: "Pulse", tagline: "Opérations intraday", description: "Rythme du revenu, coût de main-d'œuvre, performance serveur et détection des fuites - mise à jour toutes les 5 minutes, chaque signal confié au manager en poste et mesuré avant la fin du service. Un service est un actif périssable.", icon: "pulse", features: ["Pacing ventes vs objectifs", "Suivi de l'upsell serveur", "Détection des fuites et annulations", "Signaux de shift Sundae Coach", "Classement portefeuille", "Mode wallboard pour la salle"], stat: "", statLabel: "" },
+    { name: "Benchmarks", tagline: "Intelligence concurrentielle", description: "Index RevPASH, occupation des sièges, ticket moyen et indices de revenu - comparés à des pairs anonymisés de votre segment et marché, si bien que chaque écart sous vos pairs devient une marge à récupérer et à mesurer.", icon: "benchmarking", features: ["Indices RevPASH et revenu", "Comparaisons avec les pairs", "Analyse des tendances", "Prévision du revenu", "Positionnement marché", "Insights prioritaires de Sundae Coach"], stat: "112", statLabel: "Index RevPASH - 12 % au-dessus des pairs" },
+    { name: "Watchtower", tagline: "Intelligence marché", description: "Suivi des concurrents, impact météo sur le revenu, intelligence des événements et briefings quotidiens - pour agir avant que l'impact n'apparaisse dans vos chiffres, et mesurer la marge que vous avez protégée.", icon: "watchtower", features: ["Suivi des prix et menus concurrents", "Modèles d'impact météo", "Intelligence des événements locaux", "Briefings quotidiens Sundae Coach", "Flux de signaux et alertes", "Détection des tendances marché"], stat: "72h", statLabel: "alerte précoce avant impact" },
+    { name: "Insights", tagline: "12 modules d'intelligence", description: "Revenu, main-d'œuvre, stock, achats, marketing, réservations, livraison, expérience client et plus - chaque recommandation Sundae Coach confiée à un responsable et mesurée par rapport à une référence.", icon: "insights", features: ["Intelligence revenu et profit", "Optimisation du coût main-d'œuvre", "Gaspillage et écarts de stock", "Notation achats et fournisseurs", "Attribution du ROI marketing", "Moteur de corrélation Cross-Intelligence"], stat: "", statLabel: "" },
+    { name: "Ask Sundae", tagline: "Décisions conversationnelles", description: "Posez une question en langage simple, puis transformez chaque réponse sourcée en une décision suivie et mesurable - appuyée sur vos vraies données, avec sources, pas des suppositions. Disponible sur web, Telegram, Slack et Microsoft Teams.", icon: "conversation", features: ["Requêtes en langage naturel", "Mode monitoring (alertes temps réel)", "Mode briefing (résumés quotidiens)", "Web + Telegram + Slack + Teams", "Historique de conversation", "Réponses citées"], stat: "30s", statLabel: "de la question à la réponse citée" },
+    { name: "Foresight", tagline: "Intelligence prédictive", description: "Prévisions prospectives pour le revenu, la main-d'œuvre, le coût alimentaire et le profit - avec intervalles de confiance, scénarios et briefings exécutifs hebdomadaires.", icon: "forecasting", features: ["Prévisions multi-metrics sur 14-365 jours", "Simulateur de scénarios avec Monte Carlo", "Planification et achats pilotés par la prévision", "Prévisions en cascade multi-modules", "Auto-correction de la précision", "Briefings exécutifs IA avec export PDF"], stat: "91%", statLabel: "précision des prévisions avec auto-correction" },
   ],
   es: [
-    { name: "Pulse", tagline: "Operaciones intradía", description: "Ritmo de ingresos, coste laboral, rendimiento de servidores y detección de fugas - actualizado cada 5 minutos, con cada señal asignada al encargado de turno y medida antes de que cierre el turno. Un turno es un activo perecedero.", icon: "pulse", features: ["Ritmo de ventas vs objetivos", "Seguimiento de upsell por servidor", "Detección de fugas y anulaciones", "Señales de turno de Sundae Coach", "Clasificación del portafolio", "Modo wallboard para sala"], stat: "", statLabel: "", mockup: PulseDashboardMockup },
-    { name: "Benchmarks", tagline: "Inteligencia competitiva", description: "Índice RevPASH, ocupación de asientos, ticket medio e índices de ingresos - comparados con pares anonimizados de tu segmento y mercado, de modo que cada brecha por debajo de tus pares se vuelve un margen que puedes recuperar y medir.", icon: "benchmarking", features: ["Índices RevPASH e ingresos", "Comparaciones con pares", "Análisis de tendencias", "Previsión de ingresos", "Posicionamiento de mercado", "Insights prioritarios de Sundae Coach"], stat: "112", statLabel: "índice RevPASH - 12% por encima de los pares", mockup: BenchmarkDashboardMockup },
-    { name: "Watchtower", tagline: "Inteligencia de mercado", description: "Seguimiento de competidores, impacto del clima en ingresos, inteligencia de eventos y briefings diarios - para actuar antes de que el impacto llegue a tus cifras y medir el margen que protegiste.", icon: "watchtower", features: ["Seguimiento de precios y menús de competidores", "Modelos de impacto del clima", "Inteligencia de eventos locales", "Briefings diarios de Sundae Coach", "Feed de señales y alertas", "Detección de tendencias de mercado"], stat: "72h", statLabel: "aviso temprano antes del impacto", mockup: WatchtowerMockup },
-    { name: "Insights", tagline: "12 módulos de inteligencia", description: "Ingresos, mano de obra, inventario, compras, marketing, reservas, entrega, experiencia del cliente y más - cada recomendación de Sundae Coach asignada a un responsable y medida frente a una línea base.", icon: "insights", features: ["Inteligencia de ingresos y beneficio", "Optimización del coste laboral", "Desperdicio y variación de inventario", "Valoración de compras y proveedores", "Atribución del ROI de marketing", "Motor de correlación Cross-Intelligence"], stat: "", statLabel: "", mockup: InsightsModuleMockup },
-    { name: "Ask Sundae", tagline: "Decisiones conversacionales", description: "Haz preguntas en lenguaje simple y convierte cada respuesta citada en una decisión con seguimiento que puedes medir - respaldada por tus datos reales, con fuentes, no suposiciones. Disponible en web, Telegram, Slack y Microsoft Teams.", icon: "conversation", features: ["Consultas en lenguaje natural", "Modo monitor (alertas en tiempo real)", "Modo briefing (resúmenes diarios)", "Web + Telegram + Slack + Teams", "Historial de conversaciones", "Respuestas con fuentes"], stat: "30s", statLabel: "de la pregunta a la respuesta citada", mockup: IntelligenceChatMockup },
-    { name: "Foresight", tagline: "Inteligencia predictiva", description: "Previsiones para ingresos, mano de obra, coste de comida y beneficio - con bandas de confianza, escenarios y briefings ejecutivos semanales.", icon: "forecasting", features: ["Previsiones multimétricas de 14-365 días", "Simulador de escenarios con Monte Carlo", "Planificación de mano de obra y compras guiada por previsiones", "Previsiones en cascada entre módulos", "Autocorrección de la precisión", "Briefings ejecutivos IA con exportación PDF"], stat: "91%", statLabel: "precisión de previsiones con autocorrección", mockup: ForesightDashboardMockup },
+    { name: "Pulse", tagline: "Operaciones intradía", description: "Ritmo de ingresos, coste laboral, rendimiento de servidores y detección de fugas - actualizado cada 5 minutos, con cada señal asignada al encargado de turno y medida antes de que cierre el turno. Un turno es un activo perecedero.", icon: "pulse", features: ["Ritmo de ventas vs objetivos", "Seguimiento de upsell por servidor", "Detección de fugas y anulaciones", "Señales de turno de Sundae Coach", "Clasificación del portafolio", "Modo wallboard para sala"], stat: "", statLabel: "" },
+    { name: "Benchmarks", tagline: "Inteligencia competitiva", description: "Índice RevPASH, ocupación de asientos, ticket medio e índices de ingresos - comparados con pares anonimizados de tu segmento y mercado, de modo que cada brecha por debajo de tus pares se vuelve un margen que puedes recuperar y medir.", icon: "benchmarking", features: ["Índices RevPASH e ingresos", "Comparaciones con pares", "Análisis de tendencias", "Previsión de ingresos", "Posicionamiento de mercado", "Insights prioritarios de Sundae Coach"], stat: "112", statLabel: "índice RevPASH - 12% por encima de los pares" },
+    { name: "Watchtower", tagline: "Inteligencia de mercado", description: "Seguimiento de competidores, impacto del clima en ingresos, inteligencia de eventos y briefings diarios - para actuar antes de que el impacto llegue a tus cifras y medir el margen que protegiste.", icon: "watchtower", features: ["Seguimiento de precios y menús de competidores", "Modelos de impacto del clima", "Inteligencia de eventos locales", "Briefings diarios de Sundae Coach", "Feed de señales y alertas", "Detección de tendencias de mercado"], stat: "72h", statLabel: "aviso temprano antes del impacto" },
+    { name: "Insights", tagline: "12 módulos de inteligencia", description: "Ingresos, mano de obra, inventario, compras, marketing, reservas, entrega, experiencia del cliente y más - cada recomendación de Sundae Coach asignada a un responsable y medida frente a una línea base.", icon: "insights", features: ["Inteligencia de ingresos y beneficio", "Optimización del coste laboral", "Desperdicio y variación de inventario", "Valoración de compras y proveedores", "Atribución del ROI de marketing", "Motor de correlación Cross-Intelligence"], stat: "", statLabel: "" },
+    { name: "Ask Sundae", tagline: "Decisiones conversacionales", description: "Haz preguntas en lenguaje simple y convierte cada respuesta citada en una decisión con seguimiento que puedes medir - respaldada por tus datos reales, con fuentes, no suposiciones. Disponible en web, Telegram, Slack y Microsoft Teams.", icon: "conversation", features: ["Consultas en lenguaje natural", "Modo monitor (alertas en tiempo real)", "Modo briefing (resúmenes diarios)", "Web + Telegram + Slack + Teams", "Historial de conversaciones", "Respuestas con fuentes"], stat: "30s", statLabel: "de la pregunta a la respuesta citada" },
+    { name: "Foresight", tagline: "Inteligencia predictiva", description: "Previsiones para ingresos, mano de obra, coste de comida y beneficio - con bandas de confianza, escenarios y briefings ejecutivos semanales.", icon: "forecasting", features: ["Previsiones multimétricas de 14-365 días", "Simulador de escenarios con Monte Carlo", "Planificación de mano de obra y compras guiada por previsiones", "Previsiones en cascada entre módulos", "Autocorrección de la precisión", "Briefings ejecutivos IA con exportación PDF"], stat: "91%", statLabel: "precisión de previsiones con autocorrección" },
   ],
 };
 
+const productLayers = ['core', 'crew', 'both'] as const;
+
+function selectedPricing(layer: PricingIntent['layer'], locale: string) {
+  const target = new URL(layer === 'both' ? '/simulator' : buildPricingEntryUrl(layer), PRICING_URL);
+  if (layer === 'both') {
+    target.searchParams.set('cfg', encodePricingIntent({
+      v: 2, layer, corePackage: 'core_foundation', locations: 1, addOns: [], watchtowerModules: [],
+      crewSkus: ['crew_operations', 'crew_scheduling', 'crew_tna', 'crew_payroll'],
+      crossIntelligence: 'none', billingCycle: 'monthly', operatingModels: [], employees: null, payrollCountry: '',
+    }));
+  }
+  target.searchParams.set('lang', locale);
+  return target.toString();
+}
+
+const featureLabel = {
+  en: 'Features', ar: 'الميزات', fr: 'Fonctionnalités', es: 'Funciones', de: 'Funktionen', nl: 'Functies',
+  pt: 'Recursos', hi: 'सुविधाएँ', ur: 'خصوصیات', it: 'Funzionalità', pl: 'Funkcje', tr: 'Özellikler',
+  'zh-Hans': '功能', ja: '機能', ko: '기능', id: 'Fitur', vi: 'Tính năng', ro: 'Funcții', sv: 'Funktioner',
+  bn: 'বৈশিষ্ট্য', th: 'ฟีเจอร์', ms: 'Ciri-ciri',
+};
+
 export default function ProductPage() {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    function restoreView() {
+      const index = capabilities.findIndex(item => '#' + item.id === window.location.hash);
+      if (index < 0) return;
+      setActive(index);
+      document.getElementById('core-explorer')?.scrollIntoView({block:'start'});
+    }
+    restoreView();
+    window.addEventListener('hashchange', restoreView);
+    return () => window.removeEventListener('hashchange', restoreView);
+  }, []);
+
+  function explore(index: number) {
+    setActive(index);
+    window.history.replaceState(window.history.state, '', '#' + capabilities[index].id);
+  }
+  // The demo can move on its own. Only an explicit choice changes the pricing link.
+  const [selection, setSelection] = useState(0);
+  const dinner = useExampleLoop(dinnerExample.steps.length, { onChoice: setSelection });
   const cta = useCta();
   const { locale, messages } = useWebsiteI18n();
+  const pricingHref = selectedPricing(productLayers[selection], locale);
   const sourceUi = copyMap[locale as keyof typeof copyMap] ?? getGeneratedLocalCopy(copyMap, generatedLocalCopy.copyMap, locale) ?? copyMap.en;
   const ui = mergeGeneratedCopy(sourceUi, bodyCopy[locale as keyof typeof bodyCopy]);
   const sourcePillars = localizedPillars[locale as keyof typeof localizedPillars] ?? getGeneratedLocalCopy(localizedPillars, generatedLocalCopy.localizedPillars, locale) ?? localizedPillars.en;
   const depth = depthCopy[locale as keyof typeof depthCopy];
   const descriptions = [depth.pulse, audienceCopy[locale as keyof typeof audienceCopy].benchmarking, depth.watchtower, depth.insights, depth.intelligence, depth.foresight];
-  const pillars = sourcePillars.map((pillar, index) => ({ ...pillar, description: descriptions[index], tagline: index === 1 ? discoveryCopy[locale as keyof typeof discoveryCopy].benchmarks : index === 3 ? discoveryCopy[locale as keyof typeof discoveryCopy].insights : pillar.tagline }));
-  const cream = productCreamCopy[locale as keyof typeof productCreamCopy] ?? productCreamCopy.en;
-  const creamMid = productCreamMidCopy[locale as keyof typeof productCreamMidCopy] ?? productCreamMidCopy.en;
+  const current = sourcePillars[active];
+  const opening = openingCopy[locale as keyof typeof openingCopy];
+  const commercial = getCommercialCopy(locale);
 
   return (
-    <div className="search-brand-page min-h-screen bg-[var(--navy-deep)]">
-      <PageHero visibleOnServer compactMobileTop badge={`${ui.heroBadge} · ${operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].brand.eyebrow}`} title={<OperatorOpeningTitle text={openingCopy[locale as keyof typeof openingCopy].productTitle} accent={openingCopy[locale as keyof typeof openingCopy].productAccent} />} description={openingCopy[locale as keyof typeof openingCopy].productDescription}>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Button variant="cta" size="lg" href={PRICING_URL} trackingLabel="see_pricing_product_hero" trackingMetadata={{ page: "/product", destination: PRICING_URL }}>{messages.navbar.pricing}</Button>
-          <BookDemoButton variant="outline-light" size="lg" onClick={() => cta("/demo", "book_demo_product_hero", { page: "/product" })} />
+    <div className={`search-brand-page ${styles.platform}`}>
+      <section className="restaurant-opening">
+        <div className={styles.opening}>
+          <div>
+            <p className={styles.kicker}>{ui.heroBadge}</p>
+            <h1 className="hero-h1"><OperatorOpeningTitle text={opening.productTitle} accent={opening.productAccent} /></h1>
+            <p className={styles.body}>{opening.productDescription}</p>
+            <div className={styles.actions}>
+              <Button variant="cta" size="lg" href={pricingHref} trackingLabel="see_pricing_product_hero" trackingMetadata={{ page: "/product", destination: pricingHref, section: productLayers[selection] }}>
+                {messages.navbar.pricing} · {dinnerExample.steps[selection][0]}
+              </Button>
+              <BookDemoButton variant="outline-light" size="lg" onClick={() => cta("/demo", "book_demo_product_hero", { page: "/product" })} />
+            </div>
+            <div className={styles.jumps}>
+              <a href="#core-explorer">Sundae Core <ArrowDown size={16} aria-hidden /></a>
+              <Link href={getLocalizedPathname('/crew', locale)}>Sundae Crew <ArrowRight size={16} aria-hidden /></Link>
+            </div>
+          </div>
+          <DinnerPlan example={dinnerExample} cycle={dinner} />
         </div>
-      </PageHero>
+      </section>
 
+      <section className={styles.explorer} aria-labelledby="capabilities-title">
+        <div className={styles.inner}>
+          <div className={styles.intro}>
+            <div>
+              <p className={styles.kicker}>{ui.layersEyebrow}</p>
+              <h2 id="capabilities-title" className="section-h2">{ui.layersTitle}</h2>
+            </div>
+            <p>{ui.layersDescription}</p>
+          </div>
+          <div data-core-explorer id="core-explorer" className={styles.anchor}>
+            <div role="group" aria-label={ui.layersEyebrow} className={styles.tabs}>
+              {sourcePillars.map((pillar, i) => (
+                <button key={capabilities[i].id} data-product={capabilities[i].id} type="button"
+                  aria-pressed={active === i} aria-controls="capability" onClick={() => explore(i)}>
+                  {pillar.name}
+                </button>
+              ))}
+            </div>
+            <div className={styles.feature} id="capability">
+              <div className={styles.heading}>
+                <span className={styles.index} dir="ltr">Sundae Core <i/> 0{active + 1} / 06</span>
+                <h3>{current.name}</h3>
+              </div>
+              <CoreScenario key={active} index={active} />
+              <div className={styles.copy}>
+                <p className={styles.body}>{descriptions[active]}</p>
+                {capabilities[active].id === 'watchtower' && <p className={styles.scope}>{commercial.watchtowerEligibility}</p>}
+                <details key={active}>
+                  <summary>{featureLabel[locale as keyof typeof featureLabel]}<Plus aria-hidden size={17}/></summary>
+                  <ul>{current.features.map(f => <li key={f}>{f}</li>)}</ul>
+                </details>
+                <Link data-module-link href={getLocalizedPathname('/product/' + capabilities[active].id,locale)}>{locale === 'en' ? 'Explore ' + current.name : current.name} <ArrowRight size={18} aria-hidden /></Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <CrewWorkflowOverview id="crew-workflow" />
       <PlatformOfferings showIntro={false} />
       <MessagingFeature locale={locale} compact />
-
-      {/* Cream relief - warm break before the long dark Six Intelligence Layers pillar run (the volume system) */}
-      <CreamBreak eyebrow={cream.eyebrow} statement={cream.statement} lede={cream.lede} />
-
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--surface-faint)]">
-        <div className="max-w-7xl mx-auto">
-          <FadeUp><div className="text-center mb-16">
-            <p className="eyebrow mb-4">{ui.layersEyebrow}</p>
-            <h2 className="section-h2 text-[var(--text-primary)] mb-4">{ui.layersTitle}</h2>
-            <p className="body-lg text-[var(--text-supporting)] max-w-3xl mx-auto">{ui.layersDescription}</p>
-          </div></FadeUp>
-          <div className="space-y-24">
-            {pillars.slice(0, 3).map((pillar, index) => {
-              const Mockup = pillar.mockup;
-              return (
-                <FadeUp key={pillar.name} delay={index * 0.05}>
-                  <div className={`grid md:grid-cols-2 gap-10 items-center ${index % 2 === 1 ? 'md:grid-flow-dense' : ''}`}>
-                    <div className={index % 2 === 1 ? 'md:col-start-2' : ''}><Mockup /><p className="mt-4 text-center text-xs leading-relaxed text-[var(--text-muted)]">{operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].brand.illustrationDisclosure}</p></div>
-                    <div className={index % 2 === 1 ? 'md:col-start-1 md:row-start-1' : ''}>
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className={`w-12 h-12 bg-gradient-to-br ${index === 0 ? 'from-red-500 to-rose-600' : index === 1 ? 'from-[#FF7E6F] to-[#FF5C4D]' : index === 2 ? 'from-amber-500 to-orange-600' : index === 3 ? 'from-[#F2B45C] to-[#C2410C]' : index === 4 ? 'from-green-500 to-emerald-600' : 'from-[#E9A24A] to-[#FF5C4D]'} rounded-xl flex items-center justify-center`}>
-                          <SundaeIcon name={pillar.icon} size="lg" className="text-white" />
-                        </div>
-                        <div>
-                          <h3 className="text-2xl font-bold text-[var(--text-display)]">{pillar.name}</h3>
-                          <p className="text-sm text-[var(--text-muted)] font-medium">{pillar.tagline}</p>
-                        </div>
-                      </div>
-                      <p className="text-[var(--text-supporting)] leading-relaxed mb-6">{pillar.description}</p>
-                      <div className="space-y-2 mb-4">
-                        {pillar.features.map((cap) => (
-                          <div key={cap} className="flex items-start gap-2 text-sm text-[var(--text-secondary)]">
-                            <span className="text-[#FF5C4D] flex-shrink-0 mt-0.5">✓</span>
-                            <span>{cap}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </FadeUp>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <CreamBreak eyebrow={creamMid.eyebrow} statement={creamMid.statement} lede={creamMid.lede} />
-
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--surface-faint)]">
-        <div className="max-w-7xl mx-auto">
-          <div className="space-y-24">
-            {pillars.slice(3).map((pillar, i) => {
-              const index = i + 3;
-              const Mockup = pillar.mockup;
-              return (
-                <FadeUp key={pillar.name} delay={i * 0.05}>
-                  <div className={`grid md:grid-cols-2 gap-10 items-center ${index % 2 === 1 ? 'md:grid-flow-dense' : ''}`}>
-                    <div className={index % 2 === 1 ? 'md:col-start-2' : ''}><Mockup /><p className="mt-4 text-center text-xs leading-relaxed text-[var(--text-muted)]">{operatorNavigationCopy[locale as keyof typeof operatorNavigationCopy].brand.illustrationDisclosure}</p></div>
-                    <div className={index % 2 === 1 ? 'md:col-start-1 md:row-start-1' : ''}>
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className={`w-12 h-12 bg-gradient-to-br ${index === 3 ? 'from-[#F2B45C] to-[#C2410C]' : index === 4 ? 'from-green-500 to-emerald-600' : 'from-[#E9A24A] to-[#FF5C4D]'} rounded-xl flex items-center justify-center`}>
-                          <SundaeIcon name={pillar.icon} size="lg" className="text-white" />
-                        </div>
-                        <div>
-                          <h3 className="text-2xl font-bold text-[var(--text-display)]">{pillar.name}</h3>
-                          <p className="text-sm text-[var(--text-muted)] font-medium">{pillar.tagline}</p>
-                        </div>
-                      </div>
-                      <p className="text-[var(--text-supporting)] leading-relaxed mb-6">{pillar.description}</p>
-                      <div className="space-y-2 mb-4">
-                        {pillar.features.map((cap) => (
-                          <div key={cap} className="flex items-start gap-2 text-sm text-[var(--text-secondary)]">
-                            <span className="text-[#FF5C4D] flex-shrink-0 mt-0.5">✓</span>
-                            <span>{cap}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </FadeUp>
-              );
-            })}
-          </div>
-        </div>
-      </section>
 
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)] border-y border-[var(--border-default)]">
         <div className="max-w-4xl mx-auto text-center">
@@ -353,7 +358,7 @@ export default function ProductPage() {
 
       <PageCTA title={openingCopy[locale as keyof typeof openingCopy].sharedTitle} description={getCommercialCopy(locale).sampleWalkthrough}>
         <BookDemoButton href={getLocalizedPathname('/demo', locale)} variant="cta" size="lg" trackingLabel="product_closing_walkthrough" trackingMetadata={{ destination: getLocalizedPathname('/demo', locale) }} />
-        <Button variant="outline-ink" size="lg" href={PRICING_URL} trackingLabel="see_pricing_product_closing" trackingMetadata={{ page: "/product", destination: PRICING_URL }}>{messages.navbar.pricing}</Button>
+        <Button variant="outline-ink" size="lg" href={pricingHref} trackingLabel="see_pricing_product_closing" trackingMetadata={{ page: "/product", destination: pricingHref }}>{messages.navbar.pricing}</Button>
       </PageCTA>
     </div>
   );

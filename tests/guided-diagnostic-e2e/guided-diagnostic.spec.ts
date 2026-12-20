@@ -160,11 +160,11 @@ test.beforeEach(async ({ request }) => {
   await request.get(`${FIXTURE}/leads/reset`);
 });
 
-test('off by default: without ?guided the classic form is unchanged and no variant cookie is set', async ({ page }) => {
+test('guided by default with a classic option, QA overrides, and no variant cookie', async ({ page }) => {
   await prepare(page);
   await page.goto('/diagnostic');
-  await expect(page.getByRole('button', { name: en.intro.start })).toBeVisible();
-  await expect(panel(page)).toHaveCount(0);
+  await expect(panel(page)).toBeVisible();
+  await expect(classicLink(page)).toBeVisible();
   await page.goto('/diagnostic?guided=0');
   await expect(page.getByRole('button', { name: en.intro.start })).toBeVisible();
   await expect(panel(page)).toHaveCount(0);
@@ -372,7 +372,8 @@ test('edit, back, skip and refresh-resume keep answers; a new branch is asked af
 
 test('classic switch both ways carries the answers, and a refresh after switching keeps them', async ({ page }) => {
   await prepare(page);
-  await page.goto('/diagnostic?guided=1');
+  const sent = submissions(page);
+  await page.goto('/diagnostic');
   await say(page, en.flow.nameLabel, 'Sara Haddad');
   await multi(page, [o('concepts').cafe_bakery]);
   await say(page, en.flow.numberLabel, '12');
@@ -401,6 +402,7 @@ test('classic switch both ways carries the answers, and a refresh after switchin
   await page.reload();
   await expect(panel(page).getByText(q.paper_processes.prompt)).toBeVisible();
   await expect(panel(page).getByText(o('team_size')['16_20'], { exact: true })).toBeVisible();
+  expect(sent).toEqual([]);
 });
 
 test('analytics: every diagnostic event carries variant and surface and no personal data', async ({ page }, info) => {

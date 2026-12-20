@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { PrivacyAwareAnalytics } from "@/components/PrivacyAwareAnalytics";
 import { BotIdClient } from "botid/client";
 import "./globals.css";
+import "../styles/restaurant.css";
 import { WebsiteChrome } from "@/components/WebsiteChrome";
 import { PostHogProvider } from "@/components/PostHogProvider";
 import { CookieConsent } from "@/components/CookieConsent";
@@ -356,9 +357,9 @@ export default async function RootLayout({
         <PostHogProvider>
           <LocaleProvider initialLocale={locale}>
             <ThemeProvider>
+              <CookieConsent initialConsent={initialConsent} cardLocale={cardLocale} />
               <WebsiteChrome>{children}</WebsiteChrome>
               <PrivacyAwareAnalytics />
-              <CookieConsent initialConsent={initialConsent} cardLocale={cardLocale} />
             </ThemeProvider>
           </LocaleProvider>
         </PostHogProvider>

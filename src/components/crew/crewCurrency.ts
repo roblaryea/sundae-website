@@ -40,11 +40,16 @@ export function crewConv(locale: string, gbp: number): number {
 /** Format an already-converted value in the locale's currency. */
 export function crewFmt(locale: string, value: number, decimals = 0): string {
   const code = crewCurrencyCode(locale);
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: code,
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
+  const precision = { minimumFractionDigits: decimals, maximumFractionDigits: decimals };
+  // Match the authored examples across ICU versions. In particular WebKit
+  // and Node disagree on rupee grouping, currency spacing and the yen glyph.
+  if (code === 'PKR' || code === 'IDR' || code === 'MYR' || code === 'JPY') {
+    const symbol = { PKR: 'Rs\u00a0', IDR: 'Rp\u00a0', MYR: 'RM\u00a0', JPY: '￥' }[code];
+    const number = new Intl.NumberFormat(code === 'IDR' ? 'id-ID' : 'en-US', precision);
+    return `${value < 0 ? '-' : ''}${symbol}${number.format(Math.abs(value))}`;
+  }
+  return new Intl.NumberFormat(locale === 'bn' ? 'bn-u-nu-beng' : locale, {
+    style: 'currency', currency: code, ...precision,
   }).format(value);
 }
 

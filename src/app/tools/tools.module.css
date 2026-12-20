@@ -1,0 +1,53 @@
+.tools {
+  overflow-wrap: anywhere;
+}
+
+.tools input[type="number"],
+.tools select {
+  width: 100%;
+  min-width: 0;
+  background-color: var(--surface-raised);
+  border-color: color-mix(in srgb, var(--text-primary) 32%, transparent);
+  font-size: 1rem;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.tools input:focus-visible,
+.tools select:focus-visible {
+  outline: 2px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+.tools input::placeholder {
+  color: var(--text-supporting);
+}
+.tools input[type="radio"] {
+  min-height: 1rem;
+  flex-shrink: 0;
+  accent-color: var(--accent-warm);
+}
+.tools label:has(input[type="radio"]:checked) {
+  background: var(--surface-emphasis);
+  border-color: var(--text-warm);
+}
+.tools button[type="submit"] {
+  white-space: normal;
+  background: var(--text-primary);
+  color: var(--navy-deep);
+  box-shadow: none;
+}
+.tools [data-output] {
+  scroll-margin-top: 7rem;
+  font-variant-numeric: tabular-nums;
+}
+.tools [data-output]:focus {
+  outline-offset: .5rem;
+}
+@media (max-width: 480px) {
+  .tools [data-output] [class~="p-8"],
+  .tools [data-output] [class~="p-6"] {
+    padding: 1rem;
+  }
+  .tools [data-output] [class~="text-6xl"] {
+    font-size: 2.25rem;
+  }
+}

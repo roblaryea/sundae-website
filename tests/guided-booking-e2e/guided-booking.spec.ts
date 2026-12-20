@@ -74,8 +74,8 @@ test('golden path (default context): brief, optional phone, one lead with the cl
   await prepare(page);
   await page.goto('/demo?guided=1');
   await expect(panel(page).getByText("Hi, I'm Sundae. I'll set up a walkthrough around your operation. First, what should I call you?")).toBeVisible();
-  // The guided variant has its own sentence-case section heading.
-  await expect(page.getByRole('heading', { level: 2, name: 'Tell us about your operation' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'See Sundae at work in your operation.' })).toBeVisible();
+  await expect(panel(page).getByRole('heading', { level: 2, name: 'Book a walkthrough' })).toBeVisible();
   // Inline, announced errors; never colour-only. An email or a number is not a name.
   await say(page, 'Your name', 'sara@harborgroup.com');
   await expect(panel(page).getByRole('alert')).toHaveText('Enter your name, not an email or a number');
@@ -286,6 +286,10 @@ test('Use the classic form carries the answers over', async ({ page }) => {
   await expect(page.locator('#company')).toHaveValue('Harborgroup');
   await expect(page.locator('#role')).toHaveValue('Operations');
   await expect(page.locator('#numberOfLocations')).toHaveValue('11-25');
+  const guided = page.locator('[data-lead-mode="guided"]');
+  await expect(guided).toBeFocused();
+  await guided.press('Enter');
+  await expect(panel(page).getByRole('button', { name: 'Tasks and logbook' })).toBeVisible();
   const captured = await events(page);
   if (!PRODUCTION) expect(captured.find((item) => item.event === 'guided_booking_switched_to_classic')?.properties).toMatchObject({ atStepId: 'focus', variant: 'guided', surface: 'demo' });
 });
@@ -381,7 +385,7 @@ test('get-started mode uses the pricing intent and submits', async ({ page, requ
   expect((await leads(request)).leads[0].body).toMatchObject({ numberOfLocations: '26-50', sourcePage: '/get-started' });
 });
 
-test('split: one variant per visitor across visits, ?guided overrides without touching the cookie, classic still submits', async ({ page, request }) => {
+test('split: one variant per visitor across visits, ?guided overrides without touching the cookie', async ({ page }) => {
   test.skip(test.info().project.name === 'mobile', 'Covered on desktop.');
   test.skip(PRODUCTION, 'Needs the dev server built with NEXT_PUBLIC_GUIDED_BOOKING=split.');
   await prepare(page);
@@ -401,11 +405,14 @@ test('split: one variant per visitor across visits, ?guided overrides without to
   if (cookie?.value === 'guided') await expect(page.locator('#demo-form form #name')).toBeVisible();
   else await expect(panel(page)).toBeVisible();
   expect((await page.context().cookies()).find((item) => item.name === 'sundae_lead_variant')?.value).toBe(cookie?.value);
+});
 
+test('the alternative classic form submits on all three surfaces', async ({ page, request }) => {
+  await prepare(page);
   // The classic variant keeps its existing /demo heading.
   await page.goto('/demo?guided=0');
   await expect(page.getByRole('heading', { level: 2, name: 'Request Your Demo' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Tell us about your operation' })).toHaveCount(0);
+  await expect(panel(page)).toHaveCount(0);
 
   // The classic variant submits on every surface, unchanged (phone required, no token returned).
   for (const path of ['/demo', '/contact', '/get-started']) {
@@ -419,7 +426,7 @@ test('split: one variant per visitor across visits, ?guided overrides without to
     await page.locator('#numberOfLocations').selectOption('2-5');
     await page.locator('#primaryPOS').fill('Toast');
     const response = page.waitForResponse('**/api/cta/submit');
-    await page.locator('form button[type=submit]').click();
+    await page.locator('form:has(#name) button[type=submit]').click();
     const json = await (await response).json();
     expect(json.success).toBe(true);
     expect(json.bookingToken).toBeUndefined();

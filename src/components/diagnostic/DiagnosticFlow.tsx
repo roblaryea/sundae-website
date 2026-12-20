@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { AlertCircle, Check, ChevronLeft, ChevronRight, MapPin, MessageCircle, Search, X } from "lucide-react";
 import {
   COUNTRY_CODES,
@@ -57,10 +57,8 @@ interface DiagnosticFlowProps {
   onComplete: (data: DiagnosticCompletion) => void;
   /** Experiment properties added to every event (spec 6.4). */
   analytics?: Record<string, unknown>;
-  /**
-   * Set only for a guided-arm visitor who chose "Use the classic form": a
-   * link back to the conversation, carrying the answers given here.
-   */
+  /** The guided option is hidden when the feature has been disabled. */
+  returningToGuided?: boolean;
   onSwitchToGuided?: (responses: DiagnosticResponses, questionId: string) => void;
   /** Called after every change, so the conversation can resume from it. */
   onProgressChange?: (responses: DiagnosticResponses, questionId: string) => void;
@@ -70,7 +68,7 @@ const values = (value: string | string[] | undefined): string[] =>
   Array.isArray(value) ? value : value ? [value] : [];
 
 const inputClass =
-  "w-full rounded-xl border-2 border-[var(--border-default)] bg-[var(--surface-subtle)] px-4 py-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--warm-coral)] focus:outline-none";
+  "w-full rounded-lg border border-[var(--border-emphasis)] bg-[var(--navy)] px-4 py-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--warm-coral)] focus:outline-none";
 
 function Chip({
   selected,
@@ -88,10 +86,10 @@ function Chip({
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`text-start px-4 py-3 rounded-xl border-2 transition-colors flex items-center gap-3 ${
+      className={`text-start px-4 py-3 rounded-lg border min-h-12 transition-colors flex items-center gap-3 ${
         selected
           ? "bg-[var(--warm-coral)]/12 border-[var(--warm-coral)] text-[var(--text-primary)]"
-          : "bg-[var(--surface-faint)] border-[var(--border-default)] text-[var(--text-secondary)] hover:border-[var(--warm-coral)]/50"
+          : "bg-[var(--navy)] border-[var(--border-emphasis)] text-[var(--text-secondary)] hover:border-[var(--warm-coral)]/50"
       }`}
     >
       <span
@@ -100,15 +98,16 @@ function Chip({
           selected ? "bg-[var(--warm-coral)] border-[var(--warm-coral)]" : "border-[var(--border-emphasis)]"
         }`}
       >
-        {selected && <Check className="w-3 h-3 text-white" />}
+        {selected && <Check className="w-3 h-3 text-[var(--ink)]" />}
       </span>
       <span className="text-sm font-medium">{label}</span>
     </button>
   );
 }
 
-export function DiagnosticFlow({ onComplete, locale, initialProgress, analytics, onSwitchToGuided, onProgressChange }: DiagnosticFlowProps) {
+export function DiagnosticFlow({ onComplete, locale, initialProgress, analytics, returningToGuided, onSwitchToGuided, onProgressChange }: DiagnosticFlowProps) {
   const copy = getDiagnosticCopy(locale);
+  const reduceMotion = useReducedMotion();
   const track = (event: string, properties: Record<string, unknown>) => trackEvent(event, { ...properties, ...analytics });
   const flowTopRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -548,25 +547,26 @@ export function DiagnosticFlow({ onComplete, locale, initialProgress, analytics,
   const partIndex = DIAGNOSTIC_PARTS.indexOf(question.part);
 
   return (
-    <div ref={flowTopRef} className="min-h-screen bg-[var(--navy-deep)] pt-24 pb-16 px-4 sm:px-6 lg:px-8 scroll-mt-24">
+    <div ref={flowTopRef} className="min-h-screen bg-[var(--navy-deep)] pt-5 sm:pt-9 pb-16 px-4 sm:px-6 lg:px-8 scroll-mt-24">
       <div className="max-w-3xl mx-auto mb-8">
         {onSwitchToGuided && (
           <div className="flex justify-end mb-4">
             <button
               type="button"
+              data-lead-mode="guided"
               onClick={() => onSwitchToGuided(responses, question.id)}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-warm)] underline underline-offset-4 hover:text-[var(--text-primary)] transition-colors"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-emphasis)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-emphasis)]"
             >
-              <MessageCircle className="w-4 h-4" aria-hidden />
-              {copy.convo.backToGuided}
+              <MessageCircle size={17} className="shrink-0 text-[var(--service-accent)]" aria-hidden />
+              {returningToGuided ? copy.convo.backToGuided : copy.convo.subline}
             </button>
           </div>
         )}
         <div className="flex justify-between items-center mb-3 gap-4">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+          <span className="service-eyebrow">
             {copy.parts[question.part]}
           </span>
-          <span className="text-[11px] text-[var(--text-muted)] tabular-nums">
+          <span className="text-sm text-[var(--text-supporting)] tabular-nums">
             {fill(copy.flow.progress, { current: index + 1, total: visible.length })}
           </span>
         </div>
@@ -584,17 +584,17 @@ export function DiagnosticFlow({ onComplete, locale, initialProgress, analytics,
       </div>
 
       <div className="max-w-3xl mx-auto">
-        <motion.div key={question.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+        <motion.div key={question.id} initial={reduceMotion ? false : { opacity: 0.92, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.18 }}>
           <h2
             ref={headingRef}
             id={promptId}
             tabIndex={-1}
-            className="text-2xl sm:text-3xl font-bold text-[var(--text-display)] mb-2 text-balance focus:outline-none"
+            className="font-display text-3xl leading-tight sm:text-4xl text-[var(--text-display)] mb-2 text-balance focus:outline-none"
           >
             {questionCopy?.prompt}
           </h2>
           {questionCopy?.helper && (
-            <p id={helperId} className="text-sm text-[var(--text-muted)] mb-6">{questionCopy.helper}</p>
+            <p id={helperId} className="text-base leading-relaxed text-[var(--text-supporting)] mb-6">{questionCopy.helper}</p>
           )}
           {!questionCopy?.helper && <div className="mb-6" />}
           {question.optional && (
@@ -610,22 +610,22 @@ export function DiagnosticFlow({ onComplete, locale, initialProgress, analytics,
           )}
         </motion.div>
 
-        <div className="flex justify-between items-center gap-3 mt-8 pt-6 border-t border-[var(--border-default)]">
+        <div className="flex flex-wrap justify-between items-center gap-3 mt-8 pt-6 border-t border-[var(--border-default)]">
           <button
             type="button"
             onClick={() => goTo(index - 1)}
             disabled={index === 0}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="flex min-h-11 items-center gap-1.5 px-2 py-2 text-sm text-[var(--text-supporting)] hover:text-[var(--text-primary)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronLeft className="w-4 h-4 rtl:rotate-180" aria-hidden />
             {copy.flow.back}
           </button>
-          <div className="flex items-center gap-2">
+          <div className="ms-auto flex min-w-0 flex-wrap justify-end items-center gap-2">
             {question.optional && !answered && (
               <button
                 type="button"
                 onClick={handleSkip}
-                className="px-4 py-2.5 text-sm font-semibold text-[var(--text-supporting)] hover:text-[var(--text-primary)] transition-colors"
+                className="min-h-11 px-3 py-2.5 text-sm font-semibold text-[var(--text-supporting)] hover:text-[var(--text-primary)] transition-colors"
               >
                 {copy.flow.skip}
               </button>
@@ -634,8 +634,8 @@ export function DiagnosticFlow({ onComplete, locale, initialProgress, analytics,
               type="button"
               onClick={handleNext}
               aria-disabled={!canAdvance}
-              className={`flex items-center gap-2 px-6 py-2.5 text-white font-semibold rounded-xl transition-colors ${
-                canAdvance ? "bg-[var(--warm-coral)] hover:bg-[var(--warm-coral)]/90" : "bg-[var(--warm-coral)]/45 cursor-not-allowed"
+              className={`flex min-h-12 items-center justify-center gap-2 px-5 py-3 font-semibold rounded-lg transition-colors ${
+                canAdvance ? "sundae-action" : "bg-[var(--surface-emphasis)] text-[var(--text-muted)] cursor-not-allowed"
               }`}
             >
               {isLast ? copy.flow.generate : copy.flow.next}

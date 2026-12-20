@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { buildResolvedPageMetadata } from "@/lib/solutionPageMetadata";
 import { cookies } from "next/headers";
-import { resolveWebsiteLocale } from "@/lib/i18n";
+import { PacingFormat } from "@/components/home/PacingFormat";
+import { formatPacingSeries } from "@/components/home/pacingSeries";
+import { currencyByLocale } from "@/components/home/heroDashboardCopy";
+import { getWebsiteIntlLocale, resolveWebsiteLocale } from "@/lib/i18n";
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_product_pulse_layout'
 
@@ -50,6 +53,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function PulseLayout({ children }: { children: React.ReactNode }) {
-  return children;
+export default async function PulseLayout({ children }: { children: React.ReactNode }) {
+  const locale = resolveWebsiteLocale(await cookies());
+  const { code, scale } = currencyByLocale[locale as keyof typeof currencyByLocale];
+  const display = formatPacingSeries(getWebsiteIntlLocale(locale), code, scale);
+  return <PacingFormat value={display}>{children}</PacingFormat>;
 }

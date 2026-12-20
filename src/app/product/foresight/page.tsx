@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductStory } from "@/components/product/ProductStory";
 import { BookDemoButton } from '@/components/ui/BookDemoButton';
 
 import buyerFeatureCopy from '@/content/buyer-feature-details/foresight.json';
@@ -618,13 +619,14 @@ export default function ForesightPage() {
 
   return (
     <div className="min-h-screen bg-[var(--navy-deep)]">
-      <PageHero badge={ui.heroBadge} title={ui.heroTitle} description={depthCopy[locale as keyof typeof depthCopy].foresight}>
+      <PageHero visibleOnServer badge={ui.heroBadge} title={ui.heroTitle} description={depthCopy[locale as keyof typeof depthCopy].foresight}>
         <p className="text-sm text-[var(--text-muted)] mb-8 max-w-2xl mx-auto">{depthCopy[locale as keyof typeof depthCopy].foresightFacts}</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <BookDemoButton variant="cta" size="lg" onClick={() => cta("/demo", "book_demo_foresight_hero", { page: "/product/foresight" })} />
           <Button variant="outline-light" size="lg" href={buildPricingSimulatorUrl(locale)} trackingLabel="pricing_from_foresight_hero" trackingMetadata={{ page: "/product/foresight" }}>{ui.heroSecondary}</Button>
         </div>
       </PageHero>
+      <ProductStory topic="foresight" />
 
       <CoreCoverageNote locale={locale} foresight />
 
@@ -713,11 +715,16 @@ export default function ForesightPage() {
       ) : null}
 
       {/* Product gallery - Foresight surfaces in detail */}
-      <SectionProductGallery
+      <details className="mx-auto mb-12 max-w-6xl px-5">
+        <summary className="cursor-pointer border-y border-[var(--border-default)] py-5 text-lg font-medium text-[var(--text-primary)]">
+          {galleryHeading("foresight", locale).title}
+        </summary>
+        <SectionProductGallery
         productFilter="/product/foresight"
         hideFilter
         headingOverride={galleryHeading("foresight", locale)}
      />
+      </details>
 
       <PageCTA title={ui.ctaTitle} description={ui.ctaDescription}>
         <BookDemoButton variant="cta" size="lg" onClick={() => cta("/demo", "book_demo_foresight_cta", { page: "/product/foresight" })} />

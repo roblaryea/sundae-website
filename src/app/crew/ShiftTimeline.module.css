@@ -1,0 +1,162 @@
+.stage {
+  container-type: inline-size;
+  position: relative;
+  min-width: 0;
+  scroll-margin-top: 7rem;
+}
+.sheet {
+  --edge: color-mix(in srgb, var(--text-primary) 13%, transparent);
+  --focus: #f4cb88;
+  --focus-ink: #261a09;
+  --track: #36453f;
+  --paper: #202723;
+  --pad: clamp(1rem, 5cqi, 2rem);
+  isolation: isolate;
+  position: relative;
+  background: radial-gradient(115% 92% at 100% 0%, #86ac8e13, transparent 64%), var(--paper);
+  border-radius: 1.25rem;
+  border: 1px solid var(--edge);
+  color: var(--text-primary);
+  padding: var(--pad);
+  box-shadow: inset 0 1px 0 #fff1, 0 28px 60px -32px #070a08a8;
+  font: 500 1rem/1.35 var(--font-hanken), sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+:global(html.light) .sheet {
+  --track: #d8e9e0;
+  --paper: #fffefb;
+  --focus: #efc379;
+  box-shadow: 0 25px 62px -30px #30281736, 0 4px 8px -5px #30281720;
+}
+.sheet[data-stage='1'] { --focus: #ffae88; }
+.sheet[data-stage='2'] { --focus: #8fe0bc; }
+.heading { display: flex; gap: 1rem; justify-content: space-between; align-items: flex-start; }
+.heading p, .index {
+  color: var(--text-supporting);
+  font-size: .77rem;
+  letter-spacing: .085em;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+.heading p { display: flex; gap: .5rem; align-items: center; }
+.heading p::before { content: ''; width: 1.25rem; height: 2px; background: var(--example-positive); }
+.controls { display:flex; align-items:center; gap:.6rem; }
+.index { flex: none; }
+.index b { color: var(--text-primary); }
+.heading h2 {
+  font: 580 clamp(1.25rem, 4.4cqi, 1.75rem)/1.18 var(--font-hanken), sans-serif;
+  letter-spacing: -.037em;
+  margin-top: .36rem;
+  text-wrap: balance;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  padding: .22rem;
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  border-radius: .85rem;
+  margin-block: clamp(1rem, 4cqi, 1.45rem);
+}
+.choices button {
+  display: flex;
+  gap: .45rem;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: .35rem .1rem;
+  line-height: 1.2;
+  font-size: clamp(.8125rem, 2.75cqi, .97rem);
+  font-weight: 650;
+  color: var(--text-secondary);
+  border-radius: .65rem;
+  cursor: pointer;
+}
+.choices button:hover { background-color: var(--edge); }
+.choices button[aria-pressed=true] {
+  color: var(--navy-deep);
+  background-color: var(--text-display);
+  box-shadow: 0 2px 7px #0002;
+}
+.plot { --offset: clamp(4.35rem, 20cqi, 9.2rem); }
+.ticks { margin-left: var(--offset); position: relative; height: 1.75rem; color: var(--text-muted); }
+.ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: .75rem;
+}
+.ticks i { font-style: normal; }
+.ticks span:first-child { transform: none; }
+.ticks span:last-child { transform: translateX(-100%); }
+.row { display: grid; grid-template-columns: var(--offset) 1fr; align-items: stretch; }
+.name { display: flex; align-items: center; gap: .5rem; font-weight: 670; font-size: .94rem; }
+.name small { color: var(--text-muted); font-weight: 450; font-size: .8rem; }
+.track {
+  position: relative;
+  height: clamp(2.625rem, 8cqi, 3rem);
+  background-image: linear-gradient(to right, var(--edge) 1px, transparent 1px);
+  background-size: calc(100% / 7) 100%;
+  border-right: 1px solid var(--edge);
+}
+.bar {
+  position: absolute;
+  inset-block: .32rem;
+  display: flex;
+  align-items: center;
+  padding-inline: clamp(.4rem, 2cqi, .9rem);
+  background: var(--track);
+  border-radius: .47rem;
+  font-weight: 580;
+  font-size: clamp(.79rem, 2.6cqi, .9rem);
+  white-space: nowrap;
+}
+.row[data-highlight=true] .bar {
+  background: var(--focus);
+  color: var(--focus-ink);
+  font-weight: 740;
+  border: 1px solid #5a39181a;
+}
+.bar i {
+  position: absolute;
+  left: calc(100% - .25rem);
+  width: calc(5% + .25rem);
+  inset-block: -1px;
+  border-top-right-radius: .37rem;
+  border-bottom-right-radius: .37rem;
+  background: repeating-linear-gradient(120deg, #0003 0 2px, transparent 2px 5px), var(--focus);
+  transform-origin: left;
+}
+.readout { margin-top: clamp(1rem, 3.75cqi, 1.5rem); border-top: 1px solid var(--edge); }
+.readout dl { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: .5rem; padding-block: 1rem; }
+.readout dl > div + div { padding-left: clamp(.5rem, 3cqi, 1.25rem); border-left: 1px solid var(--edge); }
+.readout dt { font-size: .84rem; color: var(--text-muted); }
+.readout dd { font-size: clamp(.89rem, 3.6cqi, 1.28rem); margin-top: .2rem; font-weight: 650; letter-spacing: -.025em; }
+.readout dl > div:first-child dd { color: var(--example-warning); }
+.sheet[data-stage='2'] .readout dl > div:first-child dd { color: var(--example-positive); }
+.readout p { font-size: .98rem; color: var(--text-secondary); line-height: 1.5; min-height: 3em; text-wrap: pretty; }
+.readout svg { display: inline; margin-right: .35rem; color: var(--example-positive); }
+.stage figcaption { padding-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; }
+.stage figcaption > span { font-size: .85rem; color: var(--text-supporting); }
+.stage figcaption > a { margin: 0; font-size: .91rem; min-width: 0; }
+@container (max-width: 34rem) {
+  .name { gap: 0; flex-direction: column; justify-content: center; align-items: start; line-height: 1.13; }
+  .ticks i, .choices svg { display: none; }
+  .ticks { height: 1.25rem; }
+  .readout p { font-size: .91rem; min-height: 4.5em; }
+}
+@container (max-width: 22rem) {
+  .index { display: none; }
+  .plot { --offset: 3.7rem; }
+  .readout dt { font-size: .75rem; }
+  .stage figcaption > a { gap: .45rem; }
+  .stage figcaption > a svg:last-child { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar, .bar i { animation: extend .52s cubic-bezier(.19,1,.22,1) both; transform-origin: left; transition: background-color .25s; }
+  .row:nth-child(3) .bar { animation-delay: .055s; }
+  .row:nth-child(4) .bar { animation-delay: .11s; }
+  .row:nth-child(5) .bar { animation-delay: .165s; }
+  .choices button { transition: background-color .2s, color .2s; }
+}
+@keyframes extend { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -7% 0 0); } }

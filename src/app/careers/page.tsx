@@ -1,11 +1,11 @@
-import { BookDemoButton } from '@/components/ui/BookDemoButton';
-import Link from "next/link";
+import styles from "@/styles/company.module.css";
+import Image from "next/image";
+import { Plus } from "lucide-react";
 import { cookies } from "next/headers";
 import { Button } from "@/components/ui/Button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import { SundaeIcon, type SundaeIconName } from "@/components/icons";
-import { PageHero, PageCTA, FadeUp, StaggerContainer, StaggerItem } from "@/components/ui/PageAnimations";
-import { getLocalizedPathname, resolveWebsiteLocale } from "@/lib/i18n";
+import { PageCTA } from "@/components/ui/PageAnimations";
+import { resolveWebsiteLocale } from "@/lib/i18n";
 import { getGeneratedLocalCopy } from '@/lib/generatedLocalCopy'
 import { generatedLocalCopy } from '@/generated-locales/app_careers_page'
 import { generatedUiLabels } from "@/lib/generatedUiLabels";
@@ -177,112 +177,63 @@ export default async function CareersPage() {
   const opening = supportPageOpenings[locale as keyof typeof supportPageOpenings].careers;
 
   return (
-    <div className="min-h-screen bg-[var(--navy-deep)]">
-      <PageHero badge={ui.badge} title={opening.title} description={opening.description}>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link href="#open-positions">
-            <Button variant="primary" size="lg">{ui.heroPrimary}</Button>
-          </Link>
-          <BookDemoButton href={getLocalizedPathname("/demo", locale)} variant="outline-light" size="lg" />
+    <div className={styles.page}>
+      <header className={styles.opening}>
+        <div>
+          <p className="eyebrow">{ui.badge}</p>
+          <h1 className="font-display">{opening.title}</h1>
+          <p>{opening.description}</p>
+          <Button className="mt-7 max-w-full whitespace-normal!" href="#open-positions" variant="cta" size="lg">{ui.heroPrimary}</Button>
         </div>
-      </PageHero>
+        <div className={styles.photo}>
+          <Image src="/images/editorial/kitchen-pass.jpg" alt="" fill priority sizes="(max-width: 1023px) 100vw, 530px" />
+        </div>
+      </header>
 
-      <section id="open-positions" className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)]">
-        <div className="max-w-7xl mx-auto">
-          <FadeUp>
-            <div className="text-center mb-16">
-              <h2 className="section-h2 text-[var(--text-primary)] mb-4">{ui.openTitle}</h2>
-              <p className="body-xl text-[var(--text-supporting)] max-w-3xl mx-auto">{ui.openDescription}</p>
+      <section id="open-positions" className="mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:py-16">
+        <h2 className="section-h2 mb-4">{ui.openTitle}</h2>
+        <p className="body-lg mb-8 max-w-3xl text-[var(--text-supporting)]">{ui.openDescription}</p>
+        {ui.positions.map(position => (
+          <details key={position.title} className={styles.row}>
+            <summary>
+              <span className="text-sm">{position.department}</span>
+              <span className="font-display text-xl leading-snug sm:text-2xl">{position.title}</span>
+              <span className="text-sm text-[var(--text-supporting)]">{position.location} · {position.type}</span>
+              <Plus size={24} aria-hidden />
+            </summary>
+            <div className="pt-4">
+              <p className="max-w-xl text-[var(--text-supporting)]">{position.description}</p>
+              <a className="mt-2" aria-label={`${labels.applyNow} · ${position.title}`}
+                href={`mailto:people@sundaetechnologies.com?subject=${encodeURIComponent(position.title)}`}>
+                {labels.applyNow} <span aria-hidden>↗</span>
+              </a>
             </div>
-          </FadeUp>
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {ui.positions.map((position, index) => (
-              <StaggerItem key={index}>
-                <Card variant="elevated" className="hover:shadow-lg transition-all duration-300 group h-full">
-                  <CardHeader>
-                    <div className="flex items-center space-x-4 mb-4">
-                      <div className={`w-12 h-12 ${position.color} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                        <SundaeIcon name={position.icon as SundaeIconName} size="lg" className="text-white" />
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#FF8473] font-medium uppercase tracking-wide">{position.department}</div>
-                        <CardTitle className="text-[var(--text-primary)] group-hover:text-[#FF8473] transition-colors duration-300">{position.title}</CardTitle>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex items-center space-x-4 text-sm text-[var(--text-supporting)]">
-                      <span>{position.location}</span>
-                      <span>•</span>
-                      <span>{position.type}</span>
-                    </div>
-                    <CardDescription className="text-[var(--text-supporting)] leading-relaxed">{position.description}</CardDescription>
-                    <Link href={`mailto:people@sundaetechnologies.com?subject=${encodeURIComponent(`Application for ${position.title}`)}`}>
-                      <Button variant="outline" size="sm" className="w-full">{labels.applyNow}</Button>
-                    </Link>
-                  </CardContent>
-                </Card>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
+          </details>
+        ))}
       </section>
 
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--surface-faint)]">
-        <div className="max-w-7xl mx-auto">
-          <FadeUp>
-            <div className="text-center mb-16">
-              <h2 className="section-h2 text-[var(--text-primary)] mb-4">{ui.whyTitle}</h2>
-              <p className="body-xl text-[var(--text-supporting)] max-w-3xl mx-auto">{ui.whyDescription}</p>
+      {[
+        { title: ui.whyTitle, description: ui.whyDescription, entries: ui.benefits },
+        { title: ui.valuesTitle, description: ui.valuesDescription, entries: ui.values },
+      ].map(({ title, description, entries }) => (
+        <section key={title} className="px-5 py-12 even:bg-[var(--surface-faint)] sm:px-8 lg:py-16">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="section-h2 mb-4">{title}</h2>
+            <p className="body-lg mb-8 max-w-3xl text-[var(--text-supporting)]">{description}</p>
+            <div className={entries.length === 4 ? `${styles.index} lg:grid-cols-4!` : styles.index}>
+              {entries.map(item => (
+                <article key={item.title}>
+                  <SundaeIcon name={item.icon as SundaeIconName} size="lg" />
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </article>
+              ))}
             </div>
-          </FadeUp>
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {ui.benefits.map((benefit, index) => (
-              <StaggerItem key={index}>
-                <Card variant="elevated" className="text-center h-full">
-                  <CardHeader>
-                    <div className="w-12 h-12 mx-auto mb-4 bg-gradient-to-br from-[#FF5C4D] to-purple-600 rounded-lg flex items-center justify-center">
-                      <SundaeIcon name={benefit.icon as SundaeIconName} size="lg" className="text-white" />
-                    </div>
-                    <CardTitle className="text-[var(--text-primary)]">{benefit.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent><CardDescription className="text-[var(--text-supporting)]">{benefit.description}</CardDescription></CardContent>
-                </Card>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
-      </section>
-
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[var(--navy-deep)]">
-        <div className="max-w-7xl mx-auto">
-          <FadeUp>
-            <div className="text-center mb-16">
-              <h2 className="section-h2 text-[var(--text-primary)] mb-4">{ui.valuesTitle}</h2>
-              <p className="body-xl text-[var(--text-supporting)] max-w-3xl mx-auto">{ui.valuesDescription}</p>
-            </div>
-          </FadeUp>
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {ui.values.map((value) => (
-              <StaggerItem key={value.title}>
-                <Card variant="elevated" className="text-center h-full">
-                  <CardHeader>
-                    <div className="w-12 h-12 mx-auto mb-4 bg-gradient-to-br from-[#FF5C4D] to-purple-600 rounded-lg flex items-center justify-center">
-                      <SundaeIcon name={value.icon as SundaeIconName} size="lg" className="text-white" />
-                    </div>
-                    <CardTitle className="text-[var(--text-primary)]">{value.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent><CardDescription className="text-[var(--text-supporting)]">{value.description}</CardDescription></CardContent>
-                </Card>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
-      </section>
-
+          </div>
+        </section>
+      ))}
       <PageCTA title={ui.ctaTitle} description={ui.ctaDescription}>
-        <Link href="mailto:people@sundaetechnologies.com"><Button variant="primary" size="lg">{ui.ctaPrimary}</Button></Link>
-        <BookDemoButton href={getLocalizedPathname("/demo", locale)} variant="outline-ink" size="lg" />
+        <Button href="mailto:people@sundaetechnologies.com" variant="cta" size="lg">{ui.ctaPrimary}</Button>
       </PageCTA>
     </div>
   );
