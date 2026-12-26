@@ -62,7 +62,7 @@ jobs:
         env:
           GUIDED_E2E_PRODUCTION: '1'
         run: npm run test:guided-booking:e2e -- guided-booking.spec.ts --project=${{ matrix.device }}
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: website-browser-review-${{ matrix.device }}-${{ matrix.motion }}
