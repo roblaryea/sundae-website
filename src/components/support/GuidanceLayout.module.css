@@ -1,0 +1,9 @@
+/* Keep the chapter layout above the global nav-link accessibility defaults. */
+.chapterLink {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 3rem;
+}
