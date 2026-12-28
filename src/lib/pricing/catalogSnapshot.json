@@ -1,8 +1,8 @@
 {
-  "versionName": "v1.8.2-policy-20261009-launch-20261220",
-  "publishedAt": "2026-10-09T14:18:32.997+00:00",
+  "versionName": "v1.8.3-launch-20261220",
+  "publishedAt": "2026-12-20T18:08:51.785+00:00",
   "isAuthoritative": true,
-  "verifiedOn": "2026-12-20",
+  "verifiedOn": "2026-12-28",
   "tiers": [
     {
       "id": "foundation",
