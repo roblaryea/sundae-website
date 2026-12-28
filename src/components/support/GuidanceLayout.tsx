@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
+import styles from './GuidanceLayout.module.css';
 
 export function GuidanceReveal({ children, className = '' }: { children: ReactNode; className?: string }) {
   const reducedMotion = useReducedMotion();
@@ -39,7 +40,7 @@ export function GuidanceHero({ label, lead, emphasis, description, children, cha
             <ol className="divide-y divide-[var(--border-default)] border-y border-[var(--border-default)]">
               {chapters.map(({ id, title }, index) => (
                 <li key={id}>
-                  <a href={'#' + id} className="group grid min-h-12 grid-cols-[2rem_1fr_auto] items-baseline gap-2 py-3 text-base font-medium text-[var(--text-primary)] hover:text-[var(--service-accent)] lg:py-5">
+                  <a href={'#' + id} className={`group ${styles.chapterLink} py-3 text-base font-medium text-[var(--text-primary)] hover:text-[var(--service-accent)] lg:py-5`}>
                     <span aria-hidden="true" className="font-mono text-sm text-[var(--service-accent)]">{String(index + 1).padStart(2, '0')}</span>
                     {title}
                     <span aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:translate-y-1">↓</span>
